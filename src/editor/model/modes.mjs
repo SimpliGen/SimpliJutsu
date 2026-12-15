@@ -1,0 +1,94 @@
+// The three swap modes of the SimJutsu Studio. Pure data: every string is an
+// i18n key under `modes.<id>.*` in the pages/simjutsu namespace.
+
+// `showsPerson`: the slot's picture shows a person (the host offers its characters there).
+const slot = (mode, id, required, showsPerson, fallbackLabel) => Object.freeze({
+  id,
+  labelKey: `modes.${mode}.slots.${id}.label`,
+  fallbackLabel,
+  required,
+  showsPerson,
+});
+
+const mode = (id, { fallbackLabel, fallbacks, sound, slots, range, compareStart, greenScreen, vagueSentences = [] }) => Object.freeze({
+  id,
+  labelKey: `modes.${id}.label`,
+  fallbackLabel,
+  // The English of the mode's strings, so a missing translation still reads.
+  fallbacks: Object.freeze({ ...fallbacks }),
+  sound,
+  slots: Object.freeze(slots.map(([slotId, required, showsPerson, slotLabel]) => slot(id, slotId, required, showsPerson, slotLabel))),
+  placeholderKey: `modes.${id}.placeholder`,
+  exampleKey: `modes.${id}.example`,
+  helpKey: `modes.${id}.help`,
+  // The one hint line under the slots.
+  slotHintKey: `modes.${id}.slotHint`,
+  // Step titles and the reason line's missing messages, one pair per mode.
+  stepPicturesKey: `modes.${id}.stepPictures`,
+  stepSentenceKey: `modes.${id}.stepSentence`,
+  missingPictureKey: `modes.${id}.missingPicture`,
+  missingSentenceKey: `modes.${id}.missingSentence`,
+  compareStart,
+  greenScreen,
+  range: Object.freeze(range),
+  // Sentences that point at nobody in particular. The model swaps nobody for them,
+  // so they count as no sentence yet (Raynold's "people" run, 2026-12-11).
+  vagueSentences: Object.freeze(vagueSentences),
+});
+
+export const MODE_ORDER = Object.freeze(['people', 'things', 'motion']);
+
+export const MODES = Object.freeze({
+  people: mode('people', {
+    fallbacks: {
+      stepPictures: "New character",
+      stepSentence: "Who to replace",
+      slotHint: "Full body, or a sheet with front, back and face.",
+      placeholder: "For example: the woman with the headphones",
+      example: "the man in the green cap with the backpack",
+      help: "Describe them by what they wear, not by name.",
+    },
+    fallbackLabel: 'Swap a Person',
+    sound: 'kept',
+    slots: [['character', true, true, 'Character'], ['second', false, true, 'Second view']],
+    range: { min: 4, max: 30 },
+    compareStart: 37,
+    greenScreen: true,
+    vagueSentences: [
+      'people', 'person', 'persons', 'human', 'humans', 'someone', 'somebody', 'anyone', 'anybody',
+      'everyone', 'everybody', 'them', 'they', 'him', 'her', 'he', 'she', 'character', 'characters',
+    ],
+  }),
+  things: mode('things', {
+    fallbacks: {
+      stepPictures: "New thing",
+      stepSentence: "What changes",
+      slotHint: "One clear picture, on a plain background.",
+      placeholder: "For example: the mug on the desk becomes this blue mug",
+      example: "Replace the white coffee mug next to the phone with the teal drink can from Picture 1",
+      help: "Say what changes, and into what.",
+    },
+    fallbackLabel: 'Swap a Thing',
+    sound: 'kept',
+    slots: [['thing', true, false, 'New thing'], ['second', false, false, 'Second view']],
+    range: { min: 4, max: 30 },
+    compareStart: 74,
+    greenScreen: false,
+  }),
+  motion: mode('motion', {
+    fallbacks: {
+      stepPictures: "New look",
+      stepSentence: "The finished scene",
+      slotHint: "A picture of how the finished scene looks.",
+      placeholder: "For example: a knight walks through a snowy forest at dusk",
+      example: "A cartoon raccoon in a blue hoodie breakdancing in a basement with colourful graffiti walls",
+      help: "Describe the finished scene in a sentence or two.",
+    },
+    fallbackLabel: 'Motion Transfer',
+    sound: 'new',
+    slots: [['look', true, true, 'New look']],
+    range: { min: 4, max: 10 },
+    compareStart: 50,
+    greenScreen: false,
+  }),
+});
