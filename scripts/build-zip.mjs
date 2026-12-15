@@ -8,13 +8,13 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-// The files the plugin ships, as zip entry names. Later work appends packs/... and guides/... entries.
+// The files the plugin ships, as zip entry names. Every path a pack names is read from the plugin root, so workflows sit in workflows/ there.
 export const FILES = [
   'simpligen-plugin.json', 'index.html', 'main.js', 'style.css', 'icon.png',
   'packs/simplijutsu-pack.json',
-  'packs/workflows/video_simplijutsu_people.json',
-  'packs/workflows/video_simplijutsu_things.json',
-  'packs/workflows/video_simplijutsu_motion.json',
+  'workflows/video_simplijutsu_people.json',
+  'workflows/video_simplijutsu_things.json',
+  'workflows/video_simplijutsu_motion.json',
 ];
 
 const DOS_TIME = 0;

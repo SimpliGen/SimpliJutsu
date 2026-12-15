@@ -72,3 +72,24 @@ test('a CSS-free rebuild into the same folder drops the earlier stylesheet', asy
   assert.equal(readFileSync(join(outdir, 'style.css'), 'utf8'), '');
   assert.equal(existsSync(join(outdir, 'main.css')), false);
 });
+
+// SimpliGen reads every path a pack names (workflow, extendChunk.template) from the plugin's root folder,
+// not from the pack's own folder (App installer: pluginPacks.check resolves refs inside the plugin dir).
+test('every workflow a pack names is a file at that path from the plugin root, and ships in the zip', () => {
+  const manifest = JSON.parse(readFileSync(here('simpligen-plugin.json'), 'utf8'));
+  const refs = [];
+  for (const rel of manifest.packs) {
+    const pack = JSON.parse(readFileSync(here(rel), 'utf8'));
+    for (const preset of pack.presets) {
+      for (const config of [preset.image, preset.video].filter(Boolean)) {
+        if (config.workflow) refs.push(config.workflow);
+        if (config.extendChunk?.template) refs.push(config.extendChunk.template);
+      }
+    }
+  }
+  assert.ok(refs.length > 0);
+  for (const ref of refs) {
+    assert.ok(existsSync(here(ref)), `${ref} is not a file from the plugin root`);
+    assert.ok(FILES.includes(ref), `${ref} is not in the zip`);
+  }
+});

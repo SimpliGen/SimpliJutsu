@@ -57,7 +57,7 @@ for (const mode of MODES) {
 
   test(`${mode}: the workflow loads only declared files and only allowed nodes`, () => {
     const { video } = preset;
-    const workflow = parseWorkflowTemplate(readText(`workflows/video_simplijutsu_${mode}.json`));
+    const workflow = parseWorkflowTemplate(readFileSync(fileURLToPath(new URL(`../workflows/video_simplijutsu_${mode}.json`, import.meta.url)), "utf8"));
     const declared = [
       video.unet, video.clip, video.vae, video.audio_vae,
       ...(video.extraModels ?? []).map((m) => m.filename),
