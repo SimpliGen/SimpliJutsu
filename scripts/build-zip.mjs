@@ -9,7 +9,13 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // The files the plugin ships, as zip entry names. Later work appends packs/... and guides/... entries.
-export const FILES = ['simpligen-plugin.json', 'index.html', 'main.js', 'style.css', 'icon.png'];
+export const FILES = [
+  'simpligen-plugin.json', 'index.html', 'main.js', 'style.css', 'icon.png',
+  'packs/simjutsu-pack.json',
+  'packs/workflows/video_simjutsu_people.json',
+  'packs/workflows/video_simjutsu_things.json',
+  'packs/workflows/video_simjutsu_motion.json',
+];
 
 const DOS_TIME = 0;
 const DOS_DATE = (2026 - 1980) * 512 + 1 * 32 + 1;
