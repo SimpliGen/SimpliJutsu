@@ -95,6 +95,13 @@ function lostState(prev) {
   };
 }
 
+/** What the user is told when the run's events could not be started twice. */
+export const WATCH_FAILED_MESSAGE = 'SimJutsu lost track of this run. Its result will still appear in your Gallery.';
+
+function watchFailedState(prev) {
+  return { ...prev, status: 'failed', error: { code: 'watch_failed', message: WATCH_FAILED_MESSAGE }, cancellable: false };
+}
+
 /** The error cancelRun rejects with when SimpliGen did not stop the run. */
 export function cancelFailed(cause) {
   const err = new Error('The run could not be stopped');
@@ -110,6 +117,7 @@ export function cancelFailed(cause) {
  * @param {object} deps
  * @param {object} deps.sg
  * @param {{remember: Function}} deps.files   learns each result's address
+ * @param {(...args: unknown[]) => void} [deps.log]  where a lost watch is reported
  * @param {() => number} [deps.now]
  * @param {Function} [deps.setInterval]
  * @param {Function} [deps.clearInterval]
@@ -117,11 +125,12 @@ export function cancelFailed(cause) {
 export function createRunStore({
   sg,
   files,
+  log = (...args) => console.error(...args),
   now = () => Date.now(),
   setInterval: startTimer = globalThis.setInterval,
   clearInterval: stopTimer = globalThis.clearInterval,
 }) {
-  /** takeId -> { state, passes, startedAt } */
+  /** takeId -> { state, passes, startedAt, cut? } (`cut`: the trimmed clip the run used) */
   const entries = new Map();
   const listeners = new Set();
   const resuming = new Set();
@@ -131,8 +140,19 @@ export function createRunStore({
   const notify = () => { for (const fn of [...listeners]) fn(); };
   const runOf = (takeId) => entries.get(takeId)?.state ?? null;
 
-  function put(takeId, entry) {
+  /** The trimmed clip a run used goes once the run has ended (a failed delete is left). */
+  function dropCut(entry) {
+    if (!entry?.cut) return;
+    Promise.resolve()
+      .then(() => sg.media.delete({ handle: entry.cut }))
+      .catch(() => { /* a leftover file, nothing the user sees */ });
+  }
+
+  /** `keepCut`: the run ends here but its job may still run on the cut (watch_failed). */
+  function put(takeId, entry, { keepCut = false } = {}) {
+    const before = entries.get(takeId)?.state ?? null;
     entries.set(takeId, entry);
+    if (!keepCut && isActiveRun(before) && !isActiveRun(entry.state)) dropCut(entry);
     notify();
   }
 
@@ -143,8 +163,9 @@ export function createRunStore({
     if (!entry || !isActiveRun(entry.state)) return;
     for (const result of job.results ?? []) files?.remember?.(result);
     let next = jobToRunState(job, entry.passes);
-    // A plain job (a watch answer, no progress) says nothing about how far it is.
-    if (next.status === 'queued' && !job.progress && entry.state.status === 'running') return;
+    // Once running, a job without a percent (a watch answer, a part starting, the
+    // gap between parts) says nothing about how far it is: the run keeps its place.
+    if (next.status === 'queued' && entry.state.status === 'running') return;
     next = { ...next, elapsedMs: entry.state.elapsedMs };
     put(takeId, { ...entry, state: next });
   }
@@ -153,7 +174,13 @@ export function createRunStore({
     const entry = entries.get(takeId);
     // A run that already ended keeps its ending.
     if (entry && !isActiveRun(entry.state)) return;
-    put(takeId, { passes: entry?.passes ?? 1, startedAt: entry?.startedAt ?? now(), state: lostState(entry?.state) });
+    put(takeId, { ...entry, passes: entry?.passes ?? 1, startedAt: entry?.startedAt ?? now(), state: lostState(entry?.state) });
+  }
+
+  function markWatchFailed(takeId) {
+    const entry = entries.get(takeId);
+    if (!entry || !isActiveRun(entry.state)) return;
+    put(takeId, { ...entry, state: watchFailedState(entry.state) }, { keepCut: true });
   }
 
   function listen() {
@@ -180,19 +207,42 @@ export function createRunStore({
     }, TICK_MS);
   }
 
-  /** Start progress events for the job; a job SimpliGen no longer knows is lost. */
-  function watch(takeId) {
-    return Promise.resolve()
-      .then(() => sg.queue.watch({ jobId: takeId }))
-      .then(apply, (err) => { if (isNotFound(err)) markLost(takeId); });
+  /**
+   * Start progress events for the job. A job SimpliGen no longer knows is lost. A
+   * watch that fails otherwise reads the job (it may have moved on, or ended) and
+   * watches once more; when that fails too the run ends as failed (watch_failed),
+   * because no event would ever move it again. Never rejects.
+   */
+  async function watch(takeId) {
+    const tryWatch = async () => {
+      try {
+        apply(await sg.queue.watch({ jobId: takeId }));
+        return null;
+      } catch (err) {
+        if (isNotFound(err)) { markLost(takeId); return null; }
+        return err;
+      }
+    };
+    if (!(await tryWatch())) return;
+    try {
+      apply({ ...(await sg.queue.status({ jobId: takeId })), jobId: takeId });
+    } catch (err) {
+      if (isNotFound(err)) { markLost(takeId); return; }
+    }
+    if (!isActiveRun(runOf(takeId))) return;
+    const again = await tryWatch();
+    if (!again) return;
+    log('SimJutsu: could not follow run', takeId, again);
+    markWatchFailed(takeId);
   }
 
-  function hold(job, passes) {
+  function hold(job, passes, cut = null) {
     const createdAt = Date.parse(job.createdAt ?? '');
     const startedAt = Number.isFinite(createdAt) ? createdAt : now();
     for (const result of job.results ?? []) files?.remember?.(result);
     const state = { ...jobToRunState(job, passes), elapsedMs: Math.max(0, now() - startedAt) };
-    put(job.jobId, { passes, startedAt, state });
+    put(job.jobId, { passes, startedAt, state, ...(cut ? { cut } : {}) });
+    if (!isActiveRun(state)) dropCut(entries.get(job.jobId));
     return state;
   }
 
@@ -203,10 +253,13 @@ export function createRunStore({
       return () => listeners.delete(fn);
     },
 
-    /** A run just joined the queue: hold it, count its time, watch it to its end. */
-    started(job, passes) {
+    /**
+     * A run just joined the queue: hold it, count its time, watch it to its end.
+     * `cut` is the trimmed clip it runs on, deleted once the run ends.
+     */
+    started(job, passes, { cut = null } = {}) {
       listen();
-      const state = hold(job, passes);
+      const state = hold(job, passes, cut);
       if (!isActiveRun(state)) return Promise.resolve();
       tick();
       return watch(job.jobId);
@@ -329,12 +382,16 @@ export function createRunActions({
       const { clip } = input;
       let video = clip.path;
       if (await needsTrim(clip)) {
-        const cut = await sg.media.trim({ handle: clip.path, start: clip.start, seconds: clip.seconds });
-        files.remember(cut);
-        video = cut.handle;
+        const trimmed = await sg.media.trim({ handle: clip.path, start: clip.start, seconds: clip.seconds });
+        files.remember(trimmed);
+        video = trimmed.handle;
       }
+      const cut = video === clip.path ? null : video;
+      const dropCut = () => {
+        if (cut) Promise.resolve().then(() => sg.media.delete({ handle: cut })).catch(() => {});
+      };
       const wantsQuality = Array.isArray(recipe.qualities) && recipe.qualities.length > 0 && input.quality != null;
-      const job = await sg.queue.submit({
+      const submit = () => sg.queue.submit({
         presetId: presetIdOf(recipe.id),
         mediaType: 'video',
         engine: 'auto',
@@ -347,8 +404,15 @@ export function createRunActions({
           options: runOptions(input, recipe),
         },
       });
-      if (!job?.jobId) throw new Error('The run was not queued');
-      await runs.started(job, recipe.passesFor(clip.seconds));
+      let job;
+      try {
+        job = await submit();
+        if (!job?.jobId) throw new Error('The run was not queued');
+      } catch (err) {
+        dropCut();
+        throw err;
+      }
+      await runs.started(job, recipe.passesFor(clip.seconds), { cut });
       return { takeId: job.jobId };
     },
 

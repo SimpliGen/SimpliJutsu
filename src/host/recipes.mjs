@@ -111,6 +111,8 @@ export function runOptions(input, recipe) {
  * The recipes as a small external store for `useSyncExternalStore`. The first
  * subscriber starts the load (each preset's readiness) and watches the presets; a
  * `presets.view` event for one of them (an install moving on) asks its readiness again.
+ * The last one leaving unwatches them; the next first subscriber asks every
+ * readiness again.
  * @param {{sg: object, pack: object}} deps
  */
 export function createRecipesStore({ sg, pack }) {
@@ -156,12 +158,39 @@ export function createRecipesStore({ sg, pack }) {
     if (snapshot.status === 'ready') rebuild();
   }
 
+  /** Every preset's readiness again; subscribers hear of it only when one changed. */
+  async function refresh() {
+    let changed = false;
+    for (const preset of presets) {
+      const ready = await readinessOf(preset);
+      if (readyById[preset.id] !== ready) changed = true;
+      readyById[preset.id] = ready;
+    }
+    if (changed) rebuild();
+  }
+
+  /** Call `presets.watch` or `presets.unwatch` for every preset (a refusal is left). */
+  function each(method) {
+    for (const p of presets) {
+      try {
+        Promise.resolve(sg.presets[method]({ presetId: presetIdOf(p.id), mediaType: 'video' })).catch(() => {});
+      } catch { /* the install button still works without our watch */ }
+    }
+  }
+
   function start() {
     unsubscribeView = sg.on('presets.view', onView);
-    for (const p of presets) {
-      Promise.resolve(sg.presets.watch({ presetId: presetIdOf(p.id), mediaType: 'video' })).catch(() => {});
-    }
-    load();
+    each('watch');
+    // An install may have finished while nobody listened: ask again.
+    if (loading) loading.then(refresh);
+    else load();
+  }
+
+  function stop() {
+    if (!unsubscribeView) return;
+    unsubscribeView();
+    unsubscribeView = null;
+    each('unwatch');
   }
 
   return {
@@ -172,16 +201,12 @@ export function createRecipesStore({ sg, pack }) {
       if (!unsubscribeView) start();
       return () => {
         listeners.delete(fn);
-        if (listeners.size === 0) {
-          unsubscribeView?.();
-          unsubscribeView = null;
-        }
+        if (listeners.size === 0) stop();
       };
     },
     dispose() {
       listeners.clear();
-      unsubscribeView?.();
-      unsubscribeView = null;
+      stop();
     },
   };
 }

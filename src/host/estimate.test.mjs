@@ -58,3 +58,19 @@ test('the estimate store asks once per key and tells subscribers when it lands',
   assert.equal(sg.callsOf('presets.estimate').length, 1);
   assert.equal(heard, 1);
 });
+
+test('an estimate call that fails is asked again next time', async () => {
+  let calls = 0;
+  const sg = fakeSg({ 'presets.estimate': () => { calls += 1; if (calls === 1) throw new Error('busy'); return { minutes: 6 }; } });
+  const store = createEstimateStore({ sg });
+  const key = estimateKey(input(), people);
+  store.request(input(), people);
+  await settle();
+  assert.equal(store.get(key), null);
+  store.request(input(), people);
+  await settle();
+  assert.deepEqual(store.get(key), { minutes: 6, gpuLabel: '' });
+  store.request(input(), people);
+  await settle();
+  assert.equal(sg.callsOf('presets.estimate').length, 2, 'an answer, even a null one, is kept');
+});

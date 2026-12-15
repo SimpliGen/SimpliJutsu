@@ -14,18 +14,23 @@ import { presetIdOf, runOptions } from './recipes.mjs';
  * @returns {Promise<{minutes: number, gpuLabel: string}|null>}
  */
 export async function estimateFor(sg, input, recipe) {
-  if (!input?.clip || !recipe) return null;
   try {
-    const answer = await sg.presets.estimate({
-      presetId: presetIdOf(recipe.id),
-      mediaType: 'video',
-      inputs: { options: runOptions(input, recipe) },
-    });
-    const minutes = answer?.minutes;
-    return Number.isFinite(minutes) ? { minutes, gpuLabel: '' } : null;
+    return await askEstimate(sg, input, recipe);
   } catch {
     return null;
   }
+}
+
+/** estimateFor, but a call that fails rejects (the store then asks again next time). */
+async function askEstimate(sg, input, recipe) {
+  if (!input?.clip || !recipe) return null;
+  const answer = await sg.presets.estimate({
+    presetId: presetIdOf(recipe.id),
+    mediaType: 'video',
+    inputs: { options: runOptions(input, recipe) },
+  });
+  const minutes = answer?.minutes;
+  return Number.isFinite(minutes) ? { minutes, gpuLabel: '' } : null;
 }
 
 /** What an estimate depends on, as one string; null without an input or a recipe. */
@@ -36,7 +41,8 @@ export function estimateKey(input, recipe) {
 
 /**
  * Estimates by key: `request` asks once per key, `get` reads the answer (null until
- * it lands, and when there is none).
+ * it lands, and when there is none). A call that fails is not kept, so the next
+ * request for the key asks again.
  * @param {{sg: object}} deps
  */
 export function createEstimateStore({ sg }) {
@@ -50,10 +56,14 @@ export function createEstimateStore({ sg }) {
       const key = estimateKey(input, recipe);
       if (!key || asked.has(key)) return;
       asked.add(key);
-      estimateFor(sg, input, recipe).then((answer) => {
-        answers.set(key, answer);
-        for (const fn of [...listeners]) fn();
-      });
+      askEstimate(sg, input, recipe).then(
+        (answer) => {
+          answers.set(key, answer);
+          for (const fn of [...listeners]) fn();
+        },
+        // Not kept: the next ask for this key tries again.
+        () => { asked.delete(key); },
+      );
     },
     subscribe(fn) {
       listeners.add(fn);

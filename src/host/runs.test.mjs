@@ -80,7 +80,7 @@ const fakeTimers = () => {
 
 const CLIP_SHAPE = { seconds: 12, width: 1920, height: 1080, hasAudio: true, fps: 25 };
 
-function setup(answers = {}, { recipes = recipesFromPack(pack) } = {}) {
+function setup(answers = {}, { recipes = recipesFromPack(pack), log = () => {} } = {}) {
   let clock = Date.parse('2026-12-15T10:00:00.000Z');
   const sg = fakeSg({
     'media.probe': CLIP_SHAPE,
@@ -91,7 +91,7 @@ function setup(answers = {}, { recipes = recipesFromPack(pack) } = {}) {
   });
   const files = createFileCache({ baseHref: null });
   const timers = fakeTimers();
-  const runs = createRunStore({ sg, files, now: () => clock, setInterval: timers.setInterval, clearInterval: timers.clearInterval });
+  const runs = createRunStore({ sg, files, log, now: () => clock, setInterval: timers.setInterval, clearInterval: timers.clearInterval });
   const downloads = [];
   const actions = createRunActions({ sg, recipes, runs, files, download: (url, name) => downloads.push({ url, name }) });
   return { sg, files, runs, actions, timers, downloads, tick: (ms) => { clock += ms; timers.fire(); } };
@@ -286,4 +286,101 @@ test('downloadTake saves the take\'s file as simjutsu-<mode>-<id><ext>', async (
   assert.deepEqual(downloads, [{ url: 'sg-plugin://simjutsu/@file/r1', name: 'simjutsu-people-j1.mp4' }]);
   actions.downloadTake({ id: 'j2', path: null, mode: 'people' });
   assert.equal(downloads.length, 1, 'a take without a file downloads nothing');
+});
+
+// ---- review fixes ----
+
+test('a run that was running stays running when an event carries no percent', async () => {
+  const { sg, actions, runs } = setup();
+  await actions.startRun(input({ clip: { ...input().clip, start: 0, seconds: 12 } }), 'local');
+  sg.emit('queue.progress', job({ progress: { percent: 75, phase: 'sampling' } }));
+  const before = runs.getRun('j1');
+  sg.emit('queue.progress', job({ progress: { percent: null, phase: 'starting' } }));
+  const after = runs.getRun('j1');
+  assert.equal(after.status, 'running');
+  assert.equal(after.pass, before.pass);
+  assert.equal(after.chunkProgress, before.chunkProgress);
+});
+
+test('a run that has not run yet stays queued on an event without a percent', async () => {
+  const { sg, actions, runs } = setup();
+  await actions.startRun(input(), 'local');
+  sg.emit('queue.progress', job({ status: 'pending', progress: { percent: null, phase: 'queued' } }));
+  assert.equal(runs.getRun('j1').status, 'queued');
+});
+
+test('a watch that fails reads the job and watches again once', async () => {
+  let watches = 0;
+  const { sg, actions, runs } = setup({
+    'queue.watch': () => { watches += 1; if (watches === 1) throw toolkitError('internal'); return job({ status: 'pending' }); },
+    'queue.status': job({ progress: { percent: 20, phase: 'sampling' } }),
+  });
+  await actions.startRun(input(), 'local');
+  assert.equal(sg.callsOf('queue.watch').length, 2);
+  assert.deepEqual(sg.callsOf('queue.status'), [{ jobId: 'j1' }]);
+  assert.equal(runs.getRun('j1').status, 'running');
+});
+
+test('a watch that fails twice ends the run as failed, telling the user where the result goes', async () => {
+  const logged = [];
+  const { sg, actions, runs } = setup({
+    'queue.watch': () => { throw toolkitError('internal', 'bridge down'); },
+    'queue.status': job({ status: 'pending' }),
+  }, { log: (...args) => logged.push(args) });
+  assert.deepEqual(await actions.startRun(input(), 'local'), { takeId: 'j1' });
+  assert.equal(sg.callsOf('queue.watch').length, 2);
+  const run = runs.getRun('j1');
+  assert.equal(run.status, 'failed');
+  assert.deepEqual(run.error, { code: 'watch_failed', message: 'SimJutsu lost track of this run. Its result will still appear in your Gallery.' });
+  assert.equal(run.cancellable, false);
+  assert.equal(logged.length, 1);
+  await settle();
+  assert.equal(sg.callsOf('media.delete').length, 0, 'the job may still run on its cut, so the cut stays');
+});
+
+test('a watch whose job has ended by the second look takes the ending and does not watch again', async () => {
+  const { sg, actions, runs } = setup({
+    'queue.watch': () => { throw toolkitError('internal'); },
+    'queue.status': job({ status: 'completed', results: [{ handle: 'r1', url: 'u1', kind: 'video' }] }),
+  });
+  await actions.startRun(input(), 'local');
+  assert.equal(sg.callsOf('queue.watch').length, 1);
+  assert.equal(runs.getRun('j1').status, 'done');
+});
+
+test('a run on a cut deletes the cut once the run ends, whatever the ending', async () => {
+  for (const ending of [
+    (sg) => sg.emit('queue.progress', job({ status: 'completed', results: [{ handle: 'r1', url: 'u1', kind: 'video' }] })),
+    (sg) => sg.emit('queue.progress', job({ status: 'failed', error: { code: 'OOM', message: 'm' } })),
+    (sg) => sg.emit('queue.progress', job({ status: 'cancelled' })),
+  ]) {
+    const { sg, actions } = setup({ 'media.delete': () => { throw new Error('ignored'); } });
+    await actions.startRun(input(), 'local');
+    assert.equal(sg.callsOf('media.delete').length, 0, 'the cut stays while the run goes');
+    ending(sg);
+    ending(sg);
+    await settle();
+    assert.deepEqual(sg.callsOf('media.delete'), [{ handle: 'h-clip-cut' }]);
+  }
+});
+
+test('a lost run on a cut deletes the cut, and a run on the whole clip deletes nothing', async () => {
+  const lost = setup({ 'queue.watch': () => { throw toolkitError('not_found'); } });
+  await lost.actions.startRun(input(), 'local');
+  await settle();
+  assert.equal(lost.runs.getRun('j1').status, 'lost');
+  assert.deepEqual(lost.sg.callsOf('media.delete'), [{ handle: 'h-clip-cut' }]);
+
+  const whole = setup();
+  await whole.actions.startRun(input({ clip: { ...input().clip, start: 0, seconds: 12 } }), 'local');
+  whole.sg.emit('queue.progress', job({ status: 'completed', results: [{ handle: 'r1', url: 'u1', kind: 'video' }] }));
+  await settle();
+  assert.equal(whole.sg.callsOf('media.delete').length, 0);
+});
+
+test('a cut whose submit fails is deleted, and the start rejects', async () => {
+  const { sg, actions } = setup({ 'queue.submit': () => { throw toolkitError('invalid_input', 'no'); } });
+  await assert.rejects(actions.startRun(input(), 'local'), (err) => err.code === 'invalid_input');
+  await settle();
+  assert.deepEqual(sg.callsOf('media.delete'), [{ handle: 'h-clip-cut' }]);
 });

@@ -124,3 +124,20 @@ test('clipStrip is null when the clip has no frames or the strip fails', async (
   const broken = setup({ 'media.probe': shape, 'media.filmstrip': () => { throw new Error('x'); } });
   assert.equal(await broken.clips.clipStrip('h1', { count: 40, height: 48 }), null);
 });
+
+test('a strip for another clip deletes the strip it replaces', async () => {
+  let n = 0;
+  const { sg, clips } = setup({
+    'media.probe': { seconds: 5, width: 640, height: 480, hasAudio: false, fps: 30 },
+    'media.filmstrip': () => { n += 1; return { url: `sg-plugin://simjutsu/@file/strip${n}`, frames: 40 }; },
+    'media.delete': () => { throw new Error('ignored'); },
+  });
+  await clips.clipStrip('h1', { count: 40, height: 48 });
+  assert.equal(sg.callsOf('media.delete').length, 0);
+  await clips.clipStrip('h2', { count: 40, height: 48 });
+  assert.deepEqual(sg.callsOf('media.delete'), [{ handle: 'strip1' }]);
+  await clips.clipStrip('h2', { count: 40, height: 48 });
+  assert.equal(sg.callsOf('media.delete').length, 1, 'the strip of the clip on screen is kept');
+  await clips.clipStrip('h3', { count: 40, height: 48 });
+  assert.deepEqual(sg.callsOf('media.delete'), [{ handle: 'strip1' }, { handle: 'strip3' }], 'a failed delete is not tried again');
+});

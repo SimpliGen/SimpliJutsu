@@ -149,3 +149,46 @@ test('runOptions carry the size label, the ratio and the run seconds', () => {
   assert.deepEqual(runOptions(input(), people), { resolution: '544p', aspectRatio: '16:9', durationSeconds: 7 });
   assert.deepEqual(runOptions(input({ seed: 42 }), people), { resolution: '544p', aspectRatio: '16:9', durationSeconds: 7, seed: 42 });
 });
+
+test('the presets are unwatched when the last listener leaves, and on dispose', async () => {
+  const sg = fakeSg({ 'presets.readiness': { ready: false, missing: [] } });
+  const store = createRecipesStore({ sg, pack });
+  const a = store.subscribe(() => {});
+  const b = store.subscribe(() => {});
+  await settle();
+  assert.equal(sg.callsOf('presets.watch').length, 3, 'one watch per preset, however many listen');
+  a();
+  assert.equal(sg.callsOf('presets.unwatch').length, 0);
+  b();
+  assert.deepEqual(sg.callsOf('presets.unwatch'), [
+    { presetId: 'simjutsu-pack:simjutsu-people', mediaType: 'video' },
+    { presetId: 'simjutsu-pack:simjutsu-things', mediaType: 'video' },
+    { presetId: 'simjutsu-pack:simjutsu-motion', mediaType: 'video' },
+  ]);
+
+  store.subscribe(() => {});
+  await settle();
+  assert.equal(sg.callsOf('presets.watch').length, 6);
+  assert.equal(sg.listenerCount('presets.view'), 1);
+  store.dispose();
+  assert.equal(sg.callsOf('presets.unwatch').length, 6);
+  assert.equal(sg.listenerCount('presets.view'), 0);
+  store.dispose();
+  assert.equal(sg.callsOf('presets.unwatch').length, 6, 'a second dispose unwatches nothing');
+});
+
+test('a listener that comes back reads readiness again, so an install finished meanwhile shows ready', async () => {
+  let ready = false;
+  const sg = fakeSg({ 'presets.readiness': () => ({ ready, missing: [] }) });
+  const store = createRecipesStore({ sg, pack });
+  const leave = store.subscribe(() => {});
+  await settle();
+  await settle();
+  assert.ok(store.getSnapshot().recipes.every((r) => r.ready === false));
+  leave();
+  ready = true;
+  store.subscribe(() => {});
+  await settle();
+  await settle();
+  assert.ok(store.getSnapshot().recipes.every((r) => r.ready === true));
+});

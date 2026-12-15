@@ -7,8 +7,8 @@ import { BUNDLES } from '../copy/locales.mjs';
 import { createSimpliGenHost } from './createSimpliGenHost.mjs';
 import { fakeSg } from './fakeSg.fixture.mjs';
 
-const make = (over = {}) => {
-  const sg = fakeSg({ 'presets.readiness': { ready: false, missing: [] } });
+const make = (over = {}, answers = {}) => {
+  const sg = fakeSg({ 'presets.readiness': { ready: false, missing: [] }, ...answers });
   const opened = [];
   let refused = 0;
   const host = createSimpliGenHost({
@@ -71,9 +71,22 @@ test('a cloud run is refused through the host', async () => {
   host.dispose();
 });
 
-test('dispose stops listening for SimpliGen events', () => {
-  const { host, sg } = make();
+test('dispose stops listening for SimpliGen events', async () => {
+  const pending = {
+    jobId: 'j1', status: 'pending', backend: 'local', mediaType: 'video', presetId: 'simjutsu-pack:simjutsu-people',
+    projectId: null, createdAt: null, completedAt: null, localEngine: null, loop: null, error: null, results: [],
+  };
+  const { host, sg } = make({}, {
+    'media.probe': { seconds: 5, width: 1920, height: 1080, hasAudio: true, fps: 25 },
+    'queue.submit': pending,
+    'queue.watch': pending,
+  });
+  await host.startRun({
+    mode: 'people', recipeId: 'simjutsu-people',
+    clip: { path: 'h1', start: 0, seconds: 5, width: 1920, height: 1080, hasAudio: true },
+    pictures: [{ path: 'p1' }], sentence: 'a knight', switches: {}, size: 0, quality: null, seed: null,
+  }, 'local');
+  assert.equal(sg.listenerCount('queue.progress'), 1);
   host.dispose();
   assert.equal(sg.listenerCount('queue.progress'), 0);
-  assert.equal(sg.listenerCount('presets.view'), 0);
 });

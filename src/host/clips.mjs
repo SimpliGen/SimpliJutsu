@@ -77,6 +77,16 @@ export function pictureOfCharacter(picked) {
 
 const isHandle = (v) => typeof v === 'string' && v.length > 0;
 
+/** A filmstrip's handle: the last segment of its url (the toolkit's Filmstrip docs). */
+export function stripHandleOf(url) {
+  const last = String(url ?? '').split(/[?#]/)[0].split('/').pop() ?? '';
+  try {
+    return decodeURIComponent(last);
+  } catch {
+    return last;
+  }
+}
+
 /**
  * @param {object} deps
  * @param {object} deps.sg            the toolkit's `simpligen` object
@@ -85,6 +95,19 @@ const isHandle = (v) => typeof v === 'string' && v.length > 0;
  */
 export function createClipActions({ sg, files, onDropRefused = () => {} }) {
   const shapes = new Map();
+  /** The strip on screen: { clip, strip } handles. */
+  let shownStrip = null;
+
+  /** A strip for another clip replaces the one on screen, which is deleted (a failure is left). */
+  function replaceStrip(clip, url) {
+    const strip = stripHandleOf(url);
+    const previous = shownStrip;
+    shownStrip = { clip, strip };
+    if (!previous || previous.clip === clip || previous.strip === strip) return;
+    try {
+      Promise.resolve(sg.media.delete({ handle: previous.strip })).catch(() => { /* a leftover file, nothing the user sees */ });
+    } catch { /* a leftover file, nothing the user sees */ }
+  }
 
   function refuseDrop() {
     try { onDropRefused(); } catch { /* telling the user is best effort */ }
@@ -167,7 +190,7 @@ export function createClipActions({ sg, files, onDropRefused = () => {} }) {
     /**
      * The clip's frames side by side for the timeline, or null when it cannot be made
      * (the timeline then shows no frames). A tile is `height` tall and as wide as the
-     * clip's ratio makes it.
+     * clip's ratio makes it. A strip for another clip deletes the one it replaces.
      */
     async clipStrip(handle, { count, height }) {
       try {
@@ -175,6 +198,7 @@ export function createClipActions({ sg, files, onDropRefused = () => {} }) {
         if (!strip?.url) return null;
         const shape = await shapeOf(handle);
         const ratio = shape?.width > 0 && shape?.height > 0 ? shape.width / shape.height : 16 / 9;
+        replaceStrip(handle, strip.url);
         return { url: strip.url, count: strip.frames, tileWidth: Math.round(height * ratio), tileHeight: height };
       } catch {
         return null;
