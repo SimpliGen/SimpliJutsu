@@ -4,15 +4,15 @@ SimpliJutsu is a SimpliGen plugin (a video swap studio) in its own repo. Apache 
 
 ## Layout
 
-- `src/main.jsx`: the bundle entry (esbuild, React 18, automatic JSX).
+- `src/main.jsx`: the bundle entry (esbuild, React 18, automatic JSX). It hands the prompting guides to `src/host/start.jsx`, which reads `app.info` (language, theme), the saved session, builds the host and slots and mounts the page.
 - `src/editor/`: the editor. UI and editing logic only.
-- `src/host/`: the SimpliGen adapter. The only place that imports `@simpligen/plugin-toolkit`.
+- `src/host/`: the SimpliGen adapter. The only place that imports `@simpligen/plugin-toolkit` (`tests/page.test.mjs` keeps it so). The host is made once per page; a language change gives the editor a new host object whose `t` reads the moved translator, never a new host (that would drop the runs and the session). Wiring that needs no DOM lives in `pageWiring.mjs`.
 - `src/copy/`: the translator for user-facing strings, reading `locales/<lang>.json`.
 - `locales/<lang>.json`: translations.
 - `packs/`: the preset pack and its workflows.
 - `guides/`: prompt guides.
 - `scripts/build-zip.mjs`: builds `main.js`, `style.css` and `dist/simpligen-plugin.zip`. `FILES` lists every zip entry; add new shipped files there.
-- `tests/`: `node --test`.
+- `tests/`: `node --test`. A `.jsx` module is tested with `tests/support/importJsx.mjs` (esbuild, packages external) and `react-dom/server`.
 
 ## Rules
 

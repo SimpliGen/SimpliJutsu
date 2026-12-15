@@ -67,6 +67,9 @@
   "credit": {
     "madeWith": "{{name}}으로 제작됨"
   },
+  "drop": {
+    "usePicker": "버튼을 사용해 파일을 선택하세요. SimpliGen은 아직 탐색기에서 끌어온 파일을 받을 수 없습니다."
+  },
   "dropzone": {
     "browse": "클립 선택",
     "hint": "MP4 또는 MOV. 로드된 후 변경할 부분을 선택합니다.",
@@ -80,7 +83,9 @@
     "many": "약 {{seconds}}초의 영상 {{count}}개 부분으로 제작, {{gpu}}에서 부분당 {{time}}",
     "one": "1개 부분으로 제작, {{gpu}}에서 {{time}}",
     "empty": "클립이 추가되면 예상 시간이 표시됩니다.",
-    "install": "이 PC에서 실행하려면 SimpliJutsu 모델을 설치하세요."
+    "install": "이 PC에서 실행하려면 SimpliJutsu 모델을 설치하세요.",
+    "oneHere": "1개 부분으로 제작, 이 PC에서 {{time}}",
+    "manyHere": "약 {{seconds}}초의 영상 {{count}}개 부분으로 제작, 이 PC에서 부분당 {{time}}"
   },
   "guide": {
     "missing": "이 모드의 프롬프트 가이드가 아직 없습니다."
@@ -247,7 +252,8 @@
     "viewFullBodyFront": "전신, 정면",
     "viewFullBodySide": "전신, 옆모습",
     "viewPortraitFront": "얼굴, 정면",
-    "viewPortraitSide": "얼굴, 옆모습"
+    "viewPortraitSide": "얼굴, 옆모습",
+    "fromCast": "내 캐스트에서"
   },
   "stage": {
     "label": "클립"

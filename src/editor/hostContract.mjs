@@ -85,6 +85,10 @@ export const EDITIONS = Object.freeze(['simpligen', 'free']);
  * @property {(path: string) => string} mediaUrl
  * @property {(path: string, opts: {count: number, height: number}) => Promise<{url: string, count: number, tileWidth: number, tileHeight: number} | null>} [clipStrip]
  *   optional: the clip's frames side by side in one picture, for the timeline
+ * @property {() => ({n: number, handle: string} | null)} [useIncomingClip]
+ *   optional React hook: the latest clip the host handed over (SimpliGen's Send to), `n`
+ *   counting hand-overs from 1; the editor loads it like a picked clip (probeClip, then the
+ *   consent), waits while a run goes, and loads only the newest when the run ends
  * @property {(recipe: Recipe) => void} openGuide
  * @property {{load: () => (object | null), save: (obj: object) => void}} session
  */

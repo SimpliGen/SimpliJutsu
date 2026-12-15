@@ -67,6 +67,9 @@
   "credit": {
     "madeWith": "Erstellt mit {{name}}"
   },
+  "drop": {
+    "usePicker": "Wähle die Datei über die Schaltfläche aus. SimpliGen kann noch keine Datei annehmen, die aus dem Explorer hineingezogen wurde."
+  },
   "dropzone": {
     "browse": "Clip auswählen",
     "hint": "MP4 oder MOV. Du wählst den Teil aus, der nach dem Laden geändert werden soll.",
@@ -80,7 +83,9 @@
     "many": "Erstellt in {{count}} Teilen von je etwa {{seconds}} s Video, {{time}} pro Teil auf deinem {{gpu}}",
     "one": "Erstellt in einem Teil, {{time}} auf deinem {{gpu}}",
     "empty": "Die Schätzung wird angezeigt, sobald ein Clip vorhanden ist.",
-    "install": "Installiere die SimpliJutsu-Modelle, um auf diesem PC zu arbeiten."
+    "install": "Installiere die SimpliJutsu-Modelle, um auf diesem PC zu arbeiten.",
+    "oneHere": "Erstellt in einem Teil, {{time}} auf diesem PC",
+    "manyHere": "Erstellt in {{count}} Teilen von je etwa {{seconds}} s Video, {{time}} pro Teil auf diesem PC"
   },
   "guide": {
     "missing": "Für diesen Modus gibt es noch keine Prompt-Anleitung."
@@ -247,7 +252,8 @@
     "viewFullBodyFront": "Ganzkörper, von vorne",
     "viewFullBodySide": "Ganzkörper, von der Seite",
     "viewPortraitFront": "Gesicht, von vorne",
-    "viewPortraitSide": "Gesicht, von der Seite"
+    "viewPortraitSide": "Gesicht, von der Seite",
+    "fromCast": "Aus deiner Besetzung"
   },
   "stage": {
     "label": "Clip"

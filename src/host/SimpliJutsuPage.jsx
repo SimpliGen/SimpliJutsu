@@ -1,0 +1,33 @@
+import React from 'react';
+import SimpliJutsuEditor from '../editor/SimpliJutsuEditor.jsx';
+import GuidePanel from './GuidePanel.jsx';
+import { followLanguage, hostInLanguage, markReady } from './pageWiring.mjs';
+
+/**
+ * The plugin page: the editor with SimpliGen's host and slots, and the guide panel.
+ * The host is made once and never again (it holds the runs, the recipes and the
+ * session); a language change gives the editor a new host object whose `t` reads the
+ * moved translator (pageWiring.hostInLanguage), which the editor reads as a language
+ * change. SimpliGen is told the page is ready after the first render.
+ * @param {{sg: object, host: object, slots: object, translator: object, guidePanel: ReturnType<import('./pageWiring.mjs').createGuidePanel>}} props
+ */
+export default function SimpliJutsuPage({ sg, host, slots, translator, guidePanel }) {
+  const [language, setLanguage] = React.useState(() => translator.language());
+
+  React.useEffect(() => followLanguage({ sg, translator, onChange: setLanguage }), [sg, translator]);
+
+  // `language` is the reason for a new object, not an input to it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const pageHost = React.useMemo(() => hostInLanguage(host, translator), [host, translator, language]);
+
+  const guide = React.useSyncExternalStore(guidePanel.subscribe, guidePanel.getSnapshot);
+
+  React.useEffect(() => { markReady(sg); }, [sg]);
+
+  return (
+    <>
+      <SimpliJutsuEditor host={pageHost} slots={slots} />
+      {guide ? <GuidePanel text={guide} onClose={guidePanel.close} t={pageHost.t} /> : null}
+    </>
+  );
+}

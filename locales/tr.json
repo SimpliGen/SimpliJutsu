@@ -67,6 +67,9 @@
   "credit": {
     "madeWith": "{{name}} ile yapılmıştır"
   },
+  "drop": {
+    "usePicker": "Dosyayı seçmek için düğmeyi kullanın. SimpliGen, Dosya Gezgini'nden bırakılan bir dosyayı henüz alamıyor."
+  },
   "dropzone": {
     "browse": "Bir klip seçin",
     "hint": "MP4 veya MOV. Yüklendikten sonra değiştirmek istediğiniz kısmı seçersiniz.",
@@ -80,7 +83,9 @@
     "many": "{{count}} parçada yapılmıştır, her biri yaklaşık {{seconds}} s video, {{time}} {{gpu}}'da her parça için",
     "one": "Bir parçada yapılmıştır, {{time}} {{gpu}}'da",
     "empty": "Tahmin, bir klip yüklendikten sonra gösterilir.",
-    "install": "Bu bilgisayarında çalıştırmak için SimpliJutsu modellerini kurun."
+    "install": "Bu bilgisayarında çalıştırmak için SimpliJutsu modellerini kurun.",
+    "oneHere": "Bir parçada yapılmıştır, bu bilgisayarda {{time}}",
+    "manyHere": "{{count}} parçada yapılmıştır, her biri yaklaşık {{seconds}} s video, bu bilgisayarda her parça için {{time}}"
   },
   "guide": {
     "missing": "Bu mod için henüz bir istem rehberi yoktur."
@@ -247,7 +252,8 @@
     "viewFullBodyFront": "tam vücut, ön",
     "viewFullBodySide": "tam vücut, yan",
     "viewPortraitFront": "yüz, ön",
-    "viewPortraitSide": "yüz, yan"
+    "viewPortraitSide": "yüz, yan",
+    "fromCast": "Kadronuzdan"
   },
   "stage": {
     "label": "Klip"

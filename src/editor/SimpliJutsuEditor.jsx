@@ -7,7 +7,7 @@ import UndoToast from './components/UndoToast.jsx';
 import { MODES, MODE_ORDER } from './model/modes.mjs';
 import { canRun, missingInputs, reasonLine, runAgainPlan, runInputFor, attentionKeys } from './model/selectors.mjs';
 import { isTooShortClip } from './model/studioReducer.mjs';
-import { announcementFor, leftMsFor, useStudioSession, useTakeDeletion } from './useStudioSession.mjs';
+import { announcementFor, leftMsFor, useIncomingClip, useStudioSession, useTakeDeletion } from './useStudioSession.mjs';
 import InputPanel from './screen/InputPanel.jsx';
 import Stage from './screen/Stage.jsx';
 
@@ -162,6 +162,9 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
       setReading(false);
     }
   }, [host, changeClip]);
+
+  // A clip the host hands over (Send to) loads the way a picked one does, once no run goes.
+  useIncomingClip(host, loadClip, running || Boolean(starting));
 
   const pickClip = React.useCallback(async () => {
     if (running || startingRef.current) return;

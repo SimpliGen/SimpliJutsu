@@ -67,6 +67,9 @@
   "credit": {
     "madeWith": "{{name}}で作成"
   },
+  "drop": {
+    "usePicker": "ボタンからファイルを選んでください。SimpliGenはエクスプローラーからドロップされたファイルをまだ受け取れません。"
+  },
   "dropzone": {
     "browse": "クリップを選択",
     "hint": "MP4またはMOV。読み込み後に変更する部分を選択できます。",
@@ -80,7 +83,9 @@
     "many": "約{{seconds}}秒のビデオを{{count}}個のパートで作成。{{gpu}}での処理時間はパートあたり{{time}}",
     "one": "1つのパートで作成。{{gpu}}での処理時間は{{time}}",
     "empty": "クリップが読み込まれると推定時間が表示されます。",
-    "install": "このPCで実行するにはSimpliJutsuモデルをインストールしてください。"
+    "install": "このPCで実行するにはSimpliJutsuモデルをインストールしてください。",
+    "oneHere": "1つのパートで作成。このPCでの処理時間は{{time}}",
+    "manyHere": "約{{seconds}}秒のビデオを{{count}}個のパートで作成。このPCでの処理時間はパートあたり{{time}}"
   },
   "guide": {
     "missing": "このモードのプロンプトガイドはまだありません。"
@@ -247,7 +252,8 @@
     "viewFullBodyFront": "全身、正面",
     "viewFullBodySide": "全身、側面",
     "viewPortraitFront": "顔、正面",
-    "viewPortraitSide": "顔、側面"
+    "viewPortraitSide": "顔、側面",
+    "fromCast": "キャストから"
   },
   "stage": {
     "label": "クリップ"

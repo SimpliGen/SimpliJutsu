@@ -1,6 +1,6 @@
-// Temporary entry: later tasks replace this with the editor.
-import { createRoot } from 'react-dom/client';
-import { simpligen } from '@simpligen/plugin-toolkit';
+// The bundle entry: the prompting guides (inlined by the bundler) and the SimpliGen host.
+import { GUIDES } from './copy/guides.mjs';
+import { startSimpliJutsu } from './host/start.jsx';
 
-createRoot(document.getElementById('root')).render(<h1>SimpliJutsu</h1>);
-simpligen.app.ready().catch((error) => console.error('SimpliJutsu: app.ready failed', error));
+startSimpliJutsu({ container: document.getElementById('root'), guides: GUIDES })
+  .catch((error) => console.error('SimpliJutsu: the page could not start', error));

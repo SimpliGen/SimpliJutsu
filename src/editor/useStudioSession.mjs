@@ -89,6 +89,41 @@ export function announcementFor(prev, next) {
   return null;
 }
 
+/**
+ * The clip a host handed over (Send to, `host.useIncomingClip`) that should load now, or
+ * null. It loads once per hand-over (`n`), never over a run: while one goes it waits,
+ * and only the newest hand-over loads when the run ends.
+ * @param {{n: number, handle: string}|null} incoming
+ * @param {number} loadedN  the last hand-over already loaded
+ * @param {boolean} busy    a run is going or starting
+ */
+export function incomingClipToLoad(incoming, loadedN, busy) {
+  if (!incoming || typeof incoming.handle !== 'string' || !incoming.handle) return null;
+  if (incoming.n === loadedN || busy) return null;
+  return incoming.handle;
+}
+
+const noIncomingClip = () => null;
+
+/**
+ * Loads each clip the host hands over through `loadClip` (the picked clip's path), when
+ * no run is going. A host without `useIncomingClip` hands nothing over.
+ * @param {import('./hostContract.mjs').Host} host
+ * @param {(handle: string) => void} loadClip
+ * @param {boolean} busy
+ */
+export function useIncomingClip(host, loadClip, busy) {
+  const useHandOver = typeof host.useIncomingClip === 'function' ? host.useIncomingClip : noIncomingClip;
+  const incoming = useHandOver();
+  const loaded = React.useRef(0);
+  React.useEffect(() => {
+    const handle = incomingClipToLoad(incoming, loaded.current, busy);
+    if (!handle) return;
+    loaded.current = incoming.n;
+    loadClip(handle);
+  }, [incoming, busy, loadClip]);
+}
+
 function restoredState(host) {
   let saved = null;
   try { saved = host.session.load(); } catch { saved = null; }

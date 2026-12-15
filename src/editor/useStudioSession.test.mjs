@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { announcementFor, clipChangePlan, eventForRun, leftMsFor, undoPlan } from './useStudioSession.mjs';
+import { announcementFor, clipChangePlan, eventForRun, incomingClipToLoad, leftMsFor, undoPlan } from './useStudioSession.mjs';
 
 // eventForRun: a run's terminal status becomes the reducer's event
 
@@ -110,4 +110,26 @@ test('changing the clip with nothing pending commits nothing', () => {
 test('changing the clip twice commits the waiting delete once', () => {
   assert.deepEqual(clipChangePlan({ take: { id: 'g1' }, index: 0, at: 1 }, 'g1'), { commitNow: null });
   assert.deepEqual(clipChangePlan({ take: { id: 'g2' }, index: 0, at: 2 }, 'g1'), { commitNow: 'g2' });
+});
+
+// incomingClipToLoad: a clip the host hands over (Send to) loads like a picked one, never over a run
+
+test('no clip handed over: nothing to load', () => {
+  assert.equal(incomingClipToLoad(null, 0, false), null);
+});
+test('a new clip handed over loads when no run is going', () => {
+  assert.equal(incomingClipToLoad({ n: 1, handle: 'v1' }, 0, false), 'v1');
+});
+test('the same hand-over never loads twice', () => {
+  assert.equal(incomingClipToLoad({ n: 1, handle: 'v1' }, 1, false), null);
+});
+test('while a run is going the clip waits, and loads once the run ends', () => {
+  assert.equal(incomingClipToLoad({ n: 1, handle: 'v1' }, 0, true), null);
+  assert.equal(incomingClipToLoad({ n: 1, handle: 'v1' }, 0, false), 'v1');
+});
+test('a newer hand-over replaces one still waiting', () => {
+  // v1 arrived during the run (n 1), then v2 (n 2): only v2 loads when the run ends.
+  assert.equal(incomingClipToLoad({ n: 2, handle: 'v2' }, 0, true), null);
+  assert.equal(incomingClipToLoad({ n: 2, handle: 'v2' }, 0, false), 'v2');
+  assert.equal(incomingClipToLoad({ n: 2, handle: 'v2' }, 2, false), null);
 });

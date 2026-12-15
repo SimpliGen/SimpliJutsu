@@ -67,6 +67,9 @@
   "credit": {
     "madeWith": "Made with {{name}}"
   },
+  "drop": {
+    "usePicker": "Use the button to choose the file. SimpliGen cannot take a file dropped from Explorer yet."
+  },
   "dropzone": {
     "browse": "Choose a clip",
     "hint": "MP4 or MOV. You choose the part to change after it loads.",
@@ -80,7 +83,9 @@
     "many": "Made in {{count}} parts of about {{seconds}} s of video each, {{time}} per part on your {{gpu}}",
     "one": "Made in one part, {{time}} on your {{gpu}}",
     "empty": "The estimate shows once a clip is in.",
-    "install": "Install the SimpliJutsu models to run on this PC."
+    "install": "Install the SimpliJutsu models to run on this PC.",
+    "oneHere": "Made in one part, {{time}} on this PC",
+    "manyHere": "Made in {{count}} parts of about {{seconds}} s of video each, {{time}} per part on this PC"
   },
   "guide": {
     "missing": "There is no prompt guide for this mode yet."
@@ -247,7 +252,8 @@
     "viewFullBodyFront": "full body, front",
     "viewFullBodySide": "full body, side",
     "viewPortraitFront": "face, front",
-    "viewPortraitSide": "face, side"
+    "viewPortraitSide": "face, side",
+    "fromCast": "From your cast"
   },
   "stage": {
     "label": "Clip"

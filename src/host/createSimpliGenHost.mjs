@@ -1,6 +1,6 @@
 // SimpliJutsu's host inside SimpliGen: the editor's Host contract (hostContract.mjs)
 // over the plugin toolkit. This file only composes the modules beside it (recipes,
-// clips, runs, estimate, session) and adds the three React hooks, each a thin
+// clips, runs, estimate, session, incoming clip) and adds the four React hooks, each a thin
 // useSyncExternalStore over one of their stores. Every call to SimpliGen goes
 // through `sg`, which has the shape of the toolkit's `simpligen` object, so the
 // whole host runs under `node --test` with a fake.
@@ -12,6 +12,7 @@ import { createFileCache, createClipActions } from './clips.mjs';
 import { createRunStore, createRunActions } from './runs.mjs';
 import { createEstimateStore, estimateKey } from './estimate.mjs';
 import { createSession } from './session.mjs';
+import { createIncomingClip } from './incomingClip.mjs';
 
 /**
  * @param {object} deps
@@ -24,7 +25,7 @@ import { createSession } from './session.mjs';
  * @param {(guide: string) => void} [deps.openGuidePanel]
  * @param {(url: string, name: string) => void} [deps.download]  default: an anchor download
  * @param {string|null} [deps.baseHref]       the page's address (default: location.href)
- * @returns {import('../editor/hostContract.mjs').Host & {clipStrip: Function, pickCharacterPicture: Function, dispose: () => void}}
+ * @returns {import('../editor/hostContract.mjs').Host & {clipStrip: Function, useIncomingClip: Function, pickCharacterPicture: Function, dispose: () => void}}
  */
 export function createSimpliGenHost({
   sg,
@@ -39,6 +40,7 @@ export function createSimpliGenHost({
 }) {
   const files = createFileCache(baseHref === undefined ? {} : { baseHref });
   const clips = createClipActions({ sg, files, onDropRefused });
+  const incoming = createIncomingClip({ sg, files });
   const recipesStore = createRecipesStore({ sg, pack });
   const runs = createRunStore({ sg, files });
   const runActions = createRunActions({
@@ -68,6 +70,11 @@ export function createSimpliGenHost({
     pickCharacterPicture: clips.pickCharacterPicture,
     mediaUrl: clips.mediaUrl,
     clipStrip: clips.clipStrip,
+
+    /** The latest clip SimpliGen handed over (Send to), or null. */
+    useIncomingClip() {
+      return React.useSyncExternalStore(incoming.subscribe, incoming.getSnapshot);
+    },
 
     startRun: runActions.startRun,
     cancelRun: runActions.cancelRun,
@@ -102,6 +109,7 @@ export function createSimpliGenHost({
     /** Stop listening and write a waiting session save (the page is closing). */
     dispose() {
       recipesStore.dispose();
+      incoming.dispose();
       runs.dispose();
       savedSession.flush();
     },
