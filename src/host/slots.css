@@ -3,7 +3,7 @@
    properties where the editor already names the colour. */
 
 html, body, #root { height: 100%; margin: 0; }
-body { background: var(--sg2-bg-canvas); color: var(--sg2-text-primary); font-family: var(--sg2-font-sans, Inter, system-ui, sans-serif); }
+body { background: var(--sg2-bg-canvas); color: var(--sg2-text-primary); font-family: var(--sg2-font); }
 
 /* The one line a page that could not open shows (PageErrorBoundary, pageWiring.showFatal). */
 .sj-fatal { margin: 0; padding: 24px; font-size: 13px; line-height: 1.5; color: var(--sg2-text-secondary); }
@@ -54,5 +54,5 @@ body { background: var(--sg2-bg-canvas); color: var(--sg2-text-primary); font-fa
 .sj-guide__list li { margin-bottom: 6px; }
 .sj-guide__code {
   padding: 1px 5px; border-radius: 4px; background: var(--sg2-bg-raised); color: var(--sg2-text-primary);
-  font-family: var(--sg2-font-mono, ui-monospace, Consolas, monospace); font-size: 12px;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 12px;
 }

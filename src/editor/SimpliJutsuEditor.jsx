@@ -1,4 +1,5 @@
 import React from 'react';
+import './tokens.css';
 import './editor.css';
 import ClipDropZone from './components/ClipDropZone.jsx';
 import ConsentDialog from './components/ConsentDialog.jsx';
