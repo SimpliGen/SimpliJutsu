@@ -1,6 +1,6 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,10 +44,14 @@ test('the manifest is what SimpliGen expects', () => {
   assert.equal(m.homepage, 'https://github.com/SimpliGen/SimJutsu');
 });
 
+const tempDirs = [];
+const tempDir = () => { const d = mkdtempSync(join(tmpdir(), 'simjutsu-')); tempDirs.push(d); return d; };
+after(() => { for (const d of tempDirs) rmSync(d, { recursive: true, force: true }); });
+
 const fixture = (name) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
 
 test('imported CSS lands as style.css and no main.css is left', async () => {
-  const outdir = mkdtempSync(join(tmpdir(), 'simjutsu-'));
+  const outdir = tempDir();
   await bundle({ entry: fixture('with-css.js'), outdir });
   assert.match(readFileSync(join(outdir, 'style.css'), 'utf8'), /color:\s*red/);
   assert.equal(existsSync(join(outdir, 'main.css')), false);
@@ -55,8 +59,16 @@ test('imported CSS lands as style.css and no main.css is left', async () => {
 });
 
 test('a build with no CSS overwrites a stale style.css with an empty one', async () => {
-  const outdir = mkdtempSync(join(tmpdir(), 'simjutsu-'));
+  const outdir = tempDir();
   writeFileSync(join(outdir, 'style.css'), 'stale { }');
   await bundle({ entry: fixture('no-css.js'), outdir });
   assert.equal(readFileSync(join(outdir, 'style.css'), 'utf8'), '');
+});
+
+test('a CSS-free rebuild into the same folder drops the earlier stylesheet', async () => {
+  const outdir = tempDir();
+  await bundle({ entry: fixture('with-css.js'), outdir });
+  await bundle({ entry: fixture('no-css.js'), outdir });
+  assert.equal(readFileSync(join(outdir, 'style.css'), 'utf8'), '');
+  assert.equal(existsSync(join(outdir, 'main.css')), false);
 });

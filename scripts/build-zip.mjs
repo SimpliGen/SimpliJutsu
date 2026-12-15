@@ -2,7 +2,7 @@
 // The zip is what a GitHub release carries as the asset named simpligen-plugin.zip.
 import { build } from 'esbuild';
 import { deflateRawSync, crc32 } from 'node:zlib';
-import { existsSync, mkdirSync, renameSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -63,6 +63,8 @@ export function zipEntries(entries) {
 
 /** Bundles entry into outdir/main.js and outdir/style.css. style.css is always rewritten (empty when no CSS is imported). */
 export async function bundle({ entry, outdir }) {
+  // esbuild never deletes earlier outputs, so clear a stale main.css before deciding from this build.
+  rmSync(join(outdir, 'main.css'), { force: true });
   await build({
     entryPoints: { main: entry },
     outdir,
