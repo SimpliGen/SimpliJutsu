@@ -1,14 +1,14 @@
-// Bundles src/main.ts into main.js, then writes dist/simpligen-plugin.zip with the manifest at the root.
+// Bundles src/main.jsx into main.js (and its CSS into style.css), then writes dist/simpligen-plugin.zip with the manifest at the root.
 // The zip is what a GitHub release carries as the asset named simpligen-plugin.zip.
 import { build } from 'esbuild';
 import { deflateRawSync, crc32 } from 'node:zlib';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-// The files a plugin ships, as zip entry names. Add your own here.
+// The files the plugin ships, as zip entry names. Later work appends packs/... and guides/... entries.
 export const FILES = ['simpligen-plugin.json', 'index.html', 'main.js', 'style.css', 'icon.png'];
 
 const DOS_TIME = 0;
@@ -63,14 +63,19 @@ export function zipEntries(entries) {
 
 export async function buildZip() {
   await build({
-    entryPoints: [join(root, 'src/main.ts')],
+    entryPoints: [join(root, 'src/main.jsx')],
     outfile: join(root, 'main.js'),
     bundle: true,
-    format: 'iife',
+    format: 'esm',
+    jsx: 'automatic',
+    loader: { '.css': 'css' },
     target: 'es2022',
     minify: true,
     logLevel: 'warning',
   });
+  // esbuild writes style.css only when the bundle imports CSS; the zip always lists it.
+  const css = join(root, 'style.css');
+  if (!existsSync(css)) writeFileSync(css, '');
   const zip = zipEntries(FILES.map((name) => ({ name, data: readFileSync(join(root, name)) })));
   const out = join(root, 'dist', 'simpligen-plugin.zip');
   mkdirSync(dirname(out), { recursive: true });

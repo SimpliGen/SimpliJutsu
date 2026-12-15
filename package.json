@@ -1,16 +1,20 @@
 {
-  "name": "simpligen-starter-plugin",
-  "version": "1.0.0",
+  "name": "simjutsu",
+  "version": "0.1.0",
   "private": true,
-  "description": "A starter SimpliGen plugin: copy this folder, rename it, build the zip.",
+  "description": "SimJutsu: swap the people, things or motion in a clip, on your own PC. A SimpliGen plugin.",
   "type": "module",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "scripts": {
     "build": "node scripts/build-zip.mjs",
     "test": "node --test \"tests/*.test.mjs\""
   },
   "dependencies": {
-    "@simpligen/plugin-toolkit": "^1.0.0"
+    "@simpligen/plugin-toolkit": "^1.0.0",
+    "@simpligen/workflow-core": "^0.1.2",
+    "lucide-react": "^1.21.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
     "esbuild": "^0.25.0"
