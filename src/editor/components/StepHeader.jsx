@@ -9,12 +9,12 @@ export const STEP_STATES = Object.freeze(['todo', 'next', 'done', 'attention']);
 // field point at with aria-labelledby.
 export default function StepHeader({ number, title, state = 'todo', actions = null, titleId }) {
   return (
-    <div className="gj-step__head">
-      <span className={`gj-marker is-${state}`} aria-hidden="true">
+    <div className="sj-step__head">
+      <span className={`sj-marker is-${state}`} aria-hidden="true">
         {state === 'done' ? <Check size={12} strokeWidth={2.5} /> : state === 'attention' ? '!' : number}
       </span>
-      <h2 className="gj-step__title" id={titleId}>{title}</h2>
-      {actions ? <div className="gj-step__actions">{actions}</div> : null}
+      <h2 className="sj-step__title" id={titleId}>{title}</h2>
+      {actions ? <div className="sj-step__actions">{actions}</div> : null}
     </div>
   );
 }

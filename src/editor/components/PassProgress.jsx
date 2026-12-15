@@ -33,28 +33,28 @@ export default function PassProgress({ run, onCancel, leftMs = null, t }) {
   const value = overallPercent(run);
 
   return (
-    <div className="gj-progress" role="status" aria-label={title}>
-      <div className="gj-progress__head">
-        <span className="gj-progress__title">{title}</span>
-        {left ? <span className="gj-progress__time">{left}</span> : null}
+    <div className="sj-progress" role="status" aria-label={title}>
+      <div className="sj-progress__head">
+        <span className="sj-progress__title">{title}</span>
+        {left ? <span className="sj-progress__time">{left}</span> : null}
       </div>
-      <div className="gj-progress__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-label={title}>
+      <div className="sj-progress__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-label={title}>
         {fills.map((fill, i) => (
-          <span key={i} className="gj-progress__seg">
-            <span className={`gj-progress__fill${fill >= 100 ? ' is-done' : ''}`} style={{ width: `${fill}%` }} />
+          <span key={i} className="sj-progress__seg">
+            <span className={`sj-progress__fill${fill >= 100 ? ' is-done' : ''}`} style={{ width: `${fill}%` }} />
           </span>
         ))}
       </div>
-      {run.phaseLabel && !lost ? <p className="gj-progress__phase">{run.phaseLabel}</p> : null}
+      {run.phaseLabel && !lost ? <p className="sj-progress__phase">{run.phaseLabel}</p> : null}
       {lost ? null : (
-        <p className="gj-progress__note">
+        <p className="sj-progress__note">
           {where === 'cloud'
             ? t('progress.cloudKeeps', 'Runs on SimpliGen Cloud, you can leave the studio')
             : t('progress.keepsGoing', 'Running on this PC. You can leave the studio, it keeps going.')}
         </p>
       )}
       {lost ? null : cancellable ? (
-        <Button kind="secondary" className="gj-progress__cancel" onClick={onCancel}>{t('progress.cancel', 'Cancel')}</Button>
+        <Button kind="secondary" className="sj-progress__cancel" onClick={onCancel}>{t('progress.cancel', 'Cancel')}</Button>
       ) : null}
     </div>
   );

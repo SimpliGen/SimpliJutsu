@@ -55,7 +55,7 @@ export default function SentenceField({
     <>
       <Button kind="quiet" disabled={disabled} onClick={useExample}>{t('sentence.example', 'Example')}</Button>
       {guideHref ? (
-        <a className="gj-btn gj-btn--quiet" href={guideHref} target="_blank" rel="noreferrer">{t('sentence.guide', 'Guide')}</a>
+        <a className="sj-btn sj-btn--quiet" href={guideHref} target="_blank" rel="noreferrer">{t('sentence.guide', 'Guide')}</a>
       ) : onGuide ? (
         <Button kind="quiet" onClick={onGuide}>{t('sentence.guide', 'Guide')}</Button>
       ) : null}
@@ -63,13 +63,13 @@ export default function SentenceField({
   );
 
   return (
-    <div className={`gj-sentence${isAttention ? ' is-attention' : ''}${isNext && !isAttention ? ' is-next' : ''}${disabled ? ' is-disabled' : ''}`}>
+    <div className={`sj-sentence${isAttention ? ' is-attention' : ''}${isNext && !isAttention ? ' is-next' : ''}${disabled ? ' is-disabled' : ''}`}>
       <StepHeader number={step.number} title={step.title} state={step.state} actions={actions} titleId={titleId} />
-      <div className="gj-sentence__field">
+      <div className="sj-sentence__field">
         <textarea
           id={`${uid}-f`}
           ref={ref}
-          className="gj-sentence__input"
+          className="sj-sentence__input"
           value={value}
           maxLength={SENTENCE_MAX}
           disabled={disabled}
@@ -80,18 +80,18 @@ export default function SentenceField({
           onChange={(e) => onChange(e.target.value)}
         />
         {showCounter ? (
-          <span id={`${uid}-c`} className="gj-sentence__count">{value.length} / {SENTENCE_MAX}</span>
-        ) : <span id={`${uid}-c`} className="gj-visually-hidden" />}
+          <span id={`${uid}-c`} className="sj-sentence__count">{value.length} / {SENTENCE_MAX}</span>
+        ) : <span id={`${uid}-c`} className="sj-visually-hidden" />}
       </div>
       {isAttention ? (
-        <p id={`${uid}-m`} className="gj-hint is-attention" role="status">
+        <p id={`${uid}-m`} className="sj-hint is-attention" role="status">
           <AlertCircle size={13} aria-hidden="true" />
           <span>{message}</span>
         </p>
       ) : (
-        <p id={`${uid}-m`} className="gj-hint">{t(mode.helpKey, mode.fallbacks.help)}</p>
+        <p id={`${uid}-m`} className="sj-hint">{t(mode.helpKey, mode.fallbacks.help)}</p>
       )}
-      <span key={announceKey} className="gj-visually-hidden" role="status">{announcement}</span>
+      <span key={announceKey} className="sj-visually-hidden" role="status">{announcement}</span>
     </div>
   );
 }

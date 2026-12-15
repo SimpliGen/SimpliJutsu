@@ -82,7 +82,7 @@ test('TrimTimeline moves the whole selection, shows the frame under a dragged ed
   const s = src('TrimTimeline.jsx');
   assert.match(s, /slideTrim\(drag\.trim0, delta, length/);
   assert.match(s, /seek\(drag\.kind === 'start' \? next\.start : next\.end\)/);
-  assert.match(s, /className="gj-trim__track"[^>]*onPointerDown=\{begin\('scrub'\)\}/);
+  assert.match(s, /className="sj-trim__track"[^>]*onPointerDown=\{begin\('scrub'\)\}/);
   assert.match(s, /addEventListener\('wheel', onWheel, \{ passive: false \}\)/);
   assert.match(s, /if \(time >= trim\.end - 0\.04/);
   const stage = readFileSync(join(dir, '..', 'screen', 'Stage.jsx'), 'utf8');
@@ -94,7 +94,7 @@ test('the trim panel says part, never pass, and the locked note shows only while
   const s = src('TrimTimeline.jsx');
   assert.match(s, /Part {{part}}/);
   assert.doesNotMatch(s, /t\('trim\.[a-zA-Z]+', '[^']*\bpass/i);
-  assert.match(s, /\{running \? \(\s*<span className="gj-trim__locknote"/);
+  assert.match(s, /\{running \? \(\s*<span className="sj-trim__locknote"/);
   const stage = readFileSync(join(dir, '..', 'screen', 'Stage.jsx'), 'utf8');
   assert.match(stage, /running={running}/);
 });
@@ -104,7 +104,7 @@ test('the clip player has no native controls, and Stage hands the switch to the 
   assert.doesNotMatch(stage, /controls=\{/);
   assert.match(stage, /<PlayerControls /);
   assert.match(stage, /toolbar=\{<CompareToggle/);
-  const takebar = stage.slice(stage.indexOf('gj-stage__takebar'));
+  const takebar = stage.slice(stage.indexOf('sj-stage__takebar'));
   assert.doesNotMatch(takebar.slice(0, takebar.indexOf('<TakesStrip')), /CompareToggle/);
   assert.equal((stage.match(/progress\.cancel|Cancel run/g) || []).length, 0, 'Cancel lives on the running card only');
 });

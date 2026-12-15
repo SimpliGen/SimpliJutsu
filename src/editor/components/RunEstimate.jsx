@@ -28,7 +28,7 @@ export default function RunEstimate({ variant = 'time', minutes, passes = 1, gpu
     });
   }
   return (
-    <p className="gj-estimate">
+    <p className="sj-estimate">
       <Clock size={13} aria-hidden="true" />
       <span>{text}</span>
     </p>

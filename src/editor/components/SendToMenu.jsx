@@ -54,7 +54,7 @@ export default function SendToMenu({ items, t }) {
   };
 
   return (
-    <div className="gj-sendto" ref={rootRef}>
+    <div className="sj-sendto" ref={rootRef}>
       <Button
         kind="quiet"
         iconAfter={<ChevronDown size={13} aria-hidden="true" />}
@@ -62,19 +62,19 @@ export default function SendToMenu({ items, t }) {
         ariaHasPopup="menu"
         ariaExpanded={open}
         ariaControls={open ? menuId : undefined}
-        className="gj-sendto__button"
+        className="sj-sendto__button"
       >
         {t('takes.sendTo', 'Send to')}
       </Button>
       {open ? (
-        <div id={menuId} className="gj-sendto__menu" role="menu" aria-label={t('takes.sendTo', 'Send to')} onKeyDown={onMenuKey}>
+        <div id={menuId} className="sj-sendto__menu" role="menu" aria-label={t('takes.sendTo', 'Send to')} onKeyDown={onMenuKey}>
           {list.map((item, i) => (
             <button
               key={item.id}
               ref={(el) => { itemRefs.current[i] = el; }}
               type="button"
               role="menuitem"
-              className="gj-sendto__item"
+              className="sj-sendto__item"
               onClick={() => choose(item)}
             >
               {item.label}

@@ -23,7 +23,7 @@ export default function PictureSlot({
   t,
 }) {
   const cls = [
-    'gj-slot',
+    'sj-slot',
     picture ? 'is-filled' : '',
     !picture && required && isNext && !isAttention ? 'is-next' : '',
     isDragOver ? 'is-drag-over' : '',
@@ -53,14 +53,14 @@ export default function PictureSlot({
 
   return (
     <div className={cls}>
-      <div className="gj-slot__tile" onDragOver={dragOver} onDragLeave={dragLeave} onDrop={drop}>
+      <div className="sj-slot__tile" onDragOver={dragOver} onDragLeave={dragLeave} onDrop={drop}>
         {picture ? (
           <>
-            {picture.previewUrl ? <img className="gj-slot__img" src={picture.previewUrl} alt={picture.name ?? label} /> : null}
-            <span className="gj-slot__name">{middleTruncate(picture.name ?? '', 22)}</span>
+            {picture.previewUrl ? <img className="sj-slot__img" src={picture.previewUrl} alt={picture.name ?? label} /> : null}
+            <span className="sj-slot__name">{middleTruncate(picture.name ?? '', 22)}</span>
             <button
               type="button"
-              className="gj-slot__remove"
+              className="sj-slot__remove"
               aria-label={t('slot.remove', 'Remove picture')}
               disabled={disabled}
               onClick={onRemove}
@@ -69,25 +69,25 @@ export default function PictureSlot({
             </button>
           </>
         ) : isChecking ? (
-          <div className="gj-slot__state" role="status">
-            <span className="gj-spinner gj-spinner--22" aria-hidden="true" />
+          <div className="sj-slot__state" role="status">
+            <span className="sj-spinner sj-spinner--22" aria-hidden="true" />
             <span>{t('slot.adding', 'Adding')}</span>
-            <span className="gj-slot__bar" aria-hidden="true" />
+            <span className="sj-slot__bar" aria-hidden="true" />
           </div>
         ) : (
-          <button type="button" className="gj-slot__empty" aria-label={t('slot.addNamed', 'Add a picture: {{label}}', { label })} disabled={disabled} onClick={onChoose}>
+          <button type="button" className="sj-slot__empty" aria-label={t('slot.addNamed', 'Add a picture: {{label}}', { label })} disabled={disabled} onClick={onChoose}>
             {isDragOver ? <Upload size={20} aria-hidden="true" /> : required ? <Plus size={20} aria-hidden="true" /> : null}
             {isDragOver ? (
-              <span className="gj-slot__title">{t('slot.dropToAdd', 'Drop to add')}</span>
+              <span className="sj-slot__title">{t('slot.dropToAdd', 'Drop to add')}</span>
             ) : required ? (
               <>
-                <span className="gj-slot__title">{t('slot.add', 'Add a picture')}</span>
-                <span className="gj-slot__sub">{t('slot.dropHere', 'or drop it here')}</span>
+                <span className="sj-slot__title">{t('slot.add', 'Add a picture')}</span>
+                <span className="sj-slot__sub">{t('slot.dropHere', 'or drop it here')}</span>
               </>
             ) : (
               <>
-                <span className="gj-slot__title">{label}</span>
-                <span className="gj-slot__sub">{t('slot.optional', 'Optional')}</span>
+                <span className="sj-slot__title">{label}</span>
+                <span className="sj-slot__sub">{t('slot.optional', 'Optional')}</span>
               </>
             )}
           </button>

@@ -9,7 +9,7 @@ export default function TakesStrip({ takes, selectedId, onSelect, credit = null,
   const rowRef = React.useRef(null);
 
   React.useEffect(() => {
-    const el = rowRef.current?.querySelector('.gj-take.is-selected');
+    const el = rowRef.current?.querySelector('.sj-take.is-selected');
     el?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }, [selectedId, takes.length]);
 
@@ -24,22 +24,22 @@ export default function TakesStrip({ takes, selectedId, onSelect, credit = null,
   } : null;
 
   return (
-    <div className="gj-takes">
-      <div className="gj-takes__head">
-        <span className="gj-takes__lead">
-          <span className="gj-takes__title">{t('takes.title', 'Takes')}</span>
-          <span className="gj-takes__count">{takes.length}</span>
+    <div className="sj-takes">
+      <div className="sj-takes__head">
+        <span className="sj-takes__lead">
+          <span className="sj-takes__title">{t('takes.title', 'Takes')}</span>
+          <span className="sj-takes__count">{takes.length}</span>
         </span>
-        {credit ? <span className="gj-takes__credit">{credit}</span> : null}
+        {credit ? <span className="sj-takes__credit">{credit}</span> : null}
       </div>
-      <div className="gj-takes__row" role="list" ref={rowRef}>
+      <div className="sj-takes__row" role="list" ref={rowRef}>
         {takes.map((take) => (
-          <div role="listitem" key={take.id} className="gj-takes__item">
+          <div role="listitem" key={take.id} className="sj-takes__item">
             <TakeCard take={take} selected={take.id === selectedId} inert={inert} where={take.where} onSelect={onSelect} t={t} />
           </div>
         ))}
         {runningTake ? (
-          <div role="listitem" key={runningTake.id} className="gj-takes__item">
+          <div role="listitem" key={runningTake.id} className="sj-takes__item">
             <TakeCard take={runningTake} where={running.where} t={t} />
           </div>
         ) : null}

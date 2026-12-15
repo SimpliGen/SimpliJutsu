@@ -8,10 +8,10 @@ import { formatPlayerTime } from '../model/clipMath.mjs';
 export default function PlayerControls({ playback, toolbar = null, t }) {
   const { playing, soundOn, time, duration, toggle, toggleSound } = playback;
   return (
-    <div className="gj-pcontrols">
+    <div className="sj-pcontrols">
       <button
         type="button"
-        className="gj-pcontrols__btn"
+        className="sj-pcontrols__btn"
         aria-label={playing ? t('compare.pause', 'Pause') : t('compare.play', 'Play')}
         onClick={toggle}
       >
@@ -19,14 +19,14 @@ export default function PlayerControls({ playback, toolbar = null, t }) {
       </button>
       <button
         type="button"
-        className="gj-pcontrols__btn"
+        className="sj-pcontrols__btn"
         aria-label={soundOn ? t('compare.soundOff', 'Turn the sound off') : t('compare.soundOn', 'Turn the sound on')}
         onClick={toggleSound}
       >
         {soundOn ? <Volume2 size={14} aria-hidden="true" /> : <VolumeX size={14} aria-hidden="true" />}
       </button>
-      {toolbar ? null : <span className="gj-pcontrols__time">{formatPlayerTime(time, duration)}</span>}
-      {toolbar ? <span className="gj-pcontrols__end">{toolbar}</span> : null}
+      {toolbar ? null : <span className="sj-pcontrols__time">{formatPlayerTime(time, duration)}</span>}
+      {toolbar ? <span className="sj-pcontrols__end">{toolbar}</span> : null}
     </div>
   );
 }

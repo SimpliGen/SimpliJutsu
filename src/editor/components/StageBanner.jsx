@@ -13,16 +13,16 @@ export default function StageBanner({ tone = 'warning', title, body = null, acti
   const kind = tone === 'error' ? 'error' : 'warning';
   const Icon = ICONS[kind];
   return (
-    <div className={`gj-banner gj-banner--${kind}`} role={kind === 'error' ? 'alert' : 'status'}>
-      <Icon size={18} className="gj-banner__icon" aria-hidden="true" />
-      <div className="gj-banner__text">
-        <p className="gj-banner__title">{title}</p>
-        {body ? <p className="gj-banner__body">{body}</p> : null}
+    <div className={`sj-banner sj-banner--${kind}`} role={kind === 'error' ? 'alert' : 'status'}>
+      <Icon size={18} className="sj-banner__icon" aria-hidden="true" />
+      <div className="sj-banner__text">
+        <p className="sj-banner__title">{title}</p>
+        {body ? <p className="sj-banner__body">{body}</p> : null}
       </div>
       {actions.length ? (
-        <div className="gj-banner__actions">
+        <div className="sj-banner__actions">
           {actions.map((a) => (
-            <Button key={a.id ?? a.label} kind={a.primary ? 'secondary' : 'quiet'} className={a.primary ? 'gj-banner__main' : ''} onClick={a.onClick}>
+            <Button key={a.id ?? a.label} kind={a.primary ? 'secondary' : 'quiet'} className={a.primary ? 'sj-banner__main' : ''} onClick={a.onClick}>
               {a.label}
             </Button>
           ))}

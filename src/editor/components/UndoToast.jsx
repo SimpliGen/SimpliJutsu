@@ -35,7 +35,7 @@ export default function UndoToast({ message, onUndo, onExpire, durationMs = UNDO
 
   return (
     <div
-      className="gj-toast"
+      className="sj-toast"
       role="status"
       aria-live="polite"
       onMouseEnter={pause}
@@ -43,9 +43,9 @@ export default function UndoToast({ message, onUndo, onExpire, durationMs = UNDO
       onFocus={pause}
       onBlur={start}
     >
-      <Check className="gj-toast__icon" size={16} aria-hidden="true" />
-      <span className="gj-toast__msg">{message}</span>
-      <Button kind="quiet" className="gj-toast__undo" onClick={onUndo}>{t('toast.undo', 'Undo')}</Button>
+      <Check className="sj-toast__icon" size={16} aria-hidden="true" />
+      <span className="sj-toast__msg">{message}</span>
+      <Button kind="quiet" className="sj-toast__undo" onClick={onUndo}>{t('toast.undo', 'Undo')}</Button>
       <Button kind="icon" icon={<X size={14} aria-hidden="true" />} ariaLabel={t('toast.close', 'Close')} onClick={() => onExpire?.()} />
     </div>
   );

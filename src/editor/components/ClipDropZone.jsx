@@ -8,7 +8,7 @@ import Button from './Button.jsx';
 export default function ClipDropZone({ onFile, accept = 'video/mp4,video/quicktime,.mp4,.mov', isReading = false, error = null, t }) {
   const inputRef = React.useRef(null);
   const [over, setOver] = React.useState(false);
-  const cls = ['gj-dropzone', over ? 'is-drag-over' : '', isReading ? 'is-reading' : '', error ? 'is-rejected' : ''].filter(Boolean).join(' ');
+  const cls = ['sj-dropzone', over ? 'is-drag-over' : '', isReading ? 'is-reading' : '', error ? 'is-rejected' : ''].filter(Boolean).join(' ');
 
   const onDrop = (e) => {
     e.preventDefault();
@@ -31,22 +31,22 @@ export default function ClipDropZone({ onFile, accept = 'video/mp4,video/quickti
       onDrop={onDrop}
     >
       {isReading ? (
-        <div className="gj-dropzone__body" role="status">
-          <span className="gj-spinner gj-spinner--22" aria-hidden="true" />
-          <span className="gj-dropzone__title">{t('dropzone.reading', 'Reading your clip')}</span>
+        <div className="sj-dropzone__body" role="status">
+          <span className="sj-spinner sj-spinner--22" aria-hidden="true" />
+          <span className="sj-dropzone__title">{t('dropzone.reading', 'Reading your clip')}</span>
         </div>
       ) : (
-        <div className="gj-dropzone__body">
+        <div className="sj-dropzone__body">
           <Film size={28} aria-hidden="true" />
-          <span className="gj-dropzone__title">{t('dropzone.title', 'Drop a clip here')}</span>
-          <span className="gj-dropzone__hint">{t('dropzone.hint', 'MP4 or MOV. You choose the part to change after it loads.')}</span>
+          <span className="sj-dropzone__title">{t('dropzone.title', 'Drop a clip here')}</span>
+          <span className="sj-dropzone__hint">{t('dropzone.hint', 'MP4 or MOV. You choose the part to change after it loads.')}</span>
           <Button kind="secondary" onClick={() => inputRef.current?.click()}>
             {t('dropzone.browse', 'Choose a clip')}
           </Button>
-          {error ? <span className="gj-dropzone__error" role="alert">{error}</span> : null}
+          {error ? <span className="sj-dropzone__error" role="alert">{error}</span> : null}
         </div>
       )}
-      <input ref={inputRef} type="file" accept={accept} className="gj-visually-hidden" tabIndex={-1} onChange={onPick} aria-label={t('dropzone.browse', 'Choose a clip')} />
+      <input ref={inputRef} type="file" accept={accept} className="sj-visually-hidden" tabIndex={-1} onChange={onPick} aria-label={t('dropzone.browse', 'Choose a clip')} />
     </div>
   );
 }

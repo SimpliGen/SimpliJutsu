@@ -238,7 +238,7 @@ export default function TrimTimeline({
     <button
       type="button"
       role="slider"
-      className={`gj-trim__handle gj-trim__handle--${name}${drag?.kind === name ? ' is-dragging' : ''}`}
+      className={`sj-trim__handle sj-trim__handle--${name}${drag?.kind === name ? ' is-dragging' : ''}`}
       style={{ left: `${x(value)}px` }}
       aria-label={handleLabel[name]}
       title={snap ? t('trim.altHint', 'Hold Alt to drag freely') : undefined}
@@ -252,7 +252,7 @@ export default function TrimTimeline({
       onKeyDown={onHandleKey(name)}
     >
       {drag?.kind === name || (drag?.kind === 'range' && drag.moved) ? (
-        <span className="gj-trim__bubble" aria-hidden="true">{formatClock(value)}</span>
+        <span className="sj-trim__bubble" aria-hidden="true">{formatClock(value)}</span>
       ) : null}
     </button>
   );
@@ -260,15 +260,15 @@ export default function TrimTimeline({
   return (
     <div
       ref={rootRef}
-      className={`gj-trim${locked ? ' is-locked' : ''}${running ? ' is-running' : ''}${drag ? ' is-dragging' : ''}`}
+      className={`sj-trim${locked ? ' is-locked' : ''}${running ? ' is-running' : ''}${drag ? ' is-dragging' : ''}`}
       onPointerMove={onDragMove}
       onPointerUp={onDragEnd}
       onPointerCancel={() => setDrag(null)}
     >
-      <div className="gj-trim__top">
+      <div className="sj-trim__top">
         <button
           type="button"
-          className="gj-trim__play"
+          className="sj-trim__play"
           aria-label={playLabel}
           disabled={locked || !videoRef}
           onClick={playSelection}
@@ -276,13 +276,13 @@ export default function TrimTimeline({
           {playing && looping ? <Pause size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
           <span>{playLabel}</span>
         </button>
-        <span className="gj-trim__range-text">
+        <span className="sj-trim__range-text">
           {t('trim.rangeText', '{{start}} to {{end}}', { start: formatClock(trim.start), end: formatClock(trim.end) })}
         </span>
-        <span className="gj-trim__selected">{t('trim.selected', '{{seconds}} s selected', { seconds: len })}</span>
-        <span className="gj-trim__spacer" />
+        <span className="sj-trim__selected">{t('trim.selected', '{{seconds}} s selected', { seconds: len })}</span>
+        <span className="sj-trim__spacer" />
         {running ? (
-          <span className="gj-trim__locknote">
+          <span className="sj-trim__locknote">
             <Lock size={12} aria-hidden="true" />
             <span>{t('trim.lockedNote', 'Locked while it runs')}</span>
           </span>
@@ -290,7 +290,7 @@ export default function TrimTimeline({
         {onSnapToggle ? (
           <button
             type="button"
-            className={`gj-trim__step gj-trim__snap${snap ? ' is-on' : ''}`}
+            className={`sj-trim__step sj-trim__snap${snap ? ' is-on' : ''}`}
             aria-pressed={snap}
             aria-label={t('trim.snap', "Snap to whole seconds, the clip's ends and cuts")}
             title={snap
@@ -304,13 +304,13 @@ export default function TrimTimeline({
           </button>
         ) : null}
         {zoomed ? (
-          <button type="button" className="gj-trim__step" onClick={() => setView({ from: 0, to: length })}>
+          <button type="button" className="sj-trim__step" onClick={() => setView({ from: 0, to: length })}>
             {t('trim.wholeClip', 'Whole clip')}
           </button>
         ) : null}
         <button
           type="button"
-          className="gj-trim__step"
+          className="sj-trim__step"
           aria-label={t('trim.shorter', 'One second shorter')}
           title={t('trim.shorter', 'One second shorter')}
           disabled={locked || atMin}
@@ -321,7 +321,7 @@ export default function TrimTimeline({
         </button>
         <button
           type="button"
-          className="gj-trim__step"
+          className="sj-trim__step"
           aria-label={t('trim.longer', 'One second longer')}
           title={t('trim.longer', 'One second longer')}
           disabled={locked || atMax}
@@ -334,18 +334,18 @@ export default function TrimTimeline({
 
       <div
         ref={trackRef}
-        className="gj-trim__track"
+        className="sj-trim__track"
         style={{ height: `${TRACK_HEIGHT}px` }}
         title={t('trim.trackHint', 'Click or drag to see a moment. Ctrl and scroll to zoom, Shift and scroll to move along the clip.')}
         onPointerDown={begin('scrub')}
         onPointerMove={(e) => { if (!drag) setHoverX(e.clientX - trackRef.current.getBoundingClientRect().left); }}
         onPointerLeave={() => setHoverX(null)}
       >
-        <div className="gj-trim__frames" aria-hidden="true">
+        <div className="sj-trim__frames" aria-hidden="true">
           {slots.map((slot) => (
             <span
               key={slot.x}
-              className="gj-trim__frame"
+              className="sj-trim__frame"
               style={{
                 left: `${slot.x}px`,
                 width: `${slotWidth}px`,
@@ -356,14 +356,14 @@ export default function TrimTimeline({
             />
           ))}
         </div>
-        <span className="gj-trim__shade" aria-hidden="true" style={{ left: 0, width: `${Math.max(0, Math.min(width, startX))}px` }} />
-        <span className="gj-trim__shade" aria-hidden="true" style={{ left: `${Math.max(0, endX)}px`, right: 0 }} />
+        <span className="sj-trim__shade" aria-hidden="true" style={{ left: 0, width: `${Math.max(0, Math.min(width, startX))}px` }} />
+        <span className="sj-trim__shade" aria-hidden="true" style={{ left: `${Math.max(0, endX)}px`, right: 0 }} />
         {cuts.filter(visible).map((s) => (
-          <span key={s} className="gj-trim__cut" style={{ left: `${x(s)}px` }} title={formatClock(s)} aria-hidden="true" />
+          <span key={s} className="sj-trim__cut" style={{ left: `${x(s)}px` }} title={formatClock(s)} aria-hidden="true" />
         ))}
 
         <div
-          className="gj-trim__range"
+          className="sj-trim__range"
           role="slider"
           tabIndex={locked ? -1 : 0}
           aria-label={t('trim.selection', 'Selection: drag to move it along the clip, or use the arrow keys')}
@@ -378,13 +378,13 @@ export default function TrimTimeline({
           {fills ? fills.map((f, i) => (
             <span
               key={i}
-              className="gj-trim__fill"
+              className="sj-trim__fill"
               style={{ left: `${(i / fills.length) * 100}%`, width: `${(f / fills.length) * 100}%` }}
             />
           )) : null}
-          {ticks.map((s) => <span key={s} className="gj-trim__tick" style={{ left: `${x(s) - startX}px` }} aria-hidden="true" />)}
+          {ticks.map((s) => <span key={s} className="sj-trim__tick" style={{ left: `${x(s) - startX}px` }} aria-hidden="true" />)}
           {passes > 1 ? partTags(partBounds, view, width, PART_TAG_MIN_PX).map((tag) => (
-            <span key={`p${tag.part}`} className="gj-trim__part" style={{ left: `${tag.left + 6}px` }} aria-hidden="true">
+            <span key={`p${tag.part}`} className="sj-trim__part" style={{ left: `${tag.left + 6}px` }} aria-hidden="true">
               {t('trim.partTag', 'Part {{part}}', { part: tag.part })}
             </span>
           )) : null}
@@ -393,19 +393,19 @@ export default function TrimTimeline({
         {renderHandle('start', trim.start)}
         {renderHandle('end', trim.end)}
 
-        {showPlayhead ? <span className="gj-trim__playhead" style={{ left: `${x(time)}px` }} aria-hidden="true" /> : null}
+        {showPlayhead ? <span className="sj-trim__playhead" style={{ left: `${x(time)}px` }} aria-hidden="true" /> : null}
         {hoverX !== null && !drag ? (
-          <span className="gj-trim__hover" style={{ left: `${hoverX}px` }} aria-hidden="true">
-            <span className="gj-trim__hovertime">{formatClock(toTime(hoverX, view, width))}</span>
+          <span className="sj-trim__hover" style={{ left: `${hoverX}px` }} aria-hidden="true">
+            <span className="sj-trim__hovertime">{formatClock(toTime(hoverX, view, width))}</span>
           </span>
         ) : null}
       </div>
 
-      <div className="gj-trim__ruler" aria-hidden="true">
+      <div className="sj-trim__ruler" aria-hidden="true">
         {five.map((m, i) => (
           <span
             key={m.t}
-            className={`gj-trim__time${i === 0 ? ' is-first' : ''}${i === five.length - 1 ? ' is-last' : ''}`}
+            className={`sj-trim__time${i === 0 ? ' is-first' : ''}${i === five.length - 1 ? ' is-last' : ''}`}
             style={{ left: `${m.share * 100}%` }}
           >
             {m.label}

@@ -29,9 +29,9 @@ export default function Button({
   const reasonId = React.useId();
   const off = disabled || loading;
   const cls = [
-    'gj-btn',
-    `gj-btn--${kind}`,
-    sub ? 'gj-btn--two-line' : '',
+    'sj-btn',
+    `sj-btn--${kind}`,
+    sub ? 'sj-btn--two-line' : '',
     disabled ? 'is-disabled' : '',
     loading ? 'is-loading' : '',
     className,
@@ -39,17 +39,17 @@ export default function Button({
 
   const body = loading ? (
     <>
-      <span className="gj-spinner gj-spinner--12" aria-hidden="true" />
-      <span className="gj-btn__label">{children}</span>
+      <span className="sj-spinner sj-spinner--12" aria-hidden="true" />
+      <span className="sj-btn__label">{children}</span>
     </>
   ) : (
     <>
-      <span className="gj-btn__row">
+      <span className="sj-btn__row">
         {icon}
-        {children ? <span className="gj-btn__label">{children}</span> : null}
+        {children ? <span className="sj-btn__label">{children}</span> : null}
         {iconAfter}
       </span>
-      {sub ? <span className="gj-btn__sub">{sub}</span> : null}
+      {sub ? <span className="sj-btn__sub">{sub}</span> : null}
     </>
   );
 
@@ -73,9 +73,9 @@ export default function Button({
 
   if (!reason) return control;
   return (
-    <span className="gj-btn-wrap">
+    <span className="sj-btn-wrap">
       {control}
-      <span id={reasonId} className="gj-btn__reason">{reason}</span>
+      <span id={reasonId} className="sj-btn__reason">{reason}</span>
     </span>
   );
 }

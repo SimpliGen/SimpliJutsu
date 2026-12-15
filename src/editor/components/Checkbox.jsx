@@ -8,19 +8,19 @@ import { Check } from 'lucide-react';
  */
 const Checkbox = React.forwardRef(function Checkbox({ checked, disabled = false, onChange, className = '', children }, ref) {
   return (
-    <label className={`gj-check${disabled ? ' is-disabled' : ''}${className ? ` ${className}` : ''}`}>
-      <span className="gj-check__box">
+    <label className={`sj-check${disabled ? ' is-disabled' : ''}${className ? ` ${className}` : ''}`}>
+      <span className="sj-check__box">
         <input
           ref={ref}
           type="checkbox"
-          className="gj-check__input"
+          className="sj-check__input"
           checked={checked}
           disabled={disabled}
           onChange={(e) => onChange?.(e.target.checked)}
         />
-        <Check className="gj-check__mark" size={12} strokeWidth={3} aria-hidden="true" />
+        <Check className="sj-check__mark" size={12} strokeWidth={3} aria-hidden="true" />
       </span>
-      <span className="gj-check__label">{children}</span>
+      <span className="sj-check__label">{children}</span>
     </label>
   );
 });

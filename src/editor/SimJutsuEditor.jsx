@@ -259,11 +259,11 @@ export default function SimJutsuEditor({ host, slots = {} }) {
         t={t}
       />
       {state.screen === 'empty' || !state.clip ? (
-        <div className="gj-stage">
-          <div className="gj-empty">
+        <div className="sj-stage">
+          <div className="sj-empty">
             <ClipDropZone onFile={loadClip} isReading={reading} error={noticeLine} t={t} />
-            <div className="gj-empty__modes">
-              <h2 className="gj-empty__title">{t('empty.whatYouCanMake', 'What you can make')}</h2>
+            <div className="sj-empty__modes">
+              <h2 className="sj-empty__title">{t('empty.whatYouCanMake', 'What you can make')}</h2>
               <ModeCards modes={MODE_LIST} onPick={(id) => dispatch({ type: 'MODE_CHANGED', mode: id })} preselected={state.mode} t={t} />
             </div>
           </div>
@@ -296,8 +296,8 @@ export default function SimJutsuEditor({ host, slots = {} }) {
   );
 
   const screen = (
-    <div className="gj-studio">
-      <div className="gj-body">{body}</div>
+    <div className="sj-studio">
+      <div className="sj-body">{body}</div>
       {state.screen === 'consent' && state.clip ? (
         <ConsentDialog
           clipName={state.clip.name}
@@ -307,7 +307,7 @@ export default function SimJutsuEditor({ host, slots = {} }) {
         />
       ) : null}
       {state.undo ? (
-        <div className="gj-toast-host">
+        <div className="sj-toast-host">
           <UndoToast
             key={state.undo.at}
             message={t('toast.deletedNamed', 'Take {{n}} deleted', { n: state.undo.index + 1 })}
@@ -317,7 +317,7 @@ export default function SimJutsuEditor({ host, slots = {} }) {
           />
         </div>
       ) : null}
-      <div className="gj-visually-hidden" role="status" aria-live="polite">
+      <div className="sj-visually-hidden" role="status" aria-live="polite">
         <span key={spoken.n}>{spoken.text}</span>
       </div>
     </div>

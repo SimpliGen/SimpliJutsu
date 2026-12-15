@@ -57,14 +57,14 @@ function TakeActions({ take, name, destinations, onKeep, onDownload, onRunAgain,
   const where = take.where === 'cloud' ? t('take.cloud', 'Cloud') : t('take.local', 'This PC');
   return (
     <>
-    <div className="gj-takeinfo">
-      <span className="gj-takeinfo__name">{name}</span>
-      <span className="gj-takeinfo__facts">{take.seconds > 0 ? t('takes.facts', '{{where}} · {{seconds}} s', { where, seconds: Math.round(take.seconds) }) : where}</span>
+    <div className="sj-takeinfo">
+      <span className="sj-takeinfo__name">{name}</span>
+      <span className="sj-takeinfo__facts">{take.seconds > 0 ? t('takes.facts', '{{where}} · {{seconds}} s', { where, seconds: Math.round(take.seconds) }) : where}</span>
     </div>
-    <div className="gj-actionbar" role="group" aria-label={t('takes.actions', 'Selected take')}>
+    <div className="sj-actionbar" role="group" aria-label={t('takes.actions', 'Selected take')}>
       <Button
         kind="secondary"
-        className={`gj-keep${take.kept ? ' is-active' : ''}`}
+        className={`sj-keep${take.kept ? ' is-active' : ''}`}
         icon={<Star size={13} fill={take.kept ? 'currentColor' : 'none'} aria-hidden="true" />}
         ariaPressed={take.kept}
         onClick={onKeep}
@@ -74,12 +74,12 @@ function TakeActions({ take, name, destinations, onKeep, onDownload, onRunAgain,
       <Button kind="secondary" icon={<RefreshCw size={13} aria-hidden="true" />} disabled={runAgainDisabled} onClick={onRunAgain}>
         {t('takes.runAgain', 'New variation')}
       </Button>
-      <span className="gj-actionbar__divider" aria-hidden="true" />
+      <span className="sj-actionbar__divider" aria-hidden="true" />
       <Button kind="quiet" icon={<Download size={13} aria-hidden="true" />} onClick={onDownload}>
         {t('takes.download', 'Download')}
       </Button>
       <SendToMenu items={destinations} t={t} />
-      <Button kind="icon" className="gj-btn--danger" icon={<Trash2 size={13} aria-hidden="true" />} ariaLabel={t('takes.delete', 'Delete this take')} onClick={onDelete} />
+      <Button kind="icon" className="sj-btn--danger" icon={<Trash2 size={13} aria-hidden="true" />} ariaLabel={t('takes.delete', 'Delete this take')} onClick={onDelete} />
     </div>
     </>
   );
@@ -168,7 +168,7 @@ export default function Stage({
         <video
           key={clip.path}
           ref={videoRef}
-          className={`gj-player__video${dimmed ? ' is-dimmed' : ''}`}
+          className={`sj-player__video${dimmed ? ' is-dimmed' : ''}`}
           src={clipUrl}
           playsInline
           preload="metadata"
@@ -176,7 +176,7 @@ export default function Stage({
         />
         {dimmed ? null : <PlayerControls playback={clipPlayback} t={t} />}
         {running ? (
-          <div className="gj-player__overlay">
+          <div className="sj-player__overlay">
             <PassProgress
               run={runState ?? waitingRun(state.run?.where)}
               onCancel={onCancelRun}
@@ -190,8 +190,8 @@ export default function Stage({
   }
 
   return (
-    <section className="gj-stage" aria-label={t('stage.label', 'Clip')}>
-      <div className="gj-stage__bar">
+    <section className="sj-stage" aria-label={t('stage.label', 'Clip')}>
+      <div className="sj-stage__bar">
         <ClipBar
           clip={clip}
           recipe={{ sound: recipe?.sound ?? mode.sound }}
@@ -201,7 +201,7 @@ export default function Stage({
         />
       </div>
 
-      <div className="gj-stage__col">
+      <div className="sj-stage__col">
         {notice ? (
           <StageBanner
             tone={noticeTone === 'error' ? 'error' : 'warning'}
@@ -225,13 +225,13 @@ export default function Stage({
           t={t}
         />
 
-        <div className="gj-player-fit">
-          <div className="gj-player" style={{ '--gj-ratio': ratio }}>{player}</div>
+        <div className="sj-player-fit">
+          <div className="sj-player" style={{ '--sj-ratio': ratio }}>{player}</div>
         </div>
 
         {takesView ? (
-          <div className="gj-stage__takes">
-            <div className="gj-stage__takebar">
+          <div className="sj-stage__takes">
+            <div className="sj-stage__takebar">
               <TakeActions
                 take={selected}
                 name={takeItems.find((item) => item.id === selected.id)?.label}

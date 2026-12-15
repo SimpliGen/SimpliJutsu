@@ -67,9 +67,9 @@ export default function CompareView({ before, after, position, onPositionChange,
   };
 
   return (
-    <div className="gj-compare" style={{ aspectRatio: aspect }}>
+    <div className="sj-compare" style={{ aspectRatio: aspect }}>
       <div
-        className="gj-compare__frame"
+        className="sj-compare__frame"
         ref={frameRef}
         onPointerDown={showBefore ? (e) => { dragging.current = true; e.currentTarget.setPointerCapture?.(e.pointerId); fromPointer(e); } : undefined}
         onPointerMove={showBefore ? (e) => { if (dragging.current) fromPointer(e); } : undefined}
@@ -77,7 +77,7 @@ export default function CompareView({ before, after, position, onPositionChange,
       >
         <video
           ref={afterRef}
-          className="gj-compare__video"
+          className="sj-compare__video"
           src={after}
           loop
           playsInline
@@ -89,14 +89,14 @@ export default function CompareView({ before, after, position, onPositionChange,
         />
         {showBefore ? (
           <>
-            <div className="gj-compare__before" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
-              <video ref={beforeRef} className="gj-compare__video" src={before} muted playsInline autoPlay onLoadedMetadata={align} />
+            <div className="sj-compare__before" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
+              <video ref={beforeRef} className="sj-compare__video" src={before} muted playsInline autoPlay onLoadedMetadata={align} />
             </div>
-            <span className="gj-compare__tag gj-compare__tag--before">{t('compare.before', 'Before')}</span>
-            <span className="gj-compare__tag gj-compare__tag--after">{t('compare.after', 'After')}</span>
-            <span className="gj-compare__line" style={{ left: `${position}%` }}>
+            <span className="sj-compare__tag sj-compare__tag--before">{t('compare.before', 'Before')}</span>
+            <span className="sj-compare__tag sj-compare__tag--after">{t('compare.after', 'After')}</span>
+            <span className="sj-compare__line" style={{ left: `${position}%` }}>
               <span
-                className="gj-compare__knob"
+                className="sj-compare__knob"
                 role="slider"
                 tabIndex={0}
                 aria-orientation="horizontal"
@@ -113,7 +113,7 @@ export default function CompareView({ before, after, position, onPositionChange,
             </span>
           </>
         ) : takeName ? (
-          <span className="gj-compare__tag gj-compare__tag--before">{takeName}</span>
+          <span className="sj-compare__tag sj-compare__tag--before">{takeName}</span>
         ) : null}
       </div>
       <PlayerControls playback={playback} toolbar={toolbar} t={t} />

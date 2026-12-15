@@ -28,17 +28,17 @@ export default function ClipBar({ clip, recipe, cutsInSelection = 0, onReplace, 
     : null;
 
   return (
-    <div className="gj-clipbar">
-      <Film size={16} className="gj-clipbar__icon" aria-hidden="true" />
-      <span className="gj-clipbar__name" title={clip.name}>{clip.name}</span>
-      <span className="gj-clipbar__facts" title={facts}>{facts}</span>
+    <div className="sj-clipbar">
+      <Film size={16} className="sj-clipbar__icon" aria-hidden="true" />
+      <span className="sj-clipbar__name" title={clip.name}>{clip.name}</span>
+      <span className="sj-clipbar__facts" title={facts}>{facts}</span>
       {cuts ? (
-        <span className="gj-clipbar__cuts">
+        <span className="sj-clipbar__cuts">
           <AlertTriangle size={13} aria-hidden="true" />
           {cuts}
         </span>
       ) : null}
-      <span className="gj-clipbar__spacer" />
+      <span className="sj-clipbar__spacer" />
       <Button kind="quiet" icon={<ArrowLeftRight size={14} aria-hidden="true" />} onClick={onReplace}>
         {t('clipbar.replace', 'Replace clip')}
       </Button>

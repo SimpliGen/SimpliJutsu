@@ -6,20 +6,20 @@ import { Play, Star } from 'lucide-react';
 // a thumbnail the card shows the take's own first frame (`videoUrl`, metadata only, muted).
 // `inert` draws the tile without button semantics. `where` is 'local' or 'cloud'. A hover (or focus) shows a play mark over the thumbnail.
 export default function TakeCard({ take, selected = false, inert = false, where = 'local', onSelect, t }) {
-  const cls = ['gj-take', selected ? 'is-selected' : '', take.kept ? 'is-kept' : '', take.running ? 'is-running' : ''].filter(Boolean).join(' ');
+  const cls = ['sj-take', selected ? 'is-selected' : '', take.kept ? 'is-kept' : '', take.running ? 'is-running' : ''].filter(Boolean).join(' ');
   const whereLabel = where === 'cloud' ? t('take.cloud', 'Cloud') : t('take.local', 'This PC');
   const caption = (
     <>
-      <span className="gj-take__label">{take.label}</span>
-      <span className="gj-take__where">{whereLabel}</span>
+      <span className="sj-take__label">{take.label}</span>
+      <span className="sj-take__where">{whereLabel}</span>
     </>
   );
 
-  const frame = take.thumbUrl ? <img className="gj-take__img" src={take.thumbUrl} alt="" /> : take.videoUrl ? (
-    <video className="gj-take__img" src={take.videoUrl} preload="metadata" muted playsInline tabIndex={-1} aria-hidden="true" />
+  const frame = take.thumbUrl ? <img className="sj-take__img" src={take.thumbUrl} alt="" /> : take.videoUrl ? (
+    <video className="sj-take__img" src={take.videoUrl} preload="metadata" muted playsInline tabIndex={-1} aria-hidden="true" />
   ) : null;
   const star = take.kept ? (
-    <span className="gj-take__badge">
+    <span className="sj-take__badge">
       <Star size={12} fill="currentColor" role="img" aria-label={t('take.kept', 'Kept')} />
     </span>
   ) : null;
@@ -27,11 +27,11 @@ export default function TakeCard({ take, selected = false, inert = false, where 
   if (take.running) {
     return (
       <div className={cls} role="status">
-        <span className="gj-take__thumb">
-          <span className="gj-take__running">
-            <span className="gj-spinner gj-spinner--22" aria-hidden="true" />
-            <span className="gj-take__part">{take.partLabel ?? t('take.running', 'Making')}</span>
-            <span className="gj-take__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(take.progress || 0)}>
+        <span className="sj-take__thumb">
+          <span className="sj-take__running">
+            <span className="sj-spinner sj-spinner--22" aria-hidden="true" />
+            <span className="sj-take__part">{take.partLabel ?? t('take.running', 'Making')}</span>
+            <span className="sj-take__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(take.progress || 0)}>
               <span style={{ width: `${Math.max(0, Math.min(100, Math.round(take.progress || 0)))}%` }} />
             </span>
           </span>
@@ -45,7 +45,7 @@ export default function TakeCard({ take, selected = false, inert = false, where 
   if (inert) {
     return (
       <div className={`${cls} is-inert`}>
-        <span className="gj-take__thumb">{frame}{star}</span>
+        <span className="sj-take__thumb">{frame}{star}</span>
         {caption}
       </div>
     );
@@ -53,9 +53,9 @@ export default function TakeCard({ take, selected = false, inert = false, where 
 
   return (
     <button type="button" className={cls} aria-pressed={selected} onClick={() => onSelect?.(take.id)}>
-      <span className="gj-take__thumb">
+      <span className="sj-take__thumb">
         {frame}
-        <span className="gj-take__play" aria-hidden="true"><Play size={14} fill="currentColor" /></span>
+        <span className="sj-take__play" aria-hidden="true"><Play size={14} fill="currentColor" /></span>
         {star}
       </span>
       {caption}

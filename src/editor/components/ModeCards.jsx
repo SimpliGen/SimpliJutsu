@@ -9,18 +9,18 @@ const BODY = Object.freeze({
 // Empty state: pick what to do. `modes` is an array of mode objects (MODES values).
 export default function ModeCards({ modes, onPick, preselected = null, t }) {
   return (
-    <div className="gj-modecards" role="group" aria-label={t('modeCards.label', 'Choose what to do')}>
+    <div className="sj-modecards" role="group" aria-label={t('modeCards.label', 'Choose what to do')}>
       {modes.map((m) => {
         return (
           <button
             key={m.id}
             type="button"
-            className={`gj-modecard${m.id === preselected ? ' is-preselected' : ''}`}
+            className={`sj-modecard${m.id === preselected ? ' is-preselected' : ''}`}
             aria-pressed={m.id === preselected}
             onClick={() => onPick(m.id)}
           >
-            <span className="gj-modecard__title">{t(m.labelKey, m.fallbackLabel)}</span>
-            <span className="gj-modecard__body">{t(`modeCards.${m.id}.body`, BODY[m.id] ?? '')}</span>
+            <span className="sj-modecard__title">{t(m.labelKey, m.fallbackLabel)}</span>
+            <span className="sj-modecard__body">{t(`modeCards.${m.id}.body`, BODY[m.id] ?? '')}</span>
           </button>
         );
       })}

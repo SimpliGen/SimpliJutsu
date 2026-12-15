@@ -29,7 +29,7 @@ function RunningFoot({ runState, t }) {
   return (
     <>
       <Button kind="main" loading>{label}</Button>
-      <p className="gj-caption gj-foot__note">{t('run.leaveNote', 'You can leave the studio while it runs.')}</p>
+      <p className="sj-caption sj-foot__note">{t('run.leaveNote', 'You can leave the studio while it runs.')}</p>
     </>
   );
 }
@@ -132,33 +132,33 @@ export default function InputPanel({
   const pictureAttention = missing.includes('picture');
 
   return (
-    <aside className="gj-panel" aria-label={t('panel.label', 'Inputs')}>
-      <header className="gj-panel__header">
-        <h1 className="gj-panel__title">{t('header.title', 'SimJutsu')}</h1>
-        <span className="gj-panel__tagline">{t('header.tagline', 'Change what is in a clip. Keep how it moves.')}</span>
+    <aside className="sj-panel" aria-label={t('panel.label', 'Inputs')}>
+      <header className="sj-panel__header">
+        <h1 className="sj-panel__title">{t('header.title', 'SimJutsu')}</h1>
+        <span className="sj-panel__tagline">{t('header.tagline', 'Change what is in a clip. Keep how it moves.')}</span>
       </header>
-      <div className="gj-panel__scroll">
+      <div className="sj-panel__scroll">
         <span
-          className={`gj-panel__thumb${scrolling && thumb ? ' is-visible' : ''}`}
+          className={`sj-panel__thumb${scrolling && thumb ? ' is-visible' : ''}`}
           style={thumb ? { top: thumb.top, height: thumb.height } : undefined}
           aria-hidden="true"
         />
-        <div className="gj-panel__body" onScroll={onScroll}>
+        <div className="sj-panel__body" onScroll={onScroll}>
           {running ? (
-            <p className="gj-panel__lock" role="status">
+            <p className="sj-panel__lock" role="status">
               <Lock size={13} aria-hidden="true" />
               <span>{t('panel.lockNote', 'Inputs are locked while this runs.')}</span>
             </p>
           ) : null}
-          <div className={`gj-panel__inputs${locked ? ' is-locked' : ''}`}>
-            <div className="gj-modeblock">
+          <div className={`sj-panel__inputs${locked ? ' is-locked' : ''}`}>
+            <div className="sj-modeblock">
               <ModeSwitch mode={state.mode} onChange={(id) => dispatch({ type: 'MODE_CHANGED', mode: id })} disabled={locked} t={t} />
-              <span className="gj-caption">
+              <span className="sj-caption">
                 {t('panel.clipRange', 'Clips of {{min}} to {{max}} s', { min: mode.range.min, max: mode.range.max })}
               </span>
             </div>
 
-            <section className="gj-step" aria-labelledby={picturesTitleId}>
+            <section className="sj-step" aria-labelledby={picturesTitleId}>
               <StepHeader
                 number={1}
                 title={t(mode.stepPicturesKey, mode.fallbacks.stepPictures)}
@@ -166,7 +166,7 @@ export default function InputPanel({
                 actions={sources}
                 titleId={picturesTitleId}
               />
-              <div className={`gj-slots${mode.slots.length === 1 ? ' is-single' : ''}`}>
+              <div className={`sj-slots${mode.slots.length === 1 ? ' is-single' : ''}`}>
                 {mode.slots.map((slot, index) => {
                   const picture = inputs.pictures[index] ?? null;
                   return (
@@ -190,16 +190,16 @@ export default function InputPanel({
                 })}
               </div>
               {pictureAttention ? (
-                <p className="gj-slots__hint gj-hint is-attention" role="status">
+                <p className="sj-slots__hint sj-hint is-attention" role="status">
                   <AlertCircle size={13} aria-hidden="true" />
                   <span>{attentionText.picture}</span>
                 </p>
               ) : (
-                <p className="gj-slots__hint gj-hint">{t(mode.slotHintKey, mode.fallbacks.slotHint)}</p>
+                <p className="sj-slots__hint sj-hint">{t(mode.slotHintKey, mode.fallbacks.slotHint)}</p>
               )}
             </section>
 
-            <section className="gj-step" aria-labelledby={sentenceTitleId}>
+            <section className="sj-step" aria-labelledby={sentenceTitleId}>
               <SentenceField
                 mode={mode}
                 value={inputs.sentence}
@@ -227,7 +227,7 @@ export default function InputPanel({
         </div>
       </div>
 
-      <div className="gj-panel__foot">
+      <div className="sj-panel__foot">
         {recipe ? (
           <SettingsFold
             mode={mode}
@@ -247,12 +247,12 @@ export default function InputPanel({
         {running ? <RunningFoot runState={runState} t={t} /> : (
           <>
             {estimateLine}
-            <div className="gj-runrow">
-              <div className="gj-runrow__slot" ref={localRunRef}>{localButton}</div>
-              {cloudButton ? <div className="gj-runrow__slot" ref={cloudRunRef}>{cloudButton}</div> : null}
+            <div className="sj-runrow">
+              <div className="sj-runrow__slot" ref={localRunRef}>{localButton}</div>
+              {cloudButton ? <div className="sj-runrow__slot" ref={cloudRunRef}>{cloudButton}</div> : null}
             </div>
             {reason ? (
-              <p className={`gj-reason${reason.tone === 'warn' ? ' gj-reason--warn' : ''}`} role={reason.tone === 'warn' ? 'status' : undefined}>
+              <p className={`sj-reason${reason.tone === 'warn' ? ' sj-reason--warn' : ''}`} role={reason.tone === 'warn' ? 'status' : undefined}>
                 {reason.tone === 'warn' ? <AlertCircle size={13} aria-hidden="true" /> : <Info size={13} aria-hidden="true" />}
                 <span>{reason.text}</span>
               </p>

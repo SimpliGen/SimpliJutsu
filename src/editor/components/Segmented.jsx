@@ -30,7 +30,7 @@ export default function Segmented({
     if (options[to].id !== value) onChange?.(options[to].id);
   };
 
-  const cls = ['gj-segmented', `gj-segmented--${tone}`, `gj-segmented--h${size}`, disabled ? 'is-disabled' : '', className]
+  const cls = ['sj-segmented', `sj-segmented--${tone}`, `sj-segmented--h${size}`, disabled ? 'is-disabled' : '', className]
     .filter(Boolean).join(' ');
 
   return (
@@ -46,7 +46,7 @@ export default function Segmented({
             aria-checked={checked}
             tabIndex={i === tabbable ? 0 : -1}
             disabled={disabled}
-            className={`gj-segmented__btn${checked ? ' is-active' : ''}`}
+            className={`sj-segmented__btn${checked ? ' is-active' : ''}`}
             onKeyDown={(e) => onKeyDown(e, i)}
             onClick={() => { if (!checked) onChange?.(o.id); }}
           >

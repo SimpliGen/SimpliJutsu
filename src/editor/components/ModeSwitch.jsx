@@ -7,7 +7,7 @@ export default function ModeSwitch({ mode, onChange, disabled = false, t }) {
   const options = MODE_ORDER.map((id) => ({ id, label: t(MODES[id].labelKey, MODES[id].fallbackLabel) }));
   return (
     <Segmented
-      className="gj-modeswitch"
+      className="sj-modeswitch"
       options={options}
       value={mode}
       onChange={onChange}
