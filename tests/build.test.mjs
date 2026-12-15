@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FILES, buildZip } from '../scripts/build-zip.mjs';
+import { FILES, buildZip, bundle } from '../scripts/build-zip.mjs';
 
 const here = (name) => fileURLToPath(new URL(`../${name}`, import.meta.url));
 
@@ -40,4 +42,21 @@ test('the manifest is what SimpliGen expects', () => {
   assert.deepEqual(m.sendTo, [{ accepts: 'video', label: 'Open in SimJutsu' }]);
   assert.deepEqual(m.packs, ['packs/simjutsu-pack.json']);
   assert.equal(m.homepage, 'https://github.com/SimpliGen/SimJutsu');
+});
+
+const fixture = (name) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
+
+test('imported CSS lands as style.css and no main.css is left', async () => {
+  const outdir = mkdtempSync(join(tmpdir(), 'simjutsu-'));
+  await bundle({ entry: fixture('with-css.js'), outdir });
+  assert.match(readFileSync(join(outdir, 'style.css'), 'utf8'), /color:\s*red/);
+  assert.equal(existsSync(join(outdir, 'main.css')), false);
+  assert.equal(existsSync(join(outdir, 'main.js')), true);
+});
+
+test('a build with no CSS overwrites a stale style.css with an empty one', async () => {
+  const outdir = mkdtempSync(join(tmpdir(), 'simjutsu-'));
+  writeFileSync(join(outdir, 'style.css'), 'stale { }');
+  await bundle({ entry: fixture('no-css.js'), outdir });
+  assert.equal(readFileSync(join(outdir, 'style.css'), 'utf8'), '');
 });

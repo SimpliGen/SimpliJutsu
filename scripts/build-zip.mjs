@@ -2,7 +2,7 @@
 // The zip is what a GitHub release carries as the asset named simpligen-plugin.zip.
 import { build } from 'esbuild';
 import { deflateRawSync, crc32 } from 'node:zlib';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -61,10 +61,11 @@ export function zipEntries(entries) {
   return Buffer.concat([...locals, dir, end]);
 }
 
-export async function buildZip() {
+/** Bundles entry into outdir/main.js and outdir/style.css. style.css is always rewritten (empty when no CSS is imported). */
+export async function bundle({ entry, outdir }) {
   await build({
-    entryPoints: [join(root, 'src/main.jsx')],
-    outfile: join(root, 'main.js'),
+    entryPoints: { main: entry },
+    outdir,
     bundle: true,
     format: 'esm',
     jsx: 'automatic',
@@ -73,9 +74,15 @@ export async function buildZip() {
     minify: true,
     logLevel: 'warning',
   });
-  // esbuild writes style.css only when the bundle imports CSS; the zip always lists it.
-  const css = join(root, 'style.css');
-  if (!existsSync(css)) writeFileSync(css, '');
+  // esbuild names the CSS after the entry (main.css); the plugin page loads style.css.
+  const emitted = join(outdir, 'main.css');
+  const css = join(outdir, 'style.css');
+  if (existsSync(emitted)) renameSync(emitted, css);
+  else writeFileSync(css, '');
+}
+
+export async function buildZip() {
+  await bundle({ entry: join(root, 'src/main.jsx'), outdir: root });
   const zip = zipEntries(FILES.map((name) => ({ name, data: readFileSync(join(root, name)) })));
   const out = join(root, 'dist', 'simpligen-plugin.zip');
   mkdirSync(dirname(out), { recursive: true });
