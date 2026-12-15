@@ -1,0 +1,308 @@
+{
+  "announce": {
+    "installDone": "Los modelos están instalados. Puedes ejecutar en esta PC."
+  },
+  "banner": {
+    "cutsBody": "SimJutsu funciona mejor en una toma continua.",
+    "cutsMany": "{{count}} cortes abruptos en la selección",
+    "cutsOne": "1 corte abrupto en la selección",
+    "dismiss": "Descartar",
+    "failedBody": "Intenta de nuevo, o verifica las Descargas y el motor.",
+    "failedTitle": "La ejecución se detuvo en la parte {{part}} de {{parts}}",
+    "failedTitleNoPart": "La ejecución se detuvo",
+    "failedTitlePart": "La ejecución se detuvo en la parte {{part}}",
+    "keepCuts": "Mantener los cortes",
+    "lostBody": "Esta ejecución fue detenida o eliminada. Tus entradas siguen aquí.",
+    "lostTitle": "La última ejecución se perdió",
+    "oomBody": "Intenta una selección más corta o un tamaño más pequeño.",
+    "oomBodyCloud": "Intenta una selección más corta o un tamaño más pequeño, o ejecútalo en la nube.",
+    "oomTitle": "Memoria de vídeo insuficiente para este tamaño",
+    "otherClip": "Elige otro clip",
+    "runAgain": "Ejecutar de nuevo",
+    "runCloud": "Ejecutar en la nube",
+    "shortBody": "Los clips necesitan al menos 4 s. Elige un clip más largo de la misma toma.",
+    "shortTitle": "Este clip dura {{seconds}} s",
+    "trimLongest": "Recortar a la toma más larga",
+    "trimTen": "Recortar a {{seconds}} s",
+    "tryAgain": "Intenta de nuevo",
+    "useSize": "Usar {{size}}"
+  },
+  "clip": {
+    "couldNotRead": "Este clip no se pudo leer. Intenta con un archivo MP4 o MOV."
+  },
+  "clipbar": {
+    "cutsMany": "{{count}} cortes abruptos",
+    "cutsOne": "1 corte abrupto",
+    "landscape": "Horizontal",
+    "portrait": "Vertical",
+    "replace": "Reemplazar clip",
+    "soundKept": "Sonido original conservado",
+    "soundNew": "Sonido nuevo para la nueva escena",
+    "soundNone": "Este clip no tiene sonido"
+  },
+  "compare": {
+    "after": "Después",
+    "before": "Antes",
+    "handle": "Arrastra para comparar antes y después",
+    "switchCompare": "Comparar",
+    "pause": "Pausar",
+    "play": "Reproducir",
+    "soundOff": "Desactiva el sonido",
+    "soundOn": "Activa el sonido",
+    "takeOnly": "Tomar solo",
+    "view": "Vista de reproductor"
+  },
+  "consent": {
+    "check": "Entiendo y acepto.",
+    "confirm": "Confirmar",
+    "lead": "SimJutsu cambia quién o qué aparece en un vídeo.",
+    "other": "Usar otro clip",
+    "rules": {
+      "adults": "Una persona real solo puede mostrarse si es un adulto que lo consintió.",
+      "noDeception": "Nunca uses el resultado para hacer que la gente crea que una persona real hizo algo que no hizo.",
+      "rights": "Solo usa clips e imágenes que creaste o tienes derecho a usar."
+    },
+    "title": "Antes de empezar"
+  },
+  "credit": {
+    "madeWith": "Hecho con {{name}}"
+  },
+  "dropzone": {
+    "browse": "Elige un clip",
+    "hint": "MP4 o MOV. Elige la parte a cambiar después de que cargue.",
+    "reading": "Leyendo tu clip",
+    "title": "Suelta un clip aquí"
+  },
+  "empty": {
+    "whatYouCanMake": "Qué puedes hacer"
+  },
+  "estimate": {
+    "many": "Hecho en {{count}} partes de aproximadamente {{seconds}} s de vídeo cada una, {{time}} por parte en tu {{gpu}}",
+    "one": "Hecho en una parte, {{time}} en tu {{gpu}}",
+    "empty": "La estimación aparece cuando hay un clip.",
+    "install": "Instala los modelos SimJutsu para ejecutar en este PC."
+  },
+  "guide": {
+    "missing": "No hay guía de indicaciones para este modo aún."
+  },
+  "header": {
+    "tagline": "Cambia lo que hay en un clip. Mantén cómo se mueve.",
+    "title": "SimJutsu"
+  },
+  "live": {
+    "partDone": "Parte {{part}} de {{parts}} lista",
+    "runFailed": "La ejecución se detuvo en la parte {{part}}",
+    "runFailedNoPart": "La ejecución se detuvo",
+    "takeReady": "Tu toma está lista"
+  },
+  "modeCards": {
+    "label": "Elige qué hacer",
+    "motion": {
+      "body": "Dale al escenario completo un aspecto nuevo, mantén el movimiento."
+    },
+    "people": {
+      "body": "Pon un nuevo personaje en lugar de alguien en el clip."
+    },
+    "things": {
+      "body": "Convierte una cosa en otra, con el mismo movimiento."
+    }
+  },
+  "modeSwitch": {
+    "label": "¿Qué quieres hacer?"
+  },
+  "modes": {
+    "motion": {
+      "example": "Un mapache de dibujos animados en una sudadera azul bailando breakdance en un sótano con paredes de graffiti coloridas",
+      "help": "Describe la escena terminada en una o dos oraciones.",
+      "label": "Movimiento",
+      "missingPicture": "Añade una imagen del nuevo aspecto",
+      "missingSentence": "Describe la escena terminada",
+      "placeholder": "Por ejemplo: un caballero camina a través de un bosque nevado al atardecer",
+      "slotHint": "Una imagen de cómo se ve la escena terminada.",
+      "slots": {
+        "look": {
+          "label": "Nuevo aspecto"
+        }
+      },
+      "stepPictures": "Nuevo aspecto",
+      "stepSentence": "La escena terminada"
+    },
+    "people": {
+      "example": "el hombre con la gorra verde y la mochila",
+      "help": "Descríbelos por lo que llevan, no por su nombre.",
+      "label": "Persona",
+      "missingPicture": "Añade una imagen del nuevo personaje",
+      "missingSentence": "Di qué persona reemplazar, por cómo se ven",
+      "placeholder": "Por ejemplo: la mujer con los auriculares",
+      "slotHint": "Cuerpo completo, o una hoja con vista frontal, trasera y rostro.",
+      "slots": {
+        "character": {
+          "label": "Personaje"
+        },
+        "second": {
+          "label": "Segunda vista"
+        }
+      },
+      "stepPictures": "Nuevo personaje",
+      "stepSentence": "A quién reemplazar"
+    },
+    "things": {
+      "example": "Reemplaza la taza de café blanca junto al teléfono con la lata de bebida azul verdoso de la Imagen 1",
+      "help": "Di qué cambia y en qué.",
+      "label": "Objeto",
+      "missingPicture": "Añade una imagen de la nueva cosa",
+      "missingSentence": "Di qué cambia y en qué",
+      "placeholder": "Por ejemplo: la taza sobre el escritorio se convierte en esta taza azul",
+      "slotHint": "Una imagen clara, sobre un fondo liso.",
+      "slots": {
+        "second": {
+          "label": "Segunda vista"
+        },
+        "thing": {
+          "label": "Cosa nueva"
+        }
+      },
+      "stepPictures": "Cosa nueva",
+      "stepSentence": "Qué cambia"
+    }
+  },
+  "panel": {
+    "clipRange": "Clips de {{min}} a {{max}} s",
+    "greenScreen": "Mi clip está en fondo verde",
+    "label": "Entradas",
+    "lockNote": "Las entradas están bloqueadas mientras se ejecuta."
+  },
+  "picture": {
+    "couldNotAdd": "Esta imagen no se pudo añadir. Prueba con un archivo PNG, JPG o WebP."
+  },
+  "player": {
+    "clip": "Tu clip"
+  },
+  "progress": {
+    "cancel": "Cancelar",
+    "cloudKeeps": "Se ejecuta en SimpliGen Cloud, puedes salir del estudio",
+    "done": "Listo",
+    "joining": "Uniendo las partes",
+    "keepsGoing": "Se ejecuta en este PC. Puedes salir del estudio, sigue ejecutándose.",
+    "leftAbout": "Aproximadamente {{min}} min restantes",
+    "leftAboutHours": "Aproximadamente {{h}} h {{min}} min restantes",
+    "lost": "Esta ejecución se detuvo o se eliminó",
+    "part": "Parte {{part}} de {{parts}}",
+    "queued": "Esperando en la cola",
+    "single": "Creando tu video"
+  },
+  "quality": {
+    "full": "Calidad completa"
+  },
+  "reason": {
+    "addClip": "Añade un clip para empezar",
+    "consent": "Confirma primero el permiso para este clip",
+    "describeWho": "Indica qué persona reemplazar, por cómo se ve",
+    "loadingRecipes": "Preparando el estudio",
+    "noRecipe": "Este modo no está disponible aún. Vuelve a intentarlo más tarde.",
+    "running": "Se está ejecutando una ejecución",
+    "tooShort": "Este clip es muy corto: los clips necesitan al menos 4 s"
+  },
+  "run": {
+    "couldNotStart": "La ejecución no pudo iniciarse. Vuelve a intentarlo, o comprueba las Descargas y el motor.",
+    "couldNotStop": "La ejecución no pudo detenerse. Intenta con la Cola.",
+    "local": "Ejecutar en este PC",
+    "starting": "Iniciando",
+    "running": "Ejecutando",
+    "runningPart": "Ejecutando, parte {{part}} de {{parts}}",
+    "leaveNote": "Puedes salir del estudio mientras se ejecuta."
+  },
+  "running": {
+    "queued": "Esperando en la cola"
+  },
+  "sentence": {
+    "example": "Ejemplo",
+    "guide": "Guía",
+    "limit": "Alcanzaste el límite de {{max}} caracteres.",
+    "nearLimit": "Cerca del límite de {{max}} caracteres."
+  },
+  "settings": {
+    "length": "{{seconds}} s",
+    "quality": "Calidad",
+    "size": "Tamaño",
+    "title": "Configuración"
+  },
+  "slot": {
+    "add": "Añadir una imagen",
+    "addNamed": "Añadir una imagen: {{label}}",
+    "adding": "Añadiendo",
+    "dropHere": "o suéltalo aquí",
+    "dropToAdd": "Suelta para agregar",
+    "optional": "Opcional",
+    "remove": "Eliminar imagen"
+  },
+  "sources": {
+    "allCharacters": "Todos los personajes",
+    "chooseCharacter": "Elige un personaje",
+    "lookView": "{{look}}: {{view}}",
+    "myCharacters": "Mis personajes",
+    "picturesOf": "Imágenes de {{name}}",
+    "portrait": "Retrato",
+    "viewFullBodyBack": "cuerpo completo, espalda",
+    "viewFullBodyFront": "cuerpo completo, frente",
+    "viewFullBodySide": "cuerpo completo, lateral",
+    "viewPortraitFront": "cara, frente",
+    "viewPortraitSide": "cara, lateral"
+  },
+  "stage": {
+    "label": "Clip"
+  },
+  "take": {
+    "cloud": "Nube",
+    "kept": "Guardado",
+    "local": "Esta PC",
+    "running": "Generando"
+  },
+  "takes": {
+    "actions": "Toma seleccionada",
+    "delete": "Eliminar esta toma",
+    "download": "Descargar",
+    "facts": "{{where}} · {{seconds}} s",
+    "gallery": "Galería",
+    "keep": "Guardar",
+    "kept": "Guardado",
+    "label": "Toma {{n}}",
+    "runAgain": "Nueva variación",
+    "sendTo": "Enviar a",
+    "title": "Tomas",
+    "videoStudio": "Video Studio"
+  },
+  "time": {
+    "aboutHoursMinutes": "aproximadamente {{h}} h {{min}} min",
+    "aboutMinutes": "aproximadamente {{min}} min"
+  },
+  "toast": {
+    "close": "Cerrar",
+    "deletedNamed": "Toma {{n}} eliminada",
+    "undo": "Deshacer"
+  },
+  "trim": {
+    "altHint": "Mantén presionado Alt para arrastrar libremente",
+    "end": "Recortar final",
+    "lockedNote": "Bloqueado mientras se ejecuta",
+    "longer": "Un segundo más largo",
+    "oneSecond": "1 s",
+    "partTag": "Parte {{part}}",
+    "playSelection": "Reproducir selección",
+    "rangeText": "{{start}} a {{end}}",
+    "selected": "{{seconds}} s seleccionado",
+    "selection": "Selección: arrastra para moverla a lo largo del clip, o usa las teclas de flecha",
+    "shorter": "Un segundo más corto",
+    "snap": "Ajustar a segundos completos, los finales del clip y los cortes",
+    "snapLabel": "Ajustar",
+    "snapOff": "El ajuste está desactivado. Haz clic para ajustar a segundos completos, los finales del clip y los cortes.",
+    "snapOn": "El ajuste a segundos completos, los extremos y cortes del clip. Mantén Alt presionado para arrastrar libremente.",
+    "start": "Recortar inicio",
+    "stopSelection": "Detener",
+    "trackHint": "Haz clic o arrastra para ver un momento. Ctrl + desplazamiento para ampliar, Mayús + desplazamiento para moverte a lo largo del clip.",
+    "wholeClip": "Clip completo"
+  },
+  "cloud": {
+    "notAvailable": "Cloud no está disponible para este preset."
+  }
+}

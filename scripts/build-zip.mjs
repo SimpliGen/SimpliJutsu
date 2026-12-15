@@ -77,7 +77,7 @@ export async function bundle({ entry, outdir }) {
     bundle: true,
     format: 'esm',
     jsx: 'automatic',
-    loader: { '.css': 'css' },
+    loader: { '.css': 'css', '.md': 'text' },
     target: 'es2022',
     minify: true,
     logLevel: 'warning',

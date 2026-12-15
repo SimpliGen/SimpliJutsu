@@ -1,0 +1,308 @@
+{
+  "announce": {
+    "installDone": "模型已安装。您可以在此电脑上运行。"
+  },
+  "banner": {
+    "cutsBody": "SimJutsu 在单个连续镜头上效果最佳。",
+    "cutsMany": "选区中有 {{count}} 个硬切",
+    "cutsOne": "选区中有 1 个硬切",
+    "dismiss": "关闭",
+    "failedBody": "请重试，或检查下载和引擎。",
+    "failedTitle": "运行在第 {{part}}/{{parts}} 部分停止",
+    "failedTitleNoPart": "运行已停止",
+    "failedTitlePart": "运行在第 {{part}} 部分停止",
+    "keepCuts": "保留硬切",
+    "lostBody": "此运行已停止或移除。您的输入仍然保存。",
+    "lostTitle": "最后一次运行已丢失",
+    "oomBody": "尝试更短的选区或更小的尺寸。",
+    "oomBodyCloud": "尝试更短的选区或更小的尺寸，或在云端运行。",
+    "oomTitle": "此尺寸的显存不足",
+    "otherClip": "选择另一个片段",
+    "runAgain": "重新运行",
+    "runCloud": "在云端运行",
+    "shortBody": "片段需至少 4 秒。选择同一镜头的更长片段。",
+    "shortTitle": "此片段长 {{seconds}} 秒",
+    "trimLongest": "修剪至最长的镜头",
+    "trimTen": "修剪至 {{seconds}} 秒",
+    "tryAgain": "重试",
+    "useSize": "使用 {{size}}"
+  },
+  "clip": {
+    "couldNotRead": "无法读取此片段。尝试 MP4 或 MOV 文件。"
+  },
+  "clipbar": {
+    "cutsMany": "{{count}} 个硬切",
+    "cutsOne": "1 个硬切",
+    "landscape": "横向",
+    "portrait": "纵向",
+    "replace": "替换片段",
+    "soundKept": "保留原始音频",
+    "soundNew": "新场景的新音频",
+    "soundNone": "此片段无音频"
+  },
+  "compare": {
+    "after": "之后",
+    "before": "之前",
+    "handle": "拖动以比较前后",
+    "switchCompare": "比较",
+    "pause": "暂停",
+    "play": "播放",
+    "soundOff": "关闭音频",
+    "soundOn": "打开音频",
+    "takeOnly": "仅保留",
+    "view": "播放器视图"
+  },
+  "consent": {
+    "check": "我理解并同意。",
+    "confirm": "确认",
+    "lead": "SimJutsu 改变视频中出现的人物或内容。",
+    "other": "使用另一个片段",
+    "rules": {
+      "adults": "真实人物仅当其为同意的成年人时才能显示。",
+      "noDeception": "切勿使用结果让人们相信真实人物做了他们未做过的事。",
+      "rights": "仅使用您制作或有权使用的片段和图片。"
+    },
+    "title": "开始之前"
+  },
+  "credit": {
+    "madeWith": "使用 {{name}} 生成"
+  },
+  "dropzone": {
+    "browse": "选择一个视频片段",
+    "hint": "MP4 或 MOV 格式。加载后，你可以选择要修改的部分。",
+    "reading": "正在读取你的视频片段",
+    "title": "将视频片段拖到这里"
+  },
+  "empty": {
+    "whatYouCanMake": "你可以制作什么"
+  },
+  "estimate": {
+    "many": "分为 {{count}} 个部分生成，每部分约 {{seconds}} 秒视频，每部分在你的 {{gpu}} 上耗时 {{time}}",
+    "one": "生成为一个部分，在你的 {{gpu}} 上耗时 {{time}}",
+    "empty": "上传视频片段后会显示估计时间。",
+    "install": "安装 SimJutsu 模型以在此电脑上运行。"
+  },
+  "guide": {
+    "missing": "此模式还没有提示指南。"
+  },
+  "header": {
+    "tagline": "修改视频片段中的内容。保留其运动方式。",
+    "title": "SimJutsu"
+  },
+  "live": {
+    "partDone": "第 {{part}} 部分（共 {{parts}} 部分）已完成",
+    "runFailed": "处理在第 {{part}} 部分停止",
+    "runFailedNoPart": "处理已停止",
+    "takeReady": "你的作品已准备好"
+  },
+  "modeCards": {
+    "label": "选择你要做的事",
+    "motion": {
+      "body": "赋予整个场景新的外观，保留运动效果。"
+    },
+    "people": {
+      "body": "用新角色替换视频片段中的某个人。"
+    },
+    "things": {
+      "body": "将一个东西转换为另一个，保留相同的运动。"
+    }
+  },
+  "modeSwitch": {
+    "label": "你想做什么？"
+  },
+  "modes": {
+    "motion": {
+      "example": "一只穿着蓝色连帽衫的卡通浣熊在地下室跳霹雳舞，周围是五彩缤纷的涂鸦墙",
+      "help": "用一两句话描述最终场景。",
+      "label": "运动转移",
+      "missingPicture": "添加新外观的图片",
+      "missingSentence": "描述最终场景",
+      "placeholder": "例如：一个骑士在黄昏时穿过积雪的森林",
+      "slotHint": "显示最终场景外观的图片。",
+      "slots": {
+        "look": {
+          "label": "新外观"
+        }
+      },
+      "stepPictures": "新外观",
+      "stepSentence": "最终场景"
+    },
+    "people": {
+      "example": "戴着绿色帽子背着背包的男人",
+      "help": "通过他们穿的衣服描述他们，而不是通过名字。",
+      "label": "替换一个人",
+      "missingPicture": "添加新角色的图片",
+      "missingSentence": "说出要替换的人，通过他们的外貌",
+      "placeholder": "例如：戴着耳机的女人",
+      "slotHint": "全身照，或包含正面、背面和脸部的图表。",
+      "slots": {
+        "character": {
+          "label": "角色"
+        },
+        "second": {
+          "label": "第二视图"
+        }
+      },
+      "stepPictures": "新角色",
+      "stepSentence": "要替换的人"
+    },
+    "things": {
+      "example": "将电话旁的白色咖啡杯替换为图片 1 中的青色饮料罐",
+      "help": "说出什么改变了，改变成什么。",
+      "label": "替换一个东西",
+      "missingPicture": "添加新东西的图片",
+      "missingSentence": "说出什么改变了，改变成什么",
+      "placeholder": "例如：桌上的杯子变成这个蓝色杯子",
+      "slotHint": "一张清晰的图片，放在纯色背景上。",
+      "slots": {
+        "second": {
+          "label": "第二视图"
+        },
+        "thing": {
+          "label": "新物体"
+        }
+      },
+      "stepPictures": "新物体",
+      "stepSentence": "发生了什么变化"
+    }
+  },
+  "panel": {
+    "clipRange": "{{min}} 到 {{max}} 秒的片段",
+    "greenScreen": "我的片段在绿屏上",
+    "label": "输入",
+    "lockNote": "运行时输入已锁定。"
+  },
+  "picture": {
+    "couldNotAdd": "无法添加此图片。请尝试 PNG、JPG 或 WebP 文件。"
+  },
+  "player": {
+    "clip": "您的片段"
+  },
+  "progress": {
+    "cancel": "取消",
+    "cloudKeeps": "在 SimpliGen 云端运行，您可以离开工作室",
+    "done": "完成",
+    "joining": "正在合并片段",
+    "keepsGoing": "在此电脑上运行。您可以离开工作室，它会继续运行。",
+    "leftAbout": "还需约 {{min}} 分钟",
+    "leftAboutHours": "还需约 {{h}} 小时 {{min}} 分钟",
+    "lost": "此运行已停止或被移除",
+    "part": "第 {{part}} 部分，共 {{parts}} 部分",
+    "queued": "在队列中等待",
+    "single": "正在生成您的视频"
+  },
+  "quality": {
+    "full": "完整质量"
+  },
+  "reason": {
+    "addClip": "添加片段以开始",
+    "consent": "首先确认此片段的权限",
+    "describeWho": "说明要替换的人物，按外观描述",
+    "loadingRecipes": "正在准备工作室",
+    "noRecipe": "此模式暂不可用。请稍后重试。",
+    "running": "运行正在进行",
+    "tooShort": "此片段太短：片段需要至少 4 秒"
+  },
+  "run": {
+    "couldNotStart": "运行无法启动。请重试，或检查下载和引擎。",
+    "couldNotStop": "运行无法停止。请尝试队列。",
+    "local": "在此电脑上运行",
+    "starting": "正在启动",
+    "running": "运行中",
+    "runningPart": "运行中，第 {{part}} 部分，共 {{parts}} 部分",
+    "leaveNote": "您可以在运行时离开工作室。"
+  },
+  "running": {
+    "queued": "在队列中等待"
+  },
+  "sentence": {
+    "example": "示例",
+    "guide": "指南",
+    "limit": "您已达到 {{max}} 个字符的限制。",
+    "nearLimit": "接近 {{max}} 个字符的限制。"
+  },
+  "settings": {
+    "length": "{{seconds}} 秒",
+    "quality": "质量",
+    "size": "大小",
+    "title": "设置"
+  },
+  "slot": {
+    "add": "添加图片",
+    "addNamed": "添加图片：{{label}}",
+    "adding": "正在添加",
+    "dropHere": "或将其拖放至此",
+    "dropToAdd": "拖放以添加",
+    "optional": "可选",
+    "remove": "移除图片"
+  },
+  "sources": {
+    "allCharacters": "所有角色",
+    "chooseCharacter": "选择角色",
+    "lookView": "{{look}}：{{view}}",
+    "myCharacters": "我的角色",
+    "picturesOf": "{{name}}的图片",
+    "portrait": "肖像",
+    "viewFullBodyBack": "全身，背面",
+    "viewFullBodyFront": "全身，正面",
+    "viewFullBodySide": "全身，侧面",
+    "viewPortraitFront": "面部，正面",
+    "viewPortraitSide": "面部，侧面"
+  },
+  "stage": {
+    "label": "片段"
+  },
+  "take": {
+    "cloud": "云端",
+    "kept": "已保留",
+    "local": "此电脑",
+    "running": "生成中"
+  },
+  "takes": {
+    "actions": "已选取",
+    "delete": "删除此取景",
+    "download": "下载",
+    "facts": "{{where}} · {{seconds}} 秒",
+    "gallery": "库",
+    "keep": "保留",
+    "kept": "已保留",
+    "label": "取景 {{n}}",
+    "runAgain": "新变体",
+    "sendTo": "发送到",
+    "title": "取景",
+    "videoStudio": "视频工作室"
+  },
+  "time": {
+    "aboutHoursMinutes": "约 {{h}} 小时 {{min}} 分钟",
+    "aboutMinutes": "约 {{min}} 分钟"
+  },
+  "toast": {
+    "close": "关闭",
+    "deletedNamed": "取景 {{n}} 已删除",
+    "undo": "撤销"
+  },
+  "trim": {
+    "altHint": "按住 Alt 可自由拖动",
+    "end": "修剪结尾",
+    "lockedNote": "运行中时已锁定",
+    "longer": "长一秒钟",
+    "oneSecond": "1 秒",
+    "partTag": "片段 {{part}}",
+    "playSelection": "播放选区",
+    "rangeText": "{{start}} 到 {{end}}",
+    "selected": "已选择 {{seconds}} 秒",
+    "selection": "选区：拖动以沿片段移动，或使用方向键",
+    "shorter": "短一秒钟",
+    "snap": "对齐整秒、片段末尾和分割点",
+    "snapLabel": "对齐",
+    "snapOff": "对齐已关闭。点击可对齐整秒、片段末尾和分割点。",
+    "snapOn": "吸附到整数秒，剪辑的端点和切割点。按住 Alt 可自由拖动。",
+    "start": "修剪开始",
+    "stopSelection": "停止",
+    "trackHint": "点击或拖动以查看一个时刻。Ctrl + 滚动可缩放，Shift + 滚动可沿剪辑移动。",
+    "wholeClip": "整个剪辑"
+  },
+  "cloud": {
+    "notAvailable": "此预设不支持云功能。"
+  }
+}

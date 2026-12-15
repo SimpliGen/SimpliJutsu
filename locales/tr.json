@@ -1,0 +1,308 @@
+{
+  "announce": {
+    "installDone": "Modeller kuruldu. Bu bilgisayarda çalıştırabilirsiniz."
+  },
+  "banner": {
+    "cutsBody": "SimJutsu tek bir kesintisiz çekimde en iyi şekilde çalışır.",
+    "cutsMany": "Seçimde {{count}} sert kesim",
+    "cutsOne": "Seçimde 1 sert kesim",
+    "dismiss": "Kapat",
+    "failedBody": "Tekrar deneyin veya İndirmeler ile motoru kontrol edin.",
+    "failedTitle": "Çalıştırma {{part}}. bölümde durduruldu (toplam {{parts}} bölüm)",
+    "failedTitleNoPart": "Çalıştırma durduruldu",
+    "failedTitlePart": "Çalıştırma {{part}}. bölümde durduruldu",
+    "keepCuts": "Kesimleri tut",
+    "lostBody": "Bu çalıştırma durduruldu veya kaldırıldı. Girdileriniz yine de burada.",
+    "lostTitle": "Son çalıştırma kaybedildi",
+    "oomBody": "Daha kısa bir seçim veya daha küçük bir boyut deneyin.",
+    "oomBodyCloud": "Daha kısa bir seçim veya daha küçük bir boyut deneyin ya da bulutta çalıştırın.",
+    "oomTitle": "Bu boyut için yeterli video belleği yok",
+    "otherClip": "Başka bir klip seçin",
+    "runAgain": "Tekrar çalıştır",
+    "runCloud": "Bulutta çalıştır",
+    "shortBody": "Kliplerin en az 4 s uzunluğunda olması gerekir. Aynı çekimden daha uzun bir klip seçin.",
+    "shortTitle": "Bu klip {{seconds}} s uzunluğunda",
+    "trimLongest": "En uzun çekime kırp",
+    "trimTen": "{{seconds}} s olacak şekilde kırp",
+    "tryAgain": "Tekrar deneyin",
+    "useSize": "{{size}} kullan"
+  },
+  "clip": {
+    "couldNotRead": "Bu klip okunamadı. Bir MP4 veya MOV dosyası deneyin."
+  },
+  "clipbar": {
+    "cutsMany": "{{count}} sert kesim",
+    "cutsOne": "1 sert kesim",
+    "landscape": "Yatay",
+    "portrait": "Dikey",
+    "replace": "Klibi değiştir",
+    "soundKept": "Orijinal ses korundu",
+    "soundNew": "Yeni sahne için yeni ses",
+    "soundNone": "Bu klipte ses yok"
+  },
+  "compare": {
+    "after": "Sonra",
+    "before": "Önce",
+    "handle": "Önce ve sonrasını karşılaştırmak için sürükleyin",
+    "switchCompare": "Karşılaştır",
+    "pause": "Duraklat",
+    "play": "Oynat",
+    "soundOff": "Sesi kapat",
+    "soundOn": "Sesi aç",
+    "takeOnly": "Yalnızca bunu al",
+    "view": "Oynatıcı görünümü"
+  },
+  "consent": {
+    "check": "Anladım ve kabul ediyorum.",
+    "confirm": "Onayla",
+    "lead": "SimJutsu bir videoda kimin veya neyin yer aldığını değiştirir.",
+    "other": "Başka bir klip kullan",
+    "rules": {
+      "adults": "Gerçek bir kişi, ancak yetişkin olması ve buna razı olması halinde gösterilebilir.",
+      "noDeception": "Sonucu, gerçek bir kişinin yapmadığı bir şey yaptığına insanlar inanması için asla kullanmayın.",
+      "rights": "Yalnızca yaptığınız veya kullanma hakkına sahip olduğunuz klipleri ve resimleri kullanın."
+    },
+    "title": "Başlamadan önce"
+  },
+  "credit": {
+    "madeWith": "{{name}} ile yapılmıştır"
+  },
+  "dropzone": {
+    "browse": "Bir klip seçin",
+    "hint": "MP4 veya MOV. Yüklendikten sonra değiştirmek istediğiniz kısmı seçersiniz.",
+    "reading": "Klibiniz okunuyor",
+    "title": "Buraya bir klip bırakın"
+  },
+  "empty": {
+    "whatYouCanMake": "Neler yapabilirsiniz"
+  },
+  "estimate": {
+    "many": "{{count}} parçada yapılmıştır, her biri yaklaşık {{seconds}} s video, {{time}} {{gpu}}'da her parça için",
+    "one": "Bir parçada yapılmıştır, {{time}} {{gpu}}'da",
+    "empty": "Tahmin, bir klip yüklendikten sonra gösterilir.",
+    "install": "Bu bilgisayarında çalıştırmak için SimJutsu modellerini kurun."
+  },
+  "guide": {
+    "missing": "Bu mod için henüz bir istem rehberi yoktur."
+  },
+  "header": {
+    "tagline": "Klipteki içeriği değiştirin. Hareketini koruyun.",
+    "title": "SimJutsu"
+  },
+  "live": {
+    "partDone": "{{part}}. kısım / {{parts}} tamamlandı",
+    "runFailed": "İşlem {{part}}. kısımda durdu",
+    "runFailedNoPart": "İşlem durdu",
+    "takeReady": "Sahneniz hazır"
+  },
+  "modeCards": {
+    "label": "Ne yapmak istediğinizi seçin",
+    "motion": {
+      "body": "Sahneye yeni bir görünüm verin, hareketi koruyun."
+    },
+    "people": {
+      "body": "Klipteki birinin yerine yeni bir karakter koyun."
+    },
+    "things": {
+      "body": "Bir şeyi diğerine dönüştürün, aynı hareketle."
+    }
+  },
+  "modeSwitch": {
+    "label": "Ne yapmak istiyorsunuz?"
+  },
+  "modes": {
+    "motion": {
+      "example": "Mavi hoodieyle breakdans yapan bir karikatür rakunu renkli grafiti duvarları olan bir bodrumdayken",
+      "help": "Bitmiş sahneyi bir ya da iki cümleyle anlatın.",
+      "label": "Hareket aktar",
+      "missingPicture": "Yeni görünümün bir resmini ekleyin",
+      "missingSentence": "Bitmiş sahneyi anlatın",
+      "placeholder": "Örneğin: bir şövalye karanlık çöl alacakaranlığında bir ormanın içinde yürüyor",
+      "slotHint": "Bitmiş sahnenin nasıl göründüğünün bir resmi.",
+      "slots": {
+        "look": {
+          "label": "Yeni görünüm"
+        }
+      },
+      "stepPictures": "Yeni görünüm",
+      "stepSentence": "Bitmiş sahne"
+    },
+    "people": {
+      "example": "yeşil şapkalı ve sırt çantası olan adam",
+      "help": "Onları adlarıyla değil, giyinişleriyle anlatın.",
+      "label": "Kişi değiştir",
+      "missingPicture": "Yeni karakterin bir resmini ekleyin",
+      "missingSentence": "Yerine koymak istediğiniz kişiyi görünüşüne göre belirtin",
+      "placeholder": "Örneğin: kulaklıklı kadın",
+      "slotHint": "Tam boy, ya da ön, arka ve yüz gösterimi olan bir görsel.",
+      "slots": {
+        "character": {
+          "label": "Karakter"
+        },
+        "second": {
+          "label": "İkinci görünüm"
+        }
+      },
+      "stepPictures": "Yeni karakter",
+      "stepSentence": "Kimi değiştirmek gerekir"
+    },
+    "things": {
+      "example": "Telefonun yanındaki beyaz kahve fincanını 1. Resimden alınan camgöbeği içecek kutusuna değiştirin",
+      "help": "Ne değiştiğini ve neye dönüştüğünü söyleyin.",
+      "label": "Nesne değiştir",
+      "missingPicture": "Yeni şeyin bir resmini ekleyin",
+      "missingSentence": "Ne değiştiğini ve neye dönüştüğünü söyleyin",
+      "placeholder": "Örneğin: masanın üstündeki kupa bu mavi kupaya dönüşüyor",
+      "slotHint": "Bir net resim, düz bir arka plandan.",
+      "slots": {
+        "second": {
+          "label": "İkinci görünüm"
+        },
+        "thing": {
+          "label": "Yeni şey"
+        }
+      },
+      "stepPictures": "Yeni şey",
+      "stepSentence": "Ne değişiyor"
+    }
+  },
+  "panel": {
+    "clipRange": "{{min}} ile {{max}} s arasında klipler",
+    "greenScreen": "Klibim yeşil ekranda",
+    "label": "Girdiler",
+    "lockNote": "Bu çalışırken girdiler kilitlenir."
+  },
+  "picture": {
+    "couldNotAdd": "Bu resim eklenemedi. PNG, JPG veya WebP dosyası deneyin."
+  },
+  "player": {
+    "clip": "Senin klibini"
+  },
+  "progress": {
+    "cancel": "İptal Et",
+    "cloudKeeps": "SimpliGen Cloud'da çalışır, stüdyoyu terk edebilirsiniz",
+    "done": "Tamamlandı",
+    "joining": "Parçaları birleştiriliyor",
+    "keepsGoing": "Bu bilgisayarda çalışıyor. Stüdyoyu terk edebilirsiniz, devam eder.",
+    "leftAbout": "Yaklaşık {{min}} dk kaldı",
+    "leftAboutHours": "Yaklaşık {{h}} s {{min}} dk kaldı",
+    "lost": "Bu çalışma durduruldu veya kaldırıldı",
+    "part": "Bölüm {{part}} / {{parts}}",
+    "queued": "Kuyrukta bekleniyor",
+    "single": "Videonuzu yapılıyor"
+  },
+  "quality": {
+    "full": "Tam kalite"
+  },
+  "reason": {
+    "addClip": "Başlamak için bir klip ekleyin",
+    "consent": "Önce bu klip için izin onaylayın",
+    "describeWho": "Değiştirilecek kişiyi nasıl göründüğüne göre belirtin",
+    "loadingRecipes": "Stüdyo hazırlanıyor",
+    "noRecipe": "Bu mod henüz kullanılabilir değil. Daha sonra tekrar deneyin.",
+    "running": "Bir çalışma devam ediyor",
+    "tooShort": "Bu klip çok kısa: klipler en az 4 s olmalıdır"
+  },
+  "run": {
+    "couldNotStart": "Çalışma başlatılamadı. Tekrar deneyin veya İndirilenler ve motoru kontrol edin.",
+    "couldNotStop": "Çalışma durdurulamadı. Kuyruk'u deneyin.",
+    "local": "Bu bilgisayarda çalıştır",
+    "starting": "Başlatılıyor",
+    "running": "Çalışıyor",
+    "runningPart": "Çalışıyor, bölüm {{part}} / {{parts}}",
+    "leaveNote": "Çalışırken stüdyoyu terk edebilirsiniz."
+  },
+  "running": {
+    "queued": "Kuyrukta bekleniyor"
+  },
+  "sentence": {
+    "example": "Örnek",
+    "guide": "Rehber",
+    "limit": "{{max}} karakter sınırına ulaştınız.",
+    "nearLimit": "{{max}} karakter sınırına yaklaştınız."
+  },
+  "settings": {
+    "length": "{{seconds}} s",
+    "quality": "Kalite",
+    "size": "Boyut",
+    "title": "Ayarlar"
+  },
+  "slot": {
+    "add": "Bir resim ekle",
+    "addNamed": "Bir resim ekle: {{label}}",
+    "adding": "Ekleniyor",
+    "dropHere": "veya bunu buraya bırak",
+    "dropToAdd": "Eklemek için bırakın",
+    "optional": "İsteğe bağlı",
+    "remove": "Resmi kaldır"
+  },
+  "sources": {
+    "allCharacters": "Tüm karakterler",
+    "chooseCharacter": "Bir karakter seçin",
+    "lookView": "{{look}}: {{view}}",
+    "myCharacters": "Karakterlerim",
+    "picturesOf": "{{name}} resimler",
+    "portrait": "Portre",
+    "viewFullBodyBack": "tam vücut, arka",
+    "viewFullBodyFront": "tam vücut, ön",
+    "viewFullBodySide": "tam vücut, yan",
+    "viewPortraitFront": "yüz, ön",
+    "viewPortraitSide": "yüz, yan"
+  },
+  "stage": {
+    "label": "Klip"
+  },
+  "take": {
+    "cloud": "Bulut",
+    "kept": "Kaydedildi",
+    "local": "Bu Bilgisayar",
+    "running": "Oluşturuluyor"
+  },
+  "takes": {
+    "actions": "Seçili take",
+    "delete": "Bu take'i sil",
+    "download": "İndir",
+    "facts": "{{where}} · {{seconds}} s",
+    "gallery": "Galeri",
+    "keep": "Kaydet",
+    "kept": "Kaydedildi",
+    "label": "Take {{n}}",
+    "runAgain": "Yeni varyasyon",
+    "sendTo": "Gönder",
+    "title": "Takes",
+    "videoStudio": "Video Studio"
+  },
+  "time": {
+    "aboutHoursMinutes": "yaklaşık {{h}} s {{min}} dk",
+    "aboutMinutes": "yaklaşık {{min}} dk"
+  },
+  "toast": {
+    "close": "Kapat",
+    "deletedNamed": "Take {{n}} silindi",
+    "undo": "Geri al"
+  },
+  "trim": {
+    "altHint": "Serbestçe sürüklemek için Alt'ı basılı tutun",
+    "end": "Sonu kırp",
+    "lockedNote": "Çalışırken kilitli",
+    "longer": "Bir saniye daha uzun",
+    "oneSecond": "1 s",
+    "partTag": "Bölüm {{part}}",
+    "playSelection": "Seçimi oynat",
+    "rangeText": "{{start}} - {{end}}",
+    "selected": "{{seconds}} s seçildi",
+    "selection": "Seçim: klip boyunca taşımak için sürükleyin veya ok tuşlarını kullanın",
+    "shorter": "Bir saniye daha kısa",
+    "snap": "Tam saniyelere, klip sonlarına ve kesintilere yapıştur",
+    "snapLabel": "Yapıştur",
+    "snapOff": "Yapıştırma kapalı. Tam saniyelere, klip sonlarına ve kesintilere yapıştırmak için tıklayın.",
+    "snapOn": "Tam saniyeler, klipin uçları ve kesikleri yakalanıyor. Serbestçe sürüklemek için Alt'ı basılı tutun.",
+    "start": "Kesimi başlat",
+    "stopSelection": "Durdur",
+    "trackHint": "Bir anı görmek için tıklayın veya sürükleyin. Yakınlaştırmak için Ctrl ve kaydırın, klip boyunca hareket etmek için Shift ve kaydırın.",
+    "wholeClip": "Tüm klip"
+  },
+  "cloud": {
+    "notAvailable": "Cloud bu ön ayar için kullanılamaz."
+  }
+}

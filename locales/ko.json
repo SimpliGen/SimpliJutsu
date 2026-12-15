@@ -1,0 +1,308 @@
+{
+  "announce": {
+    "installDone": "모델이 설치되었습니다. 이 PC에서 실행할 수 있습니다."
+  },
+  "banner": {
+    "cutsBody": "SimJutsu는 연속적인 한 개의 샷에서 가장 잘 작동합니다.",
+    "cutsMany": "선택 항목에 {{count}}개의 hard cut이 있습니다",
+    "cutsOne": "선택 항목에 1개의 hard cut이 있습니다",
+    "dismiss": "닫기",
+    "failedBody": "다시 시도하거나 다운로드 및 엔진을 확인하세요.",
+    "failedTitle": "실행이 {{parts}}중 {{part}} 부분에서 멈췄습니다",
+    "failedTitleNoPart": "실행이 멈췄습니다",
+    "failedTitlePart": "실행이 {{part}} 부분에서 멈췄습니다",
+    "keepCuts": "cut 유지",
+    "lostBody": "이 실행이 중지되거나 제거되었습니다. 입력 값은 아직 여기에 있습니다.",
+    "lostTitle": "마지막 실행이 손실되었습니다",
+    "oomBody": "더 짧은 선택 또는 더 작은 크기를 시도하세요.",
+    "oomBodyCloud": "더 짧은 선택 또는 더 작은 크기를 시도하거나 클라우드에서 실행하세요.",
+    "oomTitle": "이 크기에 대한 비디오 메모리가 부족합니다",
+    "otherClip": "다른 클립 선택",
+    "runAgain": "다시 실행",
+    "runCloud": "클라우드에서 실행",
+    "shortBody": "클립은 최소 4초 이상이어야 합니다. 같은 샷의 더 긴 클립을 선택하세요.",
+    "shortTitle": "이 클립은 {{seconds}}초입니다",
+    "trimLongest": "가장 긴 샷으로 자르기",
+    "trimTen": "{{seconds}}초로 자르기",
+    "tryAgain": "다시 시도",
+    "useSize": "{{size}} 사용"
+  },
+  "clip": {
+    "couldNotRead": "이 클립을 읽을 수 없습니다. MP4 또는 MOV 파일을 시도하세요."
+  },
+  "clipbar": {
+    "cutsMany": "{{count}}개의 hard cut",
+    "cutsOne": "1개의 hard cut",
+    "landscape": "가로",
+    "portrait": "세로",
+    "replace": "클립 바꾸기",
+    "soundKept": "원본 사운드 유지됨",
+    "soundNew": "새 장면을 위한 새 사운드",
+    "soundNone": "이 클립에는 사운드가 없습니다"
+  },
+  "compare": {
+    "after": "이후",
+    "before": "이전",
+    "handle": "드래그하여 이전과 이후를 비교",
+    "switchCompare": "비교",
+    "pause": "일시중지",
+    "play": "재생",
+    "soundOff": "사운드 끄기",
+    "soundOn": "사운드 켜기",
+    "takeOnly": "만 가져오기",
+    "view": "플레이어 보기"
+  },
+  "consent": {
+    "check": "이해했으며 동의합니다.",
+    "confirm": "확인",
+    "lead": "SimJutsu는 비디오에서 누구 또는 무엇이 있는지를 바꿉니다.",
+    "other": "다른 클립 사용",
+    "rules": {
+      "adults": "실제 사람은 성인이고 동의한 경우에만 표시될 수 있습니다.",
+      "noDeception": "실제 사람이 하지 않은 행동을 했다고 사람들이 믿게 하기 위해 결과를 사용하지 마세요.",
+      "rights": "본인이 만들었거나 사용 권리가 있는 클립과 사진만 사용하세요."
+    },
+    "title": "시작하기 전에"
+  },
+  "credit": {
+    "madeWith": "{{name}}으로 제작됨"
+  },
+  "dropzone": {
+    "browse": "클립 선택",
+    "hint": "MP4 또는 MOV. 로드된 후 변경할 부분을 선택합니다.",
+    "reading": "클립을 읽는 중",
+    "title": "여기에 클립을 드래그하세요"
+  },
+  "empty": {
+    "whatYouCanMake": "만들 수 있는 것"
+  },
+  "estimate": {
+    "many": "약 {{seconds}}초의 영상 {{count}}개 부분으로 제작, {{gpu}}에서 부분당 {{time}}",
+    "one": "1개 부분으로 제작, {{gpu}}에서 {{time}}",
+    "empty": "클립이 추가되면 예상 시간이 표시됩니다.",
+    "install": "이 PC에서 실행하려면 SimJutsu 모델을 설치하세요."
+  },
+  "guide": {
+    "missing": "이 모드의 프롬프트 가이드가 아직 없습니다."
+  },
+  "header": {
+    "tagline": "클립의 내용을 변경하고 움직임은 유지하세요.",
+    "title": "SimJutsu"
+  },
+  "live": {
+    "partDone": "{{parts}}의 {{part}}번째 부분 완료",
+    "runFailed": "실행이 {{part}}번째 부분에서 중단됨",
+    "runFailedNoPart": "실행이 중단됨",
+    "takeReady": "결과물이 준비되었습니다"
+  },
+  "modeCards": {
+    "label": "할 일을 선택하세요",
+    "motion": {
+      "body": "전체 장면에 새로운 모습을 주고 움직임은 유지하세요."
+    },
+    "people": {
+      "body": "클립의 누군가를 대신할 새 캐릭터를 배치하세요."
+    },
+    "things": {
+      "body": "한 가지를 다른 것으로 변환하되 같은 움직임을 유지하세요."
+    }
+  },
+  "modeSwitch": {
+    "label": "무엇을 하고 싶으신가요?"
+  },
+  "modes": {
+    "motion": {
+      "example": "지하실의 화려한 그래피티 벽에서 파란색 후드티를 입은 만화 너구리가 브레이크댄싱하는 모습",
+      "help": "완성된 장면을 한두 문장으로 설명하세요.",
+      "label": "동작 전송",
+      "missingPicture": "새로운 모습의 사진을 추가하세요",
+      "missingSentence": "완성된 장면을 설명하세요",
+      "placeholder": "예: 기사가 황혼의 눈 덮인 숲을 걷고 있습니다",
+      "slotHint": "완성된 장면이 어떻게 보이는지를 나타내는 사진입니다.",
+      "slots": {
+        "look": {
+          "label": "새로운 모습"
+        }
+      },
+      "stepPictures": "새로운 모습",
+      "stepSentence": "완성된 장면"
+    },
+    "people": {
+      "example": "녹색 모자를 쓰고 배낭을 메고 있는 남자",
+      "help": "이름이 아닌 외모로 설명하세요.",
+      "label": "인물 교체",
+      "missingPicture": "새 캐릭터의 사진을 추가하세요",
+      "missingSentence": "대체할 사람을 외모로 지정하세요",
+      "placeholder": "예: 헤드폰을 쓴 여자",
+      "slotHint": "전신, 또는 앞모습, 뒷모습, 얼굴이 있는 시트.",
+      "slots": {
+        "character": {
+          "label": "캐릭터"
+        },
+        "second": {
+          "label": "두 번째 뷰"
+        }
+      },
+      "stepPictures": "새 캐릭터",
+      "stepSentence": "누구를 대체할지"
+    },
+    "things": {
+      "example": "전화 옆의 흰색 커피 머그를 사진 1의 청록색 음료 캔으로 교체",
+      "help": "무엇이 어떻게 변하는지 말하세요.",
+      "label": "사물 교체",
+      "missingPicture": "새 물건의 사진을 추가하세요",
+      "missingSentence": "무엇이 어떻게 변하는지 말하세요",
+      "placeholder": "예: 책상 위의 머그가 이 파란색 머그로 변합니다",
+      "slotHint": "한 장의 선명한 사진, 평탄한 배경에.",
+      "slots": {
+        "second": {
+          "label": "두 번째 뷰"
+        },
+        "thing": {
+          "label": "새 아이템"
+        }
+      },
+      "stepPictures": "새 아이템",
+      "stepSentence": "무엇이 바뀌는가"
+    }
+  },
+  "panel": {
+    "clipRange": "{{min}}~{{max}} 초의 클립",
+    "greenScreen": "내 클립이 그린 스크린에 있습니다",
+    "label": "입력",
+    "lockNote": "실행 중에는 입력이 잠깁니다."
+  },
+  "picture": {
+    "couldNotAdd": "이 사진을 추가할 수 없습니다. PNG, JPG 또는 WebP 파일을 시도해보세요."
+  },
+  "player": {
+    "clip": "당신의 클립"
+  },
+  "progress": {
+    "cancel": "취소",
+    "cloudKeeps": "SimpliGen Cloud에서 실행됩니다. 스튜디오를 떠날 수 있습니다.",
+    "done": "완료",
+    "joining": "부분 결합 중",
+    "keepsGoing": "이 PC에서 실행 중입니다. 스튜디오를 떠날 수 있으며 계속 진행됩니다.",
+    "leftAbout": "약 {{min}}분 남음",
+    "leftAboutHours": "약 {{h}}시간 {{min}}분 남음",
+    "lost": "이 실행이 중지되었거나 제거되었습니다",
+    "part": "{{parts}}중 {{part}}부",
+    "queued": "큐에서 대기 중",
+    "single": "비디오를 만드는 중"
+  },
+  "quality": {
+    "full": "풀 화질"
+  },
+  "reason": {
+    "addClip": "시작하려면 클립을 추가하세요",
+    "consent": "먼저 이 클립에 대한 권한을 확인하세요",
+    "describeWho": "어모양으로 바꿀 사람을 말해주세요",
+    "loadingRecipes": "스튜디오 준비 중",
+    "noRecipe": "이 모드는 아직 사용할 수 없습니다. 나중에 다시 시도하세요.",
+    "running": "실행이 진행 중입니다",
+    "tooShort": "이 클립이 너무 짧습니다. 클립은 최소 4초 필요합니다"
+  },
+  "run": {
+    "couldNotStart": "실행을 시작할 수 없습니다. 다시 시도하거나 다운로드 및 엔진을 확인하세요.",
+    "couldNotStop": "실행을 중지할 수 없습니다. 큐를 시도해보세요.",
+    "local": "이 PC에서 실행",
+    "starting": "시작 중",
+    "running": "실행 중",
+    "runningPart": "실행 중, {{parts}}중 {{part}}부",
+    "leaveNote": "실행 중에 스튜디오를 떠날 수 있습니다."
+  },
+  "running": {
+    "queued": "큐에서 대기 중"
+  },
+  "sentence": {
+    "example": "예제",
+    "guide": "안내",
+    "limit": "{{max}}자 제한에 도달했습니다.",
+    "nearLimit": "{{max}}자 제한에 가까워졌습니다."
+  },
+  "settings": {
+    "length": "{{seconds}}초",
+    "quality": "화질",
+    "size": "크기",
+    "title": "설정"
+  },
+  "slot": {
+    "add": "사진 추가",
+    "addNamed": "사진 추가: {{label}}",
+    "adding": "추가 중",
+    "dropHere": "또는 여기에 드롭하세요",
+    "dropToAdd": "추가하려면 드롭",
+    "optional": "선택 사항",
+    "remove": "사진 제거"
+  },
+  "sources": {
+    "allCharacters": "모든 캐릭터",
+    "chooseCharacter": "캐릭터 선택",
+    "lookView": "{{look}}: {{view}}",
+    "myCharacters": "내 캐릭터",
+    "picturesOf": "{{name}}의 사진",
+    "portrait": "초상화",
+    "viewFullBodyBack": "전신, 뒷모습",
+    "viewFullBodyFront": "전신, 정면",
+    "viewFullBodySide": "전신, 옆모습",
+    "viewPortraitFront": "얼굴, 정면",
+    "viewPortraitSide": "얼굴, 옆모습"
+  },
+  "stage": {
+    "label": "클립"
+  },
+  "take": {
+    "cloud": "클라우드",
+    "kept": "보관됨",
+    "local": "이 PC",
+    "running": "생성 중"
+  },
+  "takes": {
+    "actions": "선택된 테이크",
+    "delete": "이 테이크 삭제",
+    "download": "다운로드",
+    "facts": "{{where}} · {{seconds}}초",
+    "gallery": "갤러리",
+    "keep": "보관",
+    "kept": "보관됨",
+    "label": "테이크 {{n}}",
+    "runAgain": "새 변형",
+    "sendTo": "다음으로 전송",
+    "title": "테이크",
+    "videoStudio": "비디오 스튜디오"
+  },
+  "time": {
+    "aboutHoursMinutes": "약 {{h}}시간 {{min}}분",
+    "aboutMinutes": "약 {{min}}분"
+  },
+  "toast": {
+    "close": "닫기",
+    "deletedNamed": "테이크 {{n}} 삭제됨",
+    "undo": "실행 취소"
+  },
+  "trim": {
+    "altHint": "Alt를 누른 채로 자유롭게 드래그",
+    "end": "끝 자르기",
+    "lockedNote": "실행 중이므로 잠금",
+    "longer": "1초 더 길게",
+    "oneSecond": "1초",
+    "partTag": "부분 {{part}}",
+    "playSelection": "선택 재생",
+    "rangeText": "{{start}}부터 {{end}}까지",
+    "selected": "{{seconds}}초 선택됨",
+    "selection": "선택: 클립을 따라 이동하려면 드래그하거나 화살표 키 사용",
+    "shorter": "1초 더 짧게",
+    "snap": "정수 초, 클립의 끝 및 자르기 지점에 맞춤",
+    "snapLabel": "맞춤",
+    "snapOff": "맞춤이 꺼져 있습니다. 클릭하여 정수 초, 클립의 끝 및 자르기 지점에 맞추기",
+    "snapOn": "전체 초 단위로 스냅, 클립의 시작과 끝 및 컷. Alt를 누른 채 드래그하여 자유롭게 이동하세요.",
+    "start": "트림 시작",
+    "stopSelection": "중지",
+    "trackHint": "클릭하거나 드래그하여 한 순간을 봅니다. Ctrl 및 스크롤로 확대, Shift 및 스크롤로 클립을 따라 이동합니다.",
+    "wholeClip": "전체 클립"
+  },
+  "cloud": {
+    "notAvailable": "이 사전 설정에서는 Cloud를 사용할 수 없습니다."
+  }
+}

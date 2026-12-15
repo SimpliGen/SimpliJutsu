@@ -1,0 +1,308 @@
+{
+  "announce": {
+    "installDone": "モデルがインストールされました。このPCで実行できます。"
+  },
+  "banner": {
+    "cutsBody": "SimJutsuは連続した1つのシーンで最適に動作します。",
+    "cutsMany": "選択内に{{count}}個のハードカットがあります",
+    "cutsOne": "選択内に1個のハードカットがあります",
+    "dismiss": "閉じる",
+    "failedBody": "もう一度お試しいただくか、ダウンロードとエンジンを確認してください。",
+    "failedTitle": "実行が{{part}}/{{parts}}の部分で停止しました",
+    "failedTitleNoPart": "実行が停止しました",
+    "failedTitlePart": "実行が{{part}}の部分で停止しました",
+    "keepCuts": "カットを保持する",
+    "lostBody": "この実行は停止されたか削除されました。入力内容はそのままです。",
+    "lostTitle": "最後の実行が失われました",
+    "oomBody": "より短い選択またはより小さいサイズをお試しください。",
+    "oomBodyCloud": "より短い選択またはより小さいサイズをお試しいただくか、クラウドで実行してください。",
+    "oomTitle": "このサイズではビデオメモリが不足しています",
+    "otherClip": "別のクリップを選択",
+    "runAgain": "もう一度実行",
+    "runCloud": "クラウドで実行",
+    "shortBody": "クリップは最低4秒必要です。同じシーンのより長いクリップを選択してください。",
+    "shortTitle": "このクリップは{{seconds}}秒です",
+    "trimLongest": "最長のシーンにトリム",
+    "trimTen": "{{seconds}}秒にトリム",
+    "tryAgain": "もう一度お試しください",
+    "useSize": "{{size}}を使用"
+  },
+  "clip": {
+    "couldNotRead": "このクリップを読み込めませんでした。MP4またはMOVファイルをお試しください。"
+  },
+  "clipbar": {
+    "cutsMany": "{{count}}個のハードカット",
+    "cutsOne": "1個のハードカット",
+    "landscape": "横向き",
+    "portrait": "縦向き",
+    "replace": "クリップを置き換え",
+    "soundKept": "元のサウンドを保持",
+    "soundNew": "新しいシーンの新しいサウンド",
+    "soundNone": "このクリップにはサウンドがありません"
+  },
+  "compare": {
+    "after": "後",
+    "before": "前",
+    "handle": "ドラッグして前後を比較",
+    "switchCompare": "比較",
+    "pause": "一時停止",
+    "play": "再生",
+    "soundOff": "サウンドをオフにする",
+    "soundOn": "サウンドをオンにする",
+    "takeOnly": "これだけを使用",
+    "view": "プレーヤービュー"
+  },
+  "consent": {
+    "check": "理解して同意します。",
+    "confirm": "確認",
+    "lead": "SimJutsuはビデオに映っている人物や物を変更します。",
+    "other": "別のクリップを使用",
+    "rules": {
+      "adults": "実在する人物は、その人が成人で同意している場合にのみ表示できます。",
+      "noDeception": "実在する人物が実際にしなかったことをしたと信じさせるために結果を使用しないでください。",
+      "rights": "自分で作成したクリップや画像、または使用する権利を持つクリップや画像のみを使用してください。"
+    },
+    "title": "始める前に"
+  },
+  "credit": {
+    "madeWith": "{{name}}で作成"
+  },
+  "dropzone": {
+    "browse": "クリップを選択",
+    "hint": "MP4またはMOV。読み込み後に変更する部分を選択できます。",
+    "reading": "クリップを読み込み中",
+    "title": "クリップをここにドロップ"
+  },
+  "empty": {
+    "whatYouCanMake": "作成できること"
+  },
+  "estimate": {
+    "many": "約{{seconds}}秒のビデオを{{count}}個のパートで作成。{{gpu}}での処理時間はパートあたり{{time}}",
+    "one": "1つのパートで作成。{{gpu}}での処理時間は{{time}}",
+    "empty": "クリップが読み込まれると推定時間が表示されます。",
+    "install": "このPCで実行するにはSimJutsuモデルをインストールしてください。"
+  },
+  "guide": {
+    "missing": "このモードのプロンプトガイドはまだありません。"
+  },
+  "header": {
+    "tagline": "クリップの内容を変更。動きはそのまま。",
+    "title": "SimJutsu"
+  },
+  "live": {
+    "partDone": "パート{{part}}/{{parts}}完了",
+    "runFailed": "パート{{part}}で処理が停止しました",
+    "runFailedNoPart": "処理が停止しました",
+    "takeReady": "テイクの準備ができました"
+  },
+  "modeCards": {
+    "label": "何をしたいか選択",
+    "motion": {
+      "body": "シーン全体に新しい見た目を与え、動きは保持します。"
+    },
+    "people": {
+      "body": "クリップ内の誰かの代わりに新しいキャラクターを配置します。"
+    },
+    "things": {
+      "body": "あるものを別のものに変換し、同じ動きで実行します。"
+    }
+  },
+  "modeSwitch": {
+    "label": "何をしたいですか？"
+  },
+  "modes": {
+    "motion": {
+      "example": "青いパーカーを着たアニメのアライグマが地下室でカラフルなグラフィティの壁の中でブレイクダンスをしている",
+      "help": "完成したシーンを1～2文で説明してください。",
+      "label": "モーション転送",
+      "missingPicture": "新しい見た目の画像を追加",
+      "missingSentence": "完成したシーンを説明してください",
+      "placeholder": "例：騎士が雪が降る森を薄暮時に歩いている",
+      "slotHint": "完成したシーンがどのように見えるかの画像。",
+      "slots": {
+        "look": {
+          "label": "新しい見た目"
+        }
+      },
+      "stepPictures": "新しい見た目",
+      "stepSentence": "完成したシーン"
+    },
+    "people": {
+      "example": "緑のキャップを被ってバックパックを背負った男性",
+      "help": "名前ではなく、服装で説明してください。",
+      "label": "人物を交換",
+      "missingPicture": "新しいキャラクターの画像を追加",
+      "missingSentence": "交換する人物を外見で説明してください",
+      "placeholder": "例：ヘッドフォンを着けた女性",
+      "slotHint": "全身、または正面、背面、顔が写った画像。",
+      "slots": {
+        "character": {
+          "label": "キャラクター"
+        },
+        "second": {
+          "label": "2番目のビュー"
+        }
+      },
+      "stepPictures": "新しいキャラクター",
+      "stepSentence": "交換する人物"
+    },
+    "things": {
+      "example": "電話の横の白いコーヒーマグを画像1の青い飲料缶に交換",
+      "help": "何が変わるか、そして何に変わるかを説明してください。",
+      "label": "物を交換",
+      "missingPicture": "新しい物の画像を追加",
+      "missingSentence": "何が変わるか、そして何に変わるかを説明してください",
+      "placeholder": "例：机の上のマグがこの青いマグに変わる",
+      "slotHint": "背景がシンプルな写真1枚",
+      "slots": {
+        "second": {
+          "label": "2番目のビュー"
+        },
+        "thing": {
+          "label": "新しいもの"
+        }
+      },
+      "stepPictures": "新しいもの",
+      "stepSentence": "変わる部分"
+    }
+  },
+  "panel": {
+    "clipRange": "{{min}}～{{max}}秒のクリップ",
+    "greenScreen": "クリップはグリーンスクリーン上にあります",
+    "label": "入力",
+    "lockNote": "実行中は入力がロックされます"
+  },
+  "picture": {
+    "couldNotAdd": "この画像は追加できません。PNG、JPG、またはWebPファイルを試してください"
+  },
+  "player": {
+    "clip": "あなたのクリップ"
+  },
+  "progress": {
+    "cancel": "キャンセル",
+    "cloudKeeps": "SimpliGen Cloudで実行されるため、スタジオを離れることができます",
+    "done": "完了",
+    "joining": "パーツを結合中",
+    "keepsGoing": "このPC上で実行されています。スタジオを離れても実行は続きます",
+    "leftAbout": "あと約{{min}}分",
+    "leftAboutHours": "あと約{{h}}時間{{min}}分",
+    "lost": "この実行は停止または削除されました",
+    "part": "パート{{part}}/{{parts}}",
+    "queued": "キューで待機中",
+    "single": "ビデオを作成中"
+  },
+  "quality": {
+    "full": "フル品質"
+  },
+  "reason": {
+    "addClip": "開始するにはクリップを追加してください",
+    "consent": "このクリップの許可を先に確認してください",
+    "describeWho": "外見で置き換える人を指定してください",
+    "loadingRecipes": "スタジオを準備中",
+    "noRecipe": "このモードはまだ利用できません。後でもう一度試してください",
+    "running": "実行が進行中です",
+    "tooShort": "このクリップは短すぎます。クリップは最低4秒必要です"
+  },
+  "run": {
+    "couldNotStart": "実行を開始できませんでした。もう一度試すか、ダウンロードとエンジンを確認してください",
+    "couldNotStop": "実行を停止できませんでした。キューを試してください",
+    "local": "このPC上で実行",
+    "starting": "開始中",
+    "running": "実行中",
+    "runningPart": "実行中、パート{{part}}/{{parts}}",
+    "leaveNote": "実行中はスタジオを離れることができます"
+  },
+  "running": {
+    "queued": "キューで待機中"
+  },
+  "sentence": {
+    "example": "例",
+    "guide": "ガイド",
+    "limit": "{{max}}文字の制限に達しました",
+    "nearLimit": "{{max}}文字の制限に近づいています"
+  },
+  "settings": {
+    "length": "{{seconds}}秒",
+    "quality": "品質",
+    "size": "サイズ",
+    "title": "設定"
+  },
+  "slot": {
+    "add": "写真を追加",
+    "addNamed": "写真を追加: {{label}}",
+    "adding": "追加中",
+    "dropHere": "またはここにドロップ",
+    "dropToAdd": "ドラッグして追加",
+    "optional": "オプション",
+    "remove": "画像を削除"
+  },
+  "sources": {
+    "allCharacters": "すべてのキャラクター",
+    "chooseCharacter": "キャラクターを選択",
+    "lookView": "{{look}}: {{view}}",
+    "myCharacters": "マイキャラクター",
+    "picturesOf": "{{name}}の画像",
+    "portrait": "ポートレート",
+    "viewFullBodyBack": "全身、背面",
+    "viewFullBodyFront": "全身、正面",
+    "viewFullBodySide": "全身、側面",
+    "viewPortraitFront": "顔、正面",
+    "viewPortraitSide": "顔、側面"
+  },
+  "stage": {
+    "label": "クリップ"
+  },
+  "take": {
+    "cloud": "クラウド",
+    "kept": "保存済み",
+    "local": "このPC",
+    "running": "生成中"
+  },
+  "takes": {
+    "actions": "選択中のテイク",
+    "delete": "このテイクを削除",
+    "download": "ダウンロード",
+    "facts": "{{where}} · {{seconds}} s",
+    "gallery": "ギャラリー",
+    "keep": "保存",
+    "kept": "保存済み",
+    "label": "テイク {{n}}",
+    "runAgain": "新しいバリエーション",
+    "sendTo": "送信先",
+    "title": "テイク",
+    "videoStudio": "ビデオスタジオ"
+  },
+  "time": {
+    "aboutHoursMinutes": "約 {{h}} 時間 {{min}} 分",
+    "aboutMinutes": "約 {{min}} 分"
+  },
+  "toast": {
+    "close": "閉じる",
+    "deletedNamed": "テイク {{n}} を削除しました",
+    "undo": "元に戻す"
+  },
+  "trim": {
+    "altHint": "Alt キーを押しながらドラッグで自由に動かせます",
+    "end": "終了をトリミング",
+    "lockedNote": "実行中はロックされています",
+    "longer": "1秒長くする",
+    "oneSecond": "1 s",
+    "partTag": "パート {{part}}",
+    "playSelection": "選択箇所を再生",
+    "rangeText": "{{start}} から {{end}}",
+    "selected": "{{seconds}} s 選択中",
+    "selection": "選択中: ドラッグしてクリップ内を移動するか、矢印キーを使用します",
+    "shorter": "1秒短くする",
+    "snap": "整数秒、クリップの端とカットにスナップ",
+    "snapLabel": "スナップ",
+    "snapOff": "スナップがオフです。クリックして整数秒、クリップの端とカットにスナップさせます。",
+    "snapOn": "秒単位でスナップ中。クリップの開始・終了とカットポイント。Alt キーを押しながらドラッグで自由に移動できます。",
+    "start": "トリム開始",
+    "stopSelection": "停止",
+    "trackHint": "クリックまたはドラッグでシーンを確認。Ctrl + スクロールでズーム、Shift + スクロールでクリップを移動。",
+    "wholeClip": "クリップ全体"
+  },
+  "cloud": {
+    "notAvailable": "このプリセットではクラウドは利用できません。"
+  }
+}
