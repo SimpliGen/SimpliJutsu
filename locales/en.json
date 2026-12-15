@@ -12,13 +12,12 @@
     "failedTitleNoPart": "The run stopped",
     "failedTitlePart": "The run stopped at part {{part}}",
     "keepCuts": "Keep the cuts",
-    "lostBody": "This run was stopped or removed. Your inputs are still here.",
+    "lostBody": "SimpliJutsu lost track of this run. If it is still going, its result will appear in your Gallery. Your inputs are still here.",
     "lostTitle": "The last run was lost",
     "oomBody": "Try a shorter selection or a smaller size.",
     "oomBodyCloud": "Try a shorter selection or a smaller size, or run it in the cloud.",
     "oomTitle": "Not enough video memory for this size",
     "otherClip": "Choose another clip",
-    "runAgain": "Run again",
     "runCloud": "Run in the cloud",
     "shortBody": "Clips need at least 4 s. Choose a longer clip of the same shot.",
     "shortTitle": "This clip is {{seconds}} s long",
@@ -66,6 +65,9 @@
   },
   "credit": {
     "madeWith": "Made with {{name}}"
+  },
+  "download": {
+    "inGallery": "This take is in your Gallery. Save it from there."
   },
   "drop": {
     "usePicker": "Use the button to choose the file. SimpliGen cannot take a file dropped from Explorer yet."
@@ -171,6 +173,9 @@
       "stepSentence": "What changes"
     }
   },
+  "page": {
+    "couldNotOpen": "SimpliJutsu could not open. Close it and open it again."
+  },
   "panel": {
     "clipRange": "Clips of {{min}} to {{max}} s",
     "greenScreen": "My clip is on a green screen",
@@ -191,7 +196,7 @@
     "keepsGoing": "Running on this PC. You can leave the studio, it keeps going.",
     "leftAbout": "About {{min}} min left",
     "leftAboutHours": "About {{h}} h {{min}} min left",
-    "lost": "This run was stopped or removed",
+    "lost": "SimpliJutsu lost track of this run",
     "part": "Part {{part}} of {{parts}}",
     "queued": "Waiting in the queue",
     "single": "Making your video"

@@ -23,7 +23,6 @@ export default function ProblemBanner({
     trimTen: onTrimSeconds ? () => onTrimSeconds(plan.actions.find((a) => a.id === 'trimTen').vars.seconds) : null,
     runCloud: onRunCloud,
     tryAgain: onTryAgain ? () => onTryAgain(problem) : null,
-    runAgain: onTryAgain ? () => onTryAgain(problem) : null,
   };
 
   return (

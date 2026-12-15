@@ -51,11 +51,13 @@ test('failed: the honest copy, one action Try again, part N of M when known', ()
   assert.equal(bannerPlan({ problem: { kind: 'failed' } }).title.key, 'banner.failedTitleNoPart');
 });
 
-test('lost: a warning with Run again', () => {
+test('lost: a warning that points at the Gallery and offers no second run', () => {
+  // The run may still be going: another run now would take the GPU twice.
   const plan = bannerPlan({ problem: { kind: 'lost' } });
   assert.equal(plan.tone, 'warning');
-  assert.deepEqual(ids(plan), ['runAgain']);
+  assert.deepEqual(ids(plan), []);
   assert.equal(plan.dismissible, true);
+  assert.match(plan.body.fallback, /Gallery/);
 });
 
 test('smallestSize picks the lowest numbered size, and none when already on it', () => {

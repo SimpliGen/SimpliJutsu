@@ -8,6 +8,13 @@ export const HOST_CONTRACT_VERSION = 2;
 export const EDITIONS = Object.freeze(['simpligen', 'free']);
 
 /**
+ * The error code `probeClip` and `attachPicture` reject with when the host cannot take a
+ * dropped File (a host that hands out files only through its own picker). The host tells
+ * the user how to choose the file instead, so the editor raises no notice of its own.
+ */
+export const DROP_UNSUPPORTED = 'drop_unsupported';
+
+/**
  * @typedef {Object} Recipe
  * @property {string} mode
  * @property {string} id
@@ -73,9 +80,9 @@ export const EDITIONS = Object.freeze(['simpligen', 'free']);
  * @property {(key: string, fallback?: string, vars?: object) => string} t
  * @property {() => {status: string, recipes: Recipe[]}} useRecipes
  * @property {() => Promise<File|string|null>} pickClip
- * @property {(fileOrPath: File|string) => Promise<ClipInfo>} probeClip
+ * @property {(fileOrPath: File|string) => Promise<ClipInfo>} probeClip  may reject with code DROP_UNSUPPORTED for a File
  * @property {() => Promise<{path: string, name: string} | null>} pickPicture
- * @property {(file: File) => Promise<{path: string, name: string}>} attachPicture
+ * @property {(file: File) => Promise<{path: string, name: string}>} attachPicture  may reject with code DROP_UNSUPPORTED
  * @property {(input: RunInput, where: 'local'|'cloud') => Promise<{takeId: string}>} startRun
  * @property {(takeId: string) => RunState | null} useRun
  * @property {(takeId: string) => Promise<void>} cancelRun  rejects when the run could not be stopped

@@ -1,7 +1,8 @@
 // The SimpliGen host's runs. A run is ONE SimpliGen queue job; its take id is the
 // job id, which is also its Gallery item id. This module reads a job as the
 // editor's RunState (hostContract.mjs), holds every run the page knows in a small
-// store fed by `queue.progress` events, and starts, cancels, deletes and downloads.
+// store fed by `queue.progress` events, and starts, cancels and deletes. A take is
+// saved from SimpliGen's Gallery: a plugin page cannot download a file.
 //
 // SimpliGen renders the workflow, the prompt switches and the quality itself, so a
 // run sends only the preset, the files and the options (recipes.mjs runOptions).
@@ -38,10 +39,19 @@ export function partsOf(percent, passes) {
   return { pass, chunkProgress: clamp((done - (pass - 1)) * 100, 0, 100) };
 }
 
-const errorOf = (job) => ({
-  code: typeof job?.error?.code === 'string' && job.error.code ? job.error.code : 'failed',
-  message: typeof job?.error?.message === 'string' ? job.error.message : '',
-});
+/** The codes SimpliGen may report for a run that ran out of video memory; the editor's word is OOM. */
+const OUT_OF_MEMORY = new Set(['out_of_memory', 'OOM']);
+
+/** Backoff of a resume whose status call fails (not a missing job): then the run is lost. */
+export const RESUME_RETRY_MS = Object.freeze([1000, 3000, 9000]);
+
+const errorOf = (job) => {
+  const code = typeof job?.error?.code === 'string' && job.error.code ? job.error.code : 'failed';
+  return {
+    code: OUT_OF_MEMORY.has(code) ? 'OOM' : code,
+    message: typeof job?.error?.message === 'string' ? job.error.message : '',
+  };
+};
 
 /**
  * A SimpliGen job as the editor's RunState. `elapsedMs` is the store's to count.
@@ -95,13 +105,6 @@ function lostState(prev) {
   };
 }
 
-/** What the user is told when the run's events could not be started twice. */
-export const WATCH_FAILED_MESSAGE = 'SimpliJutsu lost track of this run. Its result will still appear in your Gallery.';
-
-function watchFailedState(prev) {
-  return { ...prev, status: 'failed', error: { code: 'watch_failed', message: WATCH_FAILED_MESSAGE }, cancellable: false };
-}
-
 /** The error cancelRun rejects with when SimpliGen did not stop the run. */
 export function cancelFailed(cause) {
   const err = new Error('The run could not be stopped');
@@ -121,6 +124,7 @@ export function cancelFailed(cause) {
  * @param {() => number} [deps.now]
  * @param {Function} [deps.setInterval]
  * @param {Function} [deps.clearInterval]
+ * @param {(ms: number) => Promise<void>} [deps.wait]  the pause between resume retries
  */
 export function createRunStore({
   sg,
@@ -129,6 +133,7 @@ export function createRunStore({
   now = () => Date.now(),
   setInterval: startTimer = globalThis.setInterval,
   clearInterval: stopTimer = globalThis.clearInterval,
+  wait = (ms) => new Promise((resolve) => { globalThis.setTimeout(resolve, ms); }),
 }) {
   /** takeId -> { state, passes, startedAt, cut? } (`cut`: the trimmed clip the run used) */
   const entries = new Map();
@@ -136,6 +141,7 @@ export function createRunStore({
   const resuming = new Set();
   let unsubscribe = null;
   let ticker = null;
+  let disposed = false;
 
   const notify = () => { for (const fn of [...listeners]) fn(); };
   const runOf = (takeId) => entries.get(takeId)?.state ?? null;
@@ -148,7 +154,7 @@ export function createRunStore({
       .catch(() => { /* a leftover file, nothing the user sees */ });
   }
 
-  /** `keepCut`: the run ends here but its job may still run on the cut (watch_failed). */
+  /** `keepCut`: the run ends here but its job may still run on the cut (a run it cannot follow). */
   function put(takeId, entry, { keepCut = false } = {}) {
     const before = entries.get(takeId)?.state ?? null;
     entries.set(takeId, entry);
@@ -166,21 +172,23 @@ export function createRunStore({
     // Once running, a job without a percent (a watch answer, a part starting, the
     // gap between parts) says nothing about how far it is: the run keeps its place.
     if (next.status === 'queued' && entry.state.status === 'running') return;
+    // A failure says where it stopped: the part the run was on.
+    if (next.status === 'failed' && !(next.pass > 0)) {
+      next = { ...next, pass: entry.state.pass, chunkProgress: entry.state.chunkProgress };
+    }
     next = { ...next, elapsedMs: entry.state.elapsedMs };
     put(takeId, { ...entry, state: next });
   }
 
-  function markLost(takeId) {
+  /**
+   * The run is lost: gone from SimpliGen, or no longer followed. `keepCut` when its
+   * job may still go on (it could not be followed), so its cut is not deleted under it.
+   */
+  function markLost(takeId, { keepCut = false } = {}) {
     const entry = entries.get(takeId);
     // A run that already ended keeps its ending.
     if (entry && !isActiveRun(entry.state)) return;
-    put(takeId, { ...entry, passes: entry?.passes ?? 1, startedAt: entry?.startedAt ?? now(), state: lostState(entry?.state) });
-  }
-
-  function markWatchFailed(takeId) {
-    const entry = entries.get(takeId);
-    if (!entry || !isActiveRun(entry.state)) return;
-    put(takeId, { ...entry, state: watchFailedState(entry.state) }, { keepCut: true });
+    put(takeId, { ...entry, passes: entry?.passes ?? 1, startedAt: entry?.startedAt ?? now(), state: lostState(entry?.state) }, { keepCut });
   }
 
   function listen() {
@@ -210,8 +218,9 @@ export function createRunStore({
   /**
    * Start progress events for the job. A job SimpliGen no longer knows is lost. A
    * watch that fails otherwise reads the job (it may have moved on, or ended) and
-   * watches once more; when that fails too the run ends as failed (watch_failed),
-   * because no event would ever move it again. Never rejects.
+   * watches once more; when that fails too the run is lost, because no event would
+   * ever move it again. Lost, not failed: the job may still be going and its take
+   * still land in the Gallery, so nothing invites a second run on the GPU. Never rejects.
    */
   async function watch(takeId) {
     const tryWatch = async () => {
@@ -233,7 +242,7 @@ export function createRunStore({
     const again = await tryWatch();
     if (!again) return;
     log('SimpliJutsu: could not follow run', takeId, again);
-    markWatchFailed(takeId);
+    markLost(takeId, { keepCut: true });
   }
 
   function hold(job, passes, cut = null) {
@@ -268,8 +277,9 @@ export function createRunStore({
     /**
      * Pick up a run by its id when the page does not hold it (a session restored
      * after SimpliGen restarted). Its part count is not known again, so it shows
-     * as one part. A job SimpliGen no longer knows is lost; a call that fails
-     * otherwise leaves the run for the next ask.
+     * as one part. A job SimpliGen no longer knows is lost. A call that fails
+     * otherwise is asked again after 1, 3 and 9 s (RESUME_RETRY_MS); when the last
+     * fails too the run is lost, so the studio never waits on it for good.
      */
     async resume(takeId) {
       if (!takeId || entries.has(takeId) || resuming.has(takeId)) return;
@@ -277,13 +287,22 @@ export function createRunStore({
       try {
         listen();
         let job;
-        try {
-          job = await sg.queue.status({ jobId: takeId });
-        } catch (err) {
-          if (isNotFound(err)) markLost(takeId);
-          return;
+        for (let attempt = 0; ; attempt += 1) {
+          try {
+            job = await sg.queue.status({ jobId: takeId });
+            break;
+          } catch (err) {
+            if (isNotFound(err)) { markLost(takeId); return; }
+            if (attempt >= RESUME_RETRY_MS.length) {
+              log('SimpliJutsu: could not pick up run', takeId, err);
+              markLost(takeId);
+              return;
+            }
+          }
+          await wait(RESUME_RETRY_MS[attempt]);
+          if (disposed || entries.has(takeId)) return;
         }
-        if (!job || entries.has(takeId)) return;
+        if (disposed || !job || entries.has(takeId)) return;
         const state = hold({ ...job, jobId: takeId }, 1);
         if (!isActiveRun(state)) return;
         tick();
@@ -306,6 +325,7 @@ export function createRunStore({
 
     /** Stop listening (tests, and a host torn down). */
     dispose() {
+      disposed = true;
       try { unsubscribe?.(); } catch { /* ignore */ }
       unsubscribe = null;
       if (ticker) stopTimer(ticker);
@@ -313,22 +333,6 @@ export function createRunStore({
       listeners.clear();
     },
   };
-}
-
-const extOf = (name) => /\.[a-z0-9]+$/i.exec(String(name ?? ''))?.[0] ?? '.mp4';
-
-/** Save a file through a temporary download link (the page's own download). */
-export function downloadWithAnchor(url, name) {
-  const doc = globalThis.document;
-  if (!doc) return;
-  const a = doc.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.rel = 'noopener';
-  a.style.display = 'none';
-  doc.body.appendChild(a);
-  a.click();
-  a.remove();
 }
 
 /** The error a cloud run is refused with: SimpliJutsu runs on this PC only. */
@@ -345,7 +349,7 @@ function noCloud() {
  * @param {ReturnType<typeof createRunStore>} deps.runs
  * @param {{urlOf: Function, nameOf: Function, remember: Function}} deps.files
  * @param {(handle: string) => Promise<{seconds: number}>} [deps.shapeOf]  the clip's probed shape
- * @param {(url: string, name: string) => void} [deps.download]
+ * @param {(key: string, fallback?: string, vars?: object) => string} deps.t  the page's copy
  */
 export function createRunActions({
   sg,
@@ -353,7 +357,7 @@ export function createRunActions({
   runs,
   files,
   shapeOf = (handle) => sg.media.probe({ handle }),
-  download = downloadWithAnchor,
+  t,
 }) {
   const recipeOf = (id) => recipes.find((r) => r.id === id) ?? null;
 
@@ -425,15 +429,17 @@ export function createRunActions({
       await sg.gallery.delete({ id: takeId });
     },
 
-    /** Save the take's file as simplijutsu-<mode>-<id><ext>. */
+    /**
+     * A plugin page cannot download (SimpliGen cancels every download it starts), and the
+     * toolkit cannot open the Gallery at an item, so the take's own place is named: every
+     * take is a Gallery item, saved from there.
+     */
     downloadTake(take) {
       if (!take?.path) return;
-      const name = `simplijutsu-${take.mode || 'take'}-${take.id}${extOf(files.nameOf(take.path))}`;
-      try {
-        download(files.urlOf(take.path), name);
-      } catch (err) {
-        console.error('SimpliJutsu: download failed', err);
-      }
+      const text = t('download.inGallery', 'This take is in your Gallery. Save it from there.');
+      Promise.resolve()
+        .then(() => sg.ui.toast({ text, kind: 'info' }))
+        .catch(() => { /* telling the user is best effort */ });
     },
   };
 }

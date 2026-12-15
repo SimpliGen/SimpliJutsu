@@ -11,7 +11,7 @@ import { createTranslator } from '../copy/translator.mjs';
 import { createSimpliGenHost } from './createSimpliGenHost.mjs';
 import { SESSION_KEY } from './session.mjs';
 import { createSlots } from './slots.jsx';
-import { applyTheme, createGuidePanel, dropRefusedToast } from './pageWiring.mjs';
+import { applyTheme, closePage, createGuidePanel, dropRefusedToast, readyOnce, showFatal } from './pageWiring.mjs';
 import SimpliJutsuPage from './SimpliJutsuPage.jsx';
 
 /**
@@ -19,31 +19,43 @@ import SimpliJutsuPage from './SimpliJutsuPage.jsx';
  * @param {Element} opts.container             where the page mounts
  * @param {Record<string, string>} opts.guides  prompting guide text by mode (copy/guides.mjs)
  * @param {object} [opts.sg]                    the toolkit's `simpligen` (a fake in tests)
+ * A start that fails shows one plain line and still lifts SimpliGen's loading veil, then
+ * rejects with the error.
  */
 export async function startSimpliJutsu({ container, guides, sg = simpligen }) {
-  defineInstallButton();
+  const ready = readyOnce(sg);
+  let translator = null;
+  try {
+    defineInstallButton();
 
-  const info = await sg.app.info().catch(() => null);
-  applyTheme(info?.theme, globalThis.document?.documentElement?.style);
-  const translator = createTranslator({ bundles: BUNDLES, language: info?.language || 'en' });
-  const initial = await sg.storage.get({ key: SESSION_KEY }).catch(() => null);
+    const info = await sg.app.info().catch(() => null);
+    applyTheme(info?.theme, globalThis.document?.documentElement?.style);
+    translator = createTranslator({ bundles: BUNDLES, language: info?.language || 'en' });
+    const initial = await sg.storage.get({ key: SESSION_KEY }).catch(() => null);
 
-  const guidePanel = createGuidePanel();
-  const host = createSimpliGenHost({
-    sg,
-    pack,
-    translator,
-    session: { initial },
-    guides,
-    onDropRefused: dropRefusedToast({ sg, translator }),
-    openGuidePanel: guidePanel.open,
-  });
-  const slots = createSlots({ sg, host, translator });
+    const guidePanel = createGuidePanel();
+    const host = createSimpliGenHost({
+      sg,
+      pack,
+      translator,
+      session: { initial },
+      guides,
+      onDropRefused: dropRefusedToast({ sg, translator }),
+      openGuidePanel: guidePanel.open,
+    });
+    const slots = createSlots({ sg, host, translator });
 
-  const root = createRoot(container);
-  root.render(<SimpliJutsuPage sg={sg} host={host} slots={slots} translator={translator} guidePanel={guidePanel} />);
+    const root = createRoot(container);
+    root.render(
+      <SimpliJutsuPage sg={sg} host={host} slots={slots} translator={translator} guidePanel={guidePanel} ready={ready} />,
+    );
 
-  // The page is closing: stop listening and write a waiting session save.
-  globalThis.addEventListener?.('pagehide', () => host.dispose(), { once: true });
-  return { host, root };
+    // The page is closing: unmount first (a delete waiting for its undo is committed),
+    // then the host stops listening and writes a waiting session save.
+    globalThis.addEventListener?.('pagehide', () => closePage({ root, host }), { once: true });
+    return { host, root };
+  } catch (error) {
+    showFatal({ container, translator, ready });
+    throw error;
+  }
 }

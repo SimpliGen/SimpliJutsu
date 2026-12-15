@@ -12,13 +12,12 @@
     "failedTitleNoPart": "L'exécution s'est arrêtée",
     "failedTitlePart": "L'exécution s'est arrêtée à la partie {{part}}",
     "keepCuts": "Conserver les coupures",
-    "lostBody": "Cette exécution a été arrêtée ou supprimée. Vos entrées sont toujours là.",
+    "lostBody": "SimpliJutsu a perdu la trace de cette exécution. Si elle est toujours en cours, son résultat apparaîtra dans votre Galerie. Vos entrées sont toujours là.",
     "lostTitle": "La dernière exécution a été perdue",
     "oomBody": "Essayez une sélection plus courte ou une taille plus petite.",
     "oomBodyCloud": "Essayez une sélection plus courte ou une taille plus petite, ou exécutez-la dans le cloud.",
     "oomTitle": "Pas assez de mémoire vidéo pour cette taille",
     "otherClip": "Choisir un autre clip",
-    "runAgain": "Exécuter à nouveau",
     "runCloud": "Exécuter dans le cloud",
     "shortBody": "Les clips doivent faire au moins 4 s. Choisissez un clip plus long du même plan.",
     "shortTitle": "Ce clip fait {{seconds}} s",
@@ -66,6 +65,9 @@
   },
   "credit": {
     "madeWith": "Réalisé avec {{name}}"
+  },
+  "download": {
+    "inGallery": "Cette prise est dans votre Galerie. Enregistrez-la depuis la Galerie."
   },
   "drop": {
     "usePicker": "Utilisez le bouton pour choisir le fichier. SimpliGen ne peut pas encore recevoir un fichier déposé depuis l'Explorateur."
@@ -171,6 +173,9 @@
       "stepSentence": "Ce qui change"
     }
   },
+  "page": {
+    "couldNotOpen": "SimpliJutsu n'a pas pu s'ouvrir. Fermez-le et ouvrez-le à nouveau."
+  },
   "panel": {
     "clipRange": "Clips de {{min}} à {{max}} s",
     "greenScreen": "Mon clip est sur fond vert",
@@ -191,7 +196,7 @@
     "keepsGoing": "S'exécute sur ce PC. Vous pouvez quitter le studio, cela continue.",
     "leftAbout": "Environ {{min}} min restantes",
     "leftAboutHours": "Environ {{h}} h {{min}} min restantes",
-    "lost": "Cette exécution a été arrêtée ou supprimée",
+    "lost": "SimpliJutsu a perdu la trace de cette exécution",
     "part": "Partie {{part}} de {{parts}}",
     "queued": "En attente dans la file",
     "single": "Création de votre vidéo"

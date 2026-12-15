@@ -85,3 +85,57 @@ export function markReady(sg) {
     .then(() => sg.app.ready())
     .catch((error) => console.error('SimpliJutsu: app.ready failed', error));
 }
+
+/**
+ * `markReady` at most once, however many places ask (the first render, an error
+ * boundary, a start that failed): SimpliGen's veil is lifted once.
+ * @returns {() => void}
+ */
+export function readyOnce(sg) {
+  let told = false;
+  return () => {
+    if (told) return;
+    told = true;
+    markReady(sg);
+  };
+}
+
+/**
+ * The page is closing: unmount the studio first, so a delete still waiting for its undo
+ * is committed by the editor's own cleanup while the host still answers, then let the
+ * host go (it stops listening and writes a waiting session save).
+ * @param {{root: {unmount: () => void}, host: {dispose: () => void}}} deps
+ */
+export function closePage({ root, host }) {
+  try {
+    root.unmount();
+  } catch (error) {
+    console.error('SimpliJutsu: unmounting the page failed', error);
+  }
+  host.dispose();
+}
+
+/** The one line a page that could not open shows. */
+export const FATAL_FALLBACK = 'SimpliJutsu could not open. Close it and open it again.';
+
+/** The fatal line in the translator's language, or English without one. */
+export const fatalLine = (translator) => (translator ? translator.t('page.couldNotOpen', FATAL_FALLBACK) : FATAL_FALLBACK);
+
+/**
+ * A page that could not start: one plain line in place of the page (no React, which may
+ * be what failed), and SimpliGen is told the page is ready so its loading veil lifts.
+ * @param {{container: Element|null, translator?: {t: Function}, ready: () => void}} deps
+ */
+export function showFatal({ container, translator, ready }) {
+  try {
+    if (container) {
+      const line = container.ownerDocument.createElement('p');
+      line.className = 'sj-fatal';
+      line.setAttribute('role', 'alert');
+      line.textContent = fatalLine(translator);
+      container.replaceChildren(line);
+    }
+  } finally {
+    ready();
+  }
+}

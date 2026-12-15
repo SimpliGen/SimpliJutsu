@@ -12,13 +12,12 @@
     "failedTitleNoPart": "実行が停止しました",
     "failedTitlePart": "実行が{{part}}の部分で停止しました",
     "keepCuts": "カットを保持する",
-    "lostBody": "この実行は停止されたか削除されました。入力内容はそのままです。",
+    "lostBody": "SimpliJutsuはこの実行を追跡できなくなりました。まだ実行中であれば、結果はギャラリーに表示されます。入力内容はそのままです。",
     "lostTitle": "最後の実行が失われました",
     "oomBody": "より短い選択またはより小さいサイズをお試しください。",
     "oomBodyCloud": "より短い選択またはより小さいサイズをお試しいただくか、クラウドで実行してください。",
     "oomTitle": "このサイズではビデオメモリが不足しています",
     "otherClip": "別のクリップを選択",
-    "runAgain": "もう一度実行",
     "runCloud": "クラウドで実行",
     "shortBody": "クリップは最低4秒必要です。同じシーンのより長いクリップを選択してください。",
     "shortTitle": "このクリップは{{seconds}}秒です",
@@ -66,6 +65,9 @@
   },
   "credit": {
     "madeWith": "{{name}}で作成"
+  },
+  "download": {
+    "inGallery": "このテイクはギャラリーにあります。ギャラリーから保存してください。"
   },
   "drop": {
     "usePicker": "ボタンからファイルを選んでください。SimpliGenはエクスプローラーからドロップされたファイルをまだ受け取れません。"
@@ -171,6 +173,9 @@
       "stepSentence": "変わる部分"
     }
   },
+  "page": {
+    "couldNotOpen": "SimpliJutsuを開けませんでした。閉じてからもう一度開いてください。"
+  },
   "panel": {
     "clipRange": "{{min}}～{{max}}秒のクリップ",
     "greenScreen": "クリップはグリーンスクリーン上にあります",
@@ -191,7 +196,7 @@
     "keepsGoing": "このPC上で実行されています。スタジオを離れても実行は続きます",
     "leftAbout": "あと約{{min}}分",
     "leftAboutHours": "あと約{{h}}時間{{min}}分",
-    "lost": "この実行は停止または削除されました",
+    "lost": "SimpliJutsuはこの実行を追跡できなくなりました",
     "part": "パート{{part}}/{{parts}}",
     "queued": "キューで待機中",
     "single": "ビデオを作成中"

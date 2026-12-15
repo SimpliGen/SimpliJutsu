@@ -110,7 +110,9 @@ export function runOptions(input, recipe) {
 /**
  * The recipes as a small external store for `useSyncExternalStore`. The first
  * subscriber starts the load (each preset's readiness) and watches the presets; a
- * `presets.view` event for one of them (an install moving on) asks its readiness again.
+ * `presets.view` event for one of them asks its readiness again when the view's busy
+ * flag or actions changed (an install starting, pausing or ending; not each progress
+ * step). Answers can arrive out of order, so only the latest ask per preset counts.
  * The last one leaving unwatches them; the next first subscriber asks every
  * readiness again.
  * @param {{sg: object, pack: object}} deps
@@ -123,6 +125,11 @@ export function createRecipesStore({ sg, pack }) {
   let snapshot = { status: 'loading', recipes: [] };
   let loading = null;
   let unsubscribeView = null;
+  /** preset id -> the number of its latest readiness ask; an older answer is dropped. */
+  const asks = new Map();
+  /** preset id -> the busy flag and actions of its last view. */
+  const lastView = new Map();
+  const STALE = Symbol('stale');
 
   const publish = (next) => {
     snapshot = next;
@@ -139,20 +146,38 @@ export function createRecipesStore({ sg, pack }) {
     }
   }
 
+  /** The preset's readiness, or STALE when a newer ask was made meanwhile. */
+  async function latestReadiness(preset) {
+    const ask = (asks.get(preset.id) ?? 0) + 1;
+    asks.set(preset.id, ask);
+    const ready = await readinessOf(preset);
+    return asks.get(preset.id) === ask ? ready : STALE;
+  }
+
   function load() {
     if (!loading) {
       loading = (async () => {
-        for (const preset of presets) readyById[preset.id] = await readinessOf(preset);
+        for (const preset of presets) {
+          const ready = await latestReadiness(preset);
+          if (ready !== STALE) readyById[preset.id] = ready;
+        }
         rebuild();
       })();
     }
     return loading;
   }
 
+  /** What in a view can change readiness: busy, and the actions offered. */
+  const viewKey = (view) => `${view?.busy === true}|${Array.isArray(view?.actions) ? view.actions.join(',') : ''}`;
+
   async function onView(event) {
     if (!ownIds.has(event?.id)) return;
     const preset = presets.find((p) => presetIdOf(p.id) === event.id);
-    const ready = await readinessOf(preset);
+    const key = viewKey(event.view);
+    if (lastView.get(preset.id) === key) return;
+    lastView.set(preset.id, key);
+    const ready = await latestReadiness(preset);
+    if (ready === STALE) return;
     if (readyById[preset.id] === ready && snapshot.status === 'ready') return;
     readyById[preset.id] = ready;
     if (snapshot.status === 'ready') rebuild();
@@ -162,7 +187,8 @@ export function createRecipesStore({ sg, pack }) {
   async function refresh() {
     let changed = false;
     for (const preset of presets) {
-      const ready = await readinessOf(preset);
+      const ready = await latestReadiness(preset);
+      if (ready === STALE) continue;
       if (readyById[preset.id] !== ready) changed = true;
       readyById[preset.id] = ready;
     }
@@ -190,6 +216,8 @@ export function createRecipesStore({ sg, pack }) {
     if (!unsubscribeView) return;
     unsubscribeView();
     unsubscribeView = null;
+    // Views are not heard while nobody listens: the next one is news again.
+    lastView.clear();
     each('unwatch');
   }
 

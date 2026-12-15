@@ -192,3 +192,83 @@ test('a listener that comes back reads readiness again, so an install finished m
   await settle();
   assert.ok(store.getSnapshot().recipes.every((r) => r.ready === true));
 });
+
+// ---- final fix wave: readiness answers out of order ----
+
+const motionId = 'simplijutsu-pack:simplijutsu-motion';
+const motionOf = (store) => store.getSnapshot().recipes.find((r) => r.mode === 'motion');
+const view = (busy, actions, label = '') => ({ id: motionId, mediaType: 'video', view: { label, detail: '', progress: null, busy, actions } });
+
+test('an older readiness answer that resolves after a newer one is dropped', async () => {
+  // Each motion readiness call waits for the test to answer it.
+  const pending = [];
+  const sg = fakeSg({
+    'presets.readiness': ({ presetId }) => (presetId === motionId
+      ? new Promise((resolve) => pending.push(resolve))
+      : { ready: false, missing: [] }),
+  });
+  const store = createRecipesStore({ sg, pack });
+  const off = store.subscribe(() => {});
+  await settle();
+  pending.shift()({ ready: false, missing: [] }); // the first load
+  await settle();
+  await settle();
+  assert.equal(store.getSnapshot().status, 'ready');
+  sg.emit('presets.view', view(true, ['pause']));
+  sg.emit('presets.view', view(false, []));
+  await settle();
+  assert.equal(pending.length, 2);
+  const [older, newer] = pending.splice(0, 2);
+  newer({ ready: true, missing: [] });
+  await settle();
+  older({ ready: false, missing: [] });
+  await settle();
+  await settle();
+  assert.equal(motionOf(store).ready, true);
+  off();
+});
+
+test('a view that changes neither busy nor the actions does not ask readiness again', async () => {
+  const sg = fakeSg({ 'presets.readiness': { ready: false, missing: [] } });
+  const store = createRecipesStore({ sg, pack });
+  const off = store.subscribe(() => {});
+  await store.load();
+  await settle();
+  const asked = () => sg.callsOf('presets.readiness').filter((a) => a.presetId === motionId).length;
+  const before = asked();
+  sg.emit('presets.view', view(true, ['pause'], '10%'));
+  await settle();
+  assert.equal(asked(), before + 1);
+  sg.emit('presets.view', view(true, ['pause'], '11%'));
+  sg.emit('presets.view', view(true, ['pause'], '12%'));
+  await settle();
+  assert.equal(asked(), before + 1, 'progress alone is not a reason to ask');
+  sg.emit('presets.view', view(false, []));
+  await settle();
+  assert.equal(asked(), before + 2);
+  off();
+});
+
+test('a view during the first load does not lose to the load\'s older answer', async () => {
+  const pending = [];
+  const sg = fakeSg({
+    'presets.readiness': ({ presetId }) => (presetId === motionId
+      ? new Promise((resolve) => pending.push(resolve))
+      : { ready: false, missing: [] }),
+  });
+  const store = createRecipesStore({ sg, pack });
+  const off = store.subscribe(() => {});
+  await settle();
+  assert.equal(pending.length, 1, 'the load asks about motion');
+  sg.emit('presets.view', view(false, []));
+  await settle();
+  assert.equal(pending.length, 2);
+  pending[1]({ ready: true, missing: [] });
+  await settle();
+  pending[0]({ ready: false, missing: [] });
+  await settle();
+  await settle();
+  assert.equal(store.getSnapshot().status, 'ready');
+  assert.equal(motionOf(store).ready, true);
+  off();
+});

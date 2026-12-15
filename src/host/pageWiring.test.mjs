@@ -10,8 +10,11 @@ import {
   createGuidePanel,
   dropRefusedToast,
   followLanguage,
+  closePage,
   hostInLanguage,
   markReady,
+  readyOnce,
+  showFatal,
 } from './pageWiring.mjs';
 
 const DROP_TEXT = 'Use the button to choose the file. SimpliGen cannot take a file dropped from Explorer yet.';
@@ -127,4 +130,69 @@ test('ready is told once, and a refusal is caught', async () => {
   }
   assert.equal(sg.callsOf('app.ready').length, 1);
   assert.equal(logged.length, 1);
+});
+
+// ---- final fix wave ----
+
+test('closing the page unmounts the studio before the host lets go', () => {
+  const order = [];
+  closePage({ root: { unmount: () => order.push('unmount') }, host: { dispose: () => order.push('dispose') } });
+  assert.deepEqual(order, ['unmount', 'dispose']);
+});
+
+test('a studio that fails to unmount still lets the host go', () => {
+  const order = [];
+  const original = console.error;
+  console.error = () => {};
+  try {
+    closePage({ root: { unmount: () => { throw new Error('boom'); } }, host: { dispose: () => order.push('dispose') } });
+  } finally {
+    console.error = original;
+  }
+  assert.deepEqual(order, ['dispose']);
+});
+
+test('ready is told at most once, however many places ask', async () => {
+  const sg = fakeSg();
+  const ready = readyOnce(sg);
+  ready();
+  ready();
+  ready();
+  await settle();
+  assert.equal(sg.callsOf('app.ready').length, 1);
+});
+
+const fakeContainer = () => {
+  const children = [];
+  const doc = { createElement: (tag) => ({ tag, className: '', textContent: '', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }) };
+  return {
+    children,
+    ownerDocument: doc,
+    replaceChildren: (...nodes) => { children.splice(0, children.length, ...nodes); },
+  };
+};
+
+test('a page that cannot start shows one plain line in the language known, and tells SimpliGen it is ready', async () => {
+  const sg = fakeSg();
+  const container = fakeContainer();
+  const translator = createTranslator({ bundles: BUNDLES, language: 'de' });
+  showFatal({ container, translator, ready: readyOnce(sg) });
+  await settle();
+  assert.equal(container.children.length, 1);
+  assert.equal(container.children[0].tag, 'p');
+  assert.equal(container.children[0].className, 'sj-fatal');
+  assert.equal(container.children[0].textContent, BUNDLES.de.page.couldNotOpen);
+  assert.equal(container.children[0].attrs.role, 'alert');
+  assert.equal(BUNDLES.en.page.couldNotOpen, 'SimpliJutsu could not open. Close it and open it again.');
+  assert.equal(sg.callsOf('app.ready').length, 1);
+});
+
+test('without a translator or a container the line is English and nothing throws', async () => {
+  const sg = fakeSg();
+  const container = fakeContainer();
+  showFatal({ container, ready: readyOnce(sg) });
+  showFatal({ container: null, ready: readyOnce(sg) });
+  await settle();
+  assert.equal(container.children[0].textContent, 'SimpliJutsu could not open. Close it and open it again.');
+  assert.equal(sg.callsOf('app.ready').length, 2);
 });

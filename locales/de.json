@@ -12,13 +12,12 @@
     "failedTitleNoPart": "Der Lauf stoppte",
     "failedTitlePart": "Der Lauf stoppte bei Teil {{part}}",
     "keepCuts": "Schnitte behalten",
-    "lostBody": "Dieser Lauf wurde gestoppt oder entfernt. Ihre Eingaben sind noch vorhanden.",
+    "lostBody": "SimpliJutsu hat diesen Lauf aus den Augen verloren. Falls er noch läuft, erscheint sein Ergebnis in Ihrer Galerie. Ihre Eingaben sind noch vorhanden.",
     "lostTitle": "Der letzte Lauf wurde unterbrochen",
     "oomBody": "Versuchen Sie eine kürzere Auswahl oder eine kleinere Größe.",
     "oomBodyCloud": "Versuchen Sie eine kürzere Auswahl oder eine kleinere Größe, oder führen Sie sie in der Cloud aus.",
     "oomTitle": "Nicht genug Videospeicher für diese Größe",
     "otherClip": "Wählen Sie einen anderen Clip",
-    "runAgain": "Erneut ausführen",
     "runCloud": "In der Cloud ausführen",
     "shortBody": "Clips müssen mindestens 4 s lang sein. Wählen Sie einen längeren Clip der gleichen Aufnahme.",
     "shortTitle": "Dieser Clip ist {{seconds}} s lang",
@@ -66,6 +65,9 @@
   },
   "credit": {
     "madeWith": "Erstellt mit {{name}}"
+  },
+  "download": {
+    "inGallery": "Diese Aufnahme ist in Ihrer Galerie. Speichern Sie sie von dort."
   },
   "drop": {
     "usePicker": "Wähle die Datei über die Schaltfläche aus. SimpliGen kann noch keine Datei annehmen, die aus dem Explorer hineingezogen wurde."
@@ -171,6 +173,9 @@
       "stepSentence": "Was sich ändert"
     }
   },
+  "page": {
+    "couldNotOpen": "SimpliJutsu konnte nicht geöffnet werden. Schließen Sie es und öffnen Sie es erneut."
+  },
   "panel": {
     "clipRange": "Clips von {{min}} bis {{max}} s",
     "greenScreen": "Mein Clip ist vor grünem Hintergrund",
@@ -191,7 +196,7 @@
     "keepsGoing": "Läuft auf diesem PC. Du kannst das Studio verlassen, es läuft weiter.",
     "leftAbout": "Etwa {{min}} min verbleibend",
     "leftAboutHours": "Etwa {{h}} h {{min}} min verbleibend",
-    "lost": "Diese Ausführung wurde gestoppt oder entfernt",
+    "lost": "SimpliJutsu hat diesen Lauf aus den Augen verloren",
     "part": "Teil {{part}} von {{parts}}",
     "queued": "Wartet in der Warteschlange",
     "single": "Erstelle dein Video"

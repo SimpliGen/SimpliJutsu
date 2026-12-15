@@ -91,10 +91,12 @@ function setup(answers = {}, { recipes = recipesFromPack(pack), log = () => {} }
   });
   const files = createFileCache({ baseHref: null });
   const timers = fakeTimers();
-  const runs = createRunStore({ sg, files, log, now: () => clock, setInterval: timers.setInterval, clearInterval: timers.clearInterval });
-  const downloads = [];
-  const actions = createRunActions({ sg, recipes, runs, files, download: (url, name) => downloads.push({ url, name }) });
-  return { sg, files, runs, actions, timers, downloads, tick: (ms) => { clock += ms; timers.fire(); } };
+  const waits = [];
+  const wait = (ms) => { waits.push(ms); return Promise.resolve(); };
+  const runs = createRunStore({ sg, files, log, now: () => clock, setInterval: timers.setInterval, clearInterval: timers.clearInterval, wait });
+  const t = (key, fallback) => `${key}|${fallback}`;
+  const actions = createRunActions({ sg, recipes, runs, files, t });
+  return { sg, files, runs, actions, timers, waits, tick: (ms) => { clock += ms; timers.fire(); } };
 }
 
 const input = (over = {}) => ({
@@ -244,9 +246,49 @@ test('a run picked up again by its id reads its job and is watched while it goes
   assert.equal(done.sg.callsOf('queue.watch').length, 0);
 });
 
-test('a resume that cannot reach SimpliGen leaves the run unknown for the next ask', async () => {
-  const { runs } = setup({ 'queue.status': () => { throw toolkitError('internal'); } });
+test('a resume that cannot reach SimpliGen asks again after 1, 3 and 9 s, then the run is lost', async () => {
+  const { sg, runs, waits } = setup({ 'queue.status': () => { throw toolkitError('internal'); } });
   await runs.resume('j9');
+  assert.deepEqual(waits, [1000, 3000, 9000]);
+  assert.equal(sg.callsOf('queue.status').length, 4);
+  assert.equal(runs.getRun('j9').status, 'lost');
+});
+
+test('a resume that gets through on a later ask holds and watches the run', async () => {
+  let asks = 0;
+  const { sg, runs, waits } = setup({
+    'queue.status': () => { asks += 1; if (asks < 3) throw toolkitError('internal'); return job({ jobId: 'j9', progress: undefined }); },
+  });
+  await runs.resume('j9');
+  assert.deepEqual(waits, [1000, 3000]);
+  assert.equal(runs.getRun('j9').status, 'queued');
+  assert.deepEqual(sg.callsOf('queue.watch'), [{ jobId: 'j9' }]);
+});
+
+test('a resume whose job turns out gone on a later ask is lost at once', async () => {
+  let asks = 0;
+  const { runs, waits } = setup({
+    'queue.status': () => { asks += 1; throw toolkitError(asks === 1 ? 'internal' : 'not_found'); },
+  });
+  await runs.resume('j9');
+  assert.deepEqual(waits, [1000]);
+  assert.equal(runs.getRun('j9').status, 'lost');
+});
+
+test('a resume still retrying stops when the store is disposed', async () => {
+  let release;
+  const sg = fakeSg({ 'queue.status': () => { throw toolkitError('internal'); } });
+  const runs = createRunStore({
+    sg, files: createFileCache({ baseHref: null }), log: () => {},
+    setInterval: () => 1, clearInterval: () => {},
+    wait: () => new Promise((resolve) => { release = resolve; }),
+  });
+  const pending = runs.resume('j9');
+  await settle();
+  runs.dispose();
+  release();
+  await pending;
+  assert.equal(sg.callsOf('queue.status').length, 1);
   assert.equal(runs.getRun('j9'), null);
 });
 
@@ -278,14 +320,23 @@ test('deleteTake removes the take from the Gallery', async () => {
   assert.deepEqual(sg.callsOf('gallery.delete'), [{ id: 'j1' }]);
 });
 
-test('downloadTake saves the take\'s file as simplijutsu-<mode>-<id><ext>', async () => {
-  const { sg, actions, downloads } = setup();
+test('downloadTake says the take is in the Gallery: SimpliGen lets a plugin page download nothing', async () => {
+  const { sg, actions } = setup();
   await actions.startRun(input(), 'local');
   sg.emit('queue.progress', job({ status: 'completed', results: [{ handle: 'r1', url: 'sg-plugin://simplijutsu/@file/r1', kind: 'video' }] }));
   actions.downloadTake({ id: 'j1', path: 'r1', mode: 'people' });
-  assert.deepEqual(downloads, [{ url: 'sg-plugin://simplijutsu/@file/r1', name: 'simplijutsu-people-j1.mp4' }]);
+  await settle();
+  assert.deepEqual(sg.callsOf('ui.toast'), [{ text: 'download.inGallery|This take is in your Gallery. Save it from there.', kind: 'info' }]);
   actions.downloadTake({ id: 'j2', path: null, mode: 'people' });
-  assert.equal(downloads.length, 1, 'a take without a file downloads nothing');
+  await settle();
+  assert.equal(sg.callsOf('ui.toast').length, 1, 'a take without a file says nothing');
+});
+
+test('downloadTake whose toast is refused stays quiet', async () => {
+  const { sg, actions } = setup({ 'ui.toast': () => Promise.reject(new Error('no')) });
+  actions.downloadTake({ id: 'j1', path: 'r1', mode: 'people' });
+  await settle();
+  assert.equal(sg.callsOf('ui.toast').length, 1);
 });
 
 // ---- review fixes ----
@@ -321,7 +372,7 @@ test('a watch that fails reads the job and watches again once', async () => {
   assert.equal(runs.getRun('j1').status, 'running');
 });
 
-test('a watch that fails twice ends the run as failed, telling the user where the result goes', async () => {
+test('a watch that fails twice makes the run lost (it may still go on), never failed', async () => {
   const logged = [];
   const { sg, actions, runs } = setup({
     'queue.watch': () => { throw toolkitError('internal', 'bridge down'); },
@@ -330,8 +381,8 @@ test('a watch that fails twice ends the run as failed, telling the user where th
   assert.deepEqual(await actions.startRun(input(), 'local'), { takeId: 'j1' });
   assert.equal(sg.callsOf('queue.watch').length, 2);
   const run = runs.getRun('j1');
-  assert.equal(run.status, 'failed');
-  assert.deepEqual(run.error, { code: 'watch_failed', message: 'SimpliJutsu lost track of this run. Its result will still appear in your Gallery.' });
+  assert.equal(run.status, 'lost');
+  assert.equal(run.error, null);
   assert.equal(run.cancellable, false);
   assert.equal(logged.length, 1);
   await settle();
@@ -383,4 +434,29 @@ test('a cut whose submit fails is deleted, and the start rejects', async () => {
   await assert.rejects(actions.startRun(input(), 'local'), (err) => err.code === 'invalid_input');
   await settle();
   assert.deepEqual(sg.callsOf('media.delete'), [{ handle: 'h-clip-cut' }]);
+});
+
+// ---- final fix wave ----
+
+test('out of memory reads as OOM, whichever word SimpliGen uses', () => {
+  for (const code of ['out_of_memory', 'OOM']) {
+    const state = jobToRunState(job({ status: 'failed', error: { code, message: 'CUDA out of memory' } }), 1);
+    assert.deepEqual(state.error, { code: 'OOM', message: 'CUDA out of memory' }, code);
+  }
+  assert.equal(jobToRunState(job({ status: 'failed', error: { code: 'failed', message: '' } }), 1).error.code, 'failed');
+});
+
+test('a run that fails keeps the part it was on, so the banner can say where it stopped', async () => {
+  const { sg, actions, runs } = setup();
+  await actions.startRun(input({ clip: { ...input().clip, start: 0, seconds: 12 } }), 'local');
+  const passes = runs.getRun('j1').passes;
+  assert.ok(passes >= 2, 'a chained run');
+  sg.emit('queue.progress', job({ progress: { percent: (100 / passes) * 1.5, phase: null } }));
+  const running = runs.getRun('j1');
+  assert.equal(running.pass, 2);
+  sg.emit('queue.progress', job({ status: 'failed', error: { code: 'failed', message: 'boom' } }));
+  const failed = runs.getRun('j1');
+  assert.equal(failed.status, 'failed');
+  assert.equal(failed.pass, 2);
+  assert.equal(failed.chunkProgress, running.chunkProgress);
 });

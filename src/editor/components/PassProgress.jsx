@@ -11,7 +11,7 @@ export default function PassProgress({ run, onCancel, leftMs = null, t }) {
   const { status, pass, passes, where, cancellable } = run;
   const joining = status === 'running' && passes > 1 && pass >= passes && (run.chunkProgress ?? 0) >= 100;
   let title;
-  if (status === 'lost') title = t('progress.lost', 'This run was stopped or removed');
+  if (status === 'lost') title = t('progress.lost', 'SimpliJutsu lost track of this run');
   else if (status === 'queued') title = t('progress.queued', 'Waiting in the queue');
   else if (status === 'done') title = t('progress.done', 'Done');
   else if (joining) title = t('progress.joining', 'Joining the parts');

@@ -12,13 +12,12 @@
     "failedTitleNoPart": "실행이 멈췄습니다",
     "failedTitlePart": "실행이 {{part}} 부분에서 멈췄습니다",
     "keepCuts": "cut 유지",
-    "lostBody": "이 실행이 중지되거나 제거되었습니다. 입력 값은 아직 여기에 있습니다.",
+    "lostBody": "SimpliJutsu가 이 실행을 더 이상 추적할 수 없습니다. 아직 진행 중이라면 결과가 갤러리에 표시됩니다. 입력 값은 아직 여기에 있습니다.",
     "lostTitle": "마지막 실행이 손실되었습니다",
     "oomBody": "더 짧은 선택 또는 더 작은 크기를 시도하세요.",
     "oomBodyCloud": "더 짧은 선택 또는 더 작은 크기를 시도하거나 클라우드에서 실행하세요.",
     "oomTitle": "이 크기에 대한 비디오 메모리가 부족합니다",
     "otherClip": "다른 클립 선택",
-    "runAgain": "다시 실행",
     "runCloud": "클라우드에서 실행",
     "shortBody": "클립은 최소 4초 이상이어야 합니다. 같은 샷의 더 긴 클립을 선택하세요.",
     "shortTitle": "이 클립은 {{seconds}}초입니다",
@@ -66,6 +65,9 @@
   },
   "credit": {
     "madeWith": "{{name}}으로 제작됨"
+  },
+  "download": {
+    "inGallery": "이 테이크는 갤러리에 있습니다. 갤러리에서 저장하세요."
   },
   "drop": {
     "usePicker": "버튼을 사용해 파일을 선택하세요. SimpliGen은 아직 탐색기에서 끌어온 파일을 받을 수 없습니다."
@@ -171,6 +173,9 @@
       "stepSentence": "무엇이 바뀌는가"
     }
   },
+  "page": {
+    "couldNotOpen": "SimpliJutsu를 열 수 없습니다. 닫았다가 다시 여세요."
+  },
   "panel": {
     "clipRange": "{{min}}~{{max}} 초의 클립",
     "greenScreen": "내 클립이 그린 스크린에 있습니다",
@@ -191,7 +196,7 @@
     "keepsGoing": "이 PC에서 실행 중입니다. 스튜디오를 떠날 수 있으며 계속 진행됩니다.",
     "leftAbout": "약 {{min}}분 남음",
     "leftAboutHours": "약 {{h}}시간 {{min}}분 남음",
-    "lost": "이 실행이 중지되었거나 제거되었습니다",
+    "lost": "SimpliJutsu가 이 실행을 더 이상 추적할 수 없습니다",
     "part": "{{parts}}중 {{part}}부",
     "queued": "큐에서 대기 중",
     "single": "비디오를 만드는 중"

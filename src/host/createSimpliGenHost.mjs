@@ -23,7 +23,6 @@ import { createIncomingClip } from './incomingClip.mjs';
  * @param {Record<string, string>} [deps.guides]  prompting guide text by mode (people has none)
  * @param {() => void} [deps.onDropRefused]    tell the user a dropped file cannot be used
  * @param {(guide: string) => void} [deps.openGuidePanel]
- * @param {(url: string, name: string) => void} [deps.download]  default: an anchor download
  * @param {string|null} [deps.baseHref]       the page's address (default: location.href)
  * @returns {import('../editor/hostContract.mjs').Host & {clipStrip: Function, useIncomingClip: Function, pickCharacterPicture: Function, dispose: () => void}}
  */
@@ -35,7 +34,6 @@ export function createSimpliGenHost({
   guides = {},
   onDropRefused = () => {},
   openGuidePanel = () => {},
-  download,
   baseHref,
 }) {
   const files = createFileCache(baseHref === undefined ? {} : { baseHref });
@@ -49,7 +47,7 @@ export function createSimpliGenHost({
     runs,
     files,
     shapeOf: clips.shapeOf,
-    ...(download ? { download } : {}),
+    t: (key, fallback, vars) => translator.t(key, fallback, vars),
   });
   const estimates = createEstimateStore({ sg });
   const savedSession = createSession({ initial: session?.initial ?? null, storage: sg.storage });

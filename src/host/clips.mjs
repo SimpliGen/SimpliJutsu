@@ -6,10 +6,12 @@
 // files the user picked), so a dropped File is refused: `onDropRefused` tells the
 // user once and the call rejects with code 'drop_unsupported'.
 
+import { DROP_UNSUPPORTED } from '../editor/hostContract.mjs';
+
 /** The error a dropped file is refused with. */
 export function dropUnsupported() {
   const err = new Error('A dropped file cannot be used here. Choose the file instead.');
-  err.code = 'drop_unsupported';
+  err.code = DROP_UNSUPPORTED;
   return err;
 }
 

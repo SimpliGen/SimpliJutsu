@@ -12,13 +12,12 @@
     "failedTitleNoPart": "Çalıştırma durduruldu",
     "failedTitlePart": "Çalıştırma {{part}}. bölümde durduruldu",
     "keepCuts": "Kesimleri tut",
-    "lostBody": "Bu çalıştırma durduruldu veya kaldırıldı. Girdileriniz yine de burada.",
+    "lostBody": "SimpliJutsu bu çalıştırmanın izini kaybetti. Hâlâ sürüyorsa sonucu Galerinizde görünecek. Girdileriniz yine de burada.",
     "lostTitle": "Son çalıştırma kaybedildi",
     "oomBody": "Daha kısa bir seçim veya daha küçük bir boyut deneyin.",
     "oomBodyCloud": "Daha kısa bir seçim veya daha küçük bir boyut deneyin ya da bulutta çalıştırın.",
     "oomTitle": "Bu boyut için yeterli video belleği yok",
     "otherClip": "Başka bir klip seçin",
-    "runAgain": "Tekrar çalıştır",
     "runCloud": "Bulutta çalıştır",
     "shortBody": "Kliplerin en az 4 s uzunluğunda olması gerekir. Aynı çekimden daha uzun bir klip seçin.",
     "shortTitle": "Bu klip {{seconds}} s uzunluğunda",
@@ -66,6 +65,9 @@
   },
   "credit": {
     "madeWith": "{{name}} ile yapılmıştır"
+  },
+  "download": {
+    "inGallery": "Bu take Galerinizde. Oradan kaydedin."
   },
   "drop": {
     "usePicker": "Dosyayı seçmek için düğmeyi kullanın. SimpliGen, Dosya Gezgini'nden bırakılan bir dosyayı henüz alamıyor."
@@ -171,6 +173,9 @@
       "stepSentence": "Ne değişiyor"
     }
   },
+  "page": {
+    "couldNotOpen": "SimpliJutsu açılamadı. Kapatıp yeniden açın."
+  },
   "panel": {
     "clipRange": "{{min}} ile {{max}} s arasında klipler",
     "greenScreen": "Klibim yeşil ekranda",
@@ -191,7 +196,7 @@
     "keepsGoing": "Bu bilgisayarda çalışıyor. Stüdyoyu terk edebilirsiniz, devam eder.",
     "leftAbout": "Yaklaşık {{min}} dk kaldı",
     "leftAboutHours": "Yaklaşık {{h}} s {{min}} dk kaldı",
-    "lost": "Bu çalışma durduruldu veya kaldırıldı",
+    "lost": "SimpliJutsu bu çalıştırmanın izini kaybetti",
     "part": "Bölüm {{part}} / {{parts}}",
     "queued": "Kuyrukta bekleniyor",
     "single": "Videonuzu yapılıyor"

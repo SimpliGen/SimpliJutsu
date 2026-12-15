@@ -7,6 +7,7 @@ import UndoToast from './components/UndoToast.jsx';
 import { MODES, MODE_ORDER } from './model/modes.mjs';
 import { canRun, missingInputs, reasonLine, runAgainPlan, runInputFor, attentionKeys } from './model/selectors.mjs';
 import { isTooShortClip } from './model/studioReducer.mjs';
+import { noticeAfterError } from './model/hostErrors.mjs';
 import { announcementFor, leftMsFor, useIncomingClip, useStudioSession, useTakeDeletion } from './useStudioSession.mjs';
 import InputPanel from './screen/InputPanel.jsx';
 import Stage from './screen/Stage.jsx';
@@ -157,7 +158,7 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
       changeClip({ type: 'CLIP_LOADED', clip });
     } catch (err) {
       console.error('[simplijutsu] the clip could not be read', err);
-      setNotice('clipRead');
+      setNotice(noticeAfterError('clipRead', err));
     } finally {
       setReading(false);
     }
@@ -191,7 +192,7 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
       setNotice(null);
     } catch (err) {
       console.error('[simplijutsu] the picture could not be added', err);
-      setNotice('picture');
+      setNotice(noticeAfterError('picture', err));
     } finally {
       setAttaching(null);
     }
@@ -264,7 +265,7 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
       {state.screen === 'empty' || !state.clip ? (
         <div className="sj-stage">
           <div className="sj-empty">
-            <ClipDropZone onFile={loadClip} isReading={reading} error={noticeLine} t={t} />
+            <ClipDropZone onFile={loadClip} onChoose={pickClip} isReading={reading} error={noticeLine} t={t} />
             <div className="sj-empty__modes">
               <h2 className="sj-empty__title">{t('empty.whatYouCanMake', 'What you can make')}</h2>
               <ModeCards modes={MODE_LIST} onPick={(id) => dispatch({ type: 'MODE_CHANGED', mode: id })} preselected={state.mode} t={t} />

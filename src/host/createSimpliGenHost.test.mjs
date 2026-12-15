@@ -19,7 +19,6 @@ const make = (over = {}, answers = {}) => {
     guides: { things: '# Things guide', motion: '# Motion guide' },
     onDropRefused: () => { refused += 1; },
     openGuidePanel: (text) => opened.push(text),
-    download: () => {},
     ...over,
   });
   return { sg, host, opened, refused: () => refused };

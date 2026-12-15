@@ -11,7 +11,7 @@ test('PassProgress has a lost state and an optional time left, no cancel when lo
   const s = src('PassProgress.jsx');
   assert.match(s, /status === 'lost'/);
   assert.match(s, /progress\.lost/);
-  assert.match(s, /This run was stopped or removed/);
+  assert.match(s, /SimpliJutsu lost track of this run/);
   assert.match(s, /leftMs/);
   assert.match(s, /progress\.left/);
   assert.match(s, /formatMinutes/);

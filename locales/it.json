@@ -12,13 +12,12 @@
     "failedTitleNoPart": "L'esecuzione si è fermata",
     "failedTitlePart": "L'esecuzione si è fermata alla parte {{part}}",
     "keepCuts": "Mantieni i tagli",
-    "lostBody": "Questa esecuzione è stata interrotta o rimossa. I tuoi input sono ancora qui.",
+    "lostBody": "SimpliJutsu ha perso traccia di questa esecuzione. Se è ancora in corso, il risultato apparirà nella tua Galleria. I tuoi input sono ancora qui.",
     "lostTitle": "L'ultima esecuzione è stata persa",
     "oomBody": "Prova con una selezione più breve o una dimensione minore.",
     "oomBodyCloud": "Prova con una selezione più breve o una dimensione minore, oppure eseguila nel cloud.",
     "oomTitle": "Memoria video insufficiente per questa dimensione",
     "otherClip": "Scegli un altro clip",
-    "runAgain": "Esegui di nuovo",
     "runCloud": "Esegui nel cloud",
     "shortBody": "I clip devono durare almeno 4 s. Scegli un clip più lungo della stessa scena.",
     "shortTitle": "Questo clip dura {{seconds}} s",
@@ -66,6 +65,9 @@
   },
   "credit": {
     "madeWith": "Realizzato con {{name}}"
+  },
+  "download": {
+    "inGallery": "Questo take è nella tua Galleria. Salvalo da lì."
   },
   "drop": {
     "usePicker": "Usa il pulsante per scegliere il file. SimpliGen non può ancora ricevere un file trascinato da Esplora file."
@@ -171,6 +173,9 @@
       "stepSentence": "Cosa cambia"
     }
   },
+  "page": {
+    "couldNotOpen": "Non è stato possibile aprire SimpliJutsu. Chiudilo e aprilo di nuovo."
+  },
   "panel": {
     "clipRange": "Clip da {{min}} a {{max}} s",
     "greenScreen": "Il mio clip è su uno schermo verde",
@@ -191,7 +196,7 @@
     "keepsGoing": "In esecuzione su questo PC. Puoi abbandonare lo studio, continua in background.",
     "leftAbout": "Circa {{min}} min rimanenti",
     "leftAboutHours": "Circa {{h}} h {{min}} min rimanenti",
-    "lost": "Questa esecuzione è stata interrotta o rimossa",
+    "lost": "SimpliJutsu ha perso traccia di questa esecuzione",
     "part": "Parte {{part}} di {{parts}}",
     "queued": "In attesa nella coda",
     "single": "Creazione del video"

@@ -43,8 +43,7 @@ const EN = Object.freeze({
   oomBodyCloud: "Try a shorter selection or a smaller size, or run it in the cloud.",
   oomBody: "Try a shorter selection or a smaller size.",
   lostTitle: "The last run was lost",
-  lostBody: "This run was stopped or removed. Your inputs are still here.",
-  runAgain: "Run again",
+  lostBody: "SimpliJutsu lost track of this run. If it is still going, its result will appear in your Gallery. Your inputs are still here.",
   failedTitle: "The run stopped at part {{part}} of {{parts}}",
   failedTitlePart: "The run stopped at part {{part}}",
   failedTitleNoPart: "The run stopped",
@@ -104,12 +103,14 @@ export function bannerPlan({ problem, clip, smaller = null, cloud = false }) {
     };
   }
 
+  // A lost run may still be going (the host could not follow it), so the banner points
+  // at the Gallery and offers no second run: that could take the GPU twice.
   if (problem.kind === 'lost') {
     return {
       tone: 'warning',
       title: d('lostTitle'),
       body: d('lostBody'),
-      actions: [act('runAgain', d('runAgain'), true)],
+      actions: [],
       dismissible: true,
     };
   }

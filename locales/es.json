@@ -12,13 +12,12 @@
     "failedTitleNoPart": "La ejecución se detuvo",
     "failedTitlePart": "La ejecución se detuvo en la parte {{part}}",
     "keepCuts": "Mantener los cortes",
-    "lostBody": "Esta ejecución fue detenida o eliminada. Tus entradas siguen aquí.",
+    "lostBody": "SimpliJutsu perdió el rastro de esta ejecución. Si sigue en marcha, su resultado aparecerá en tu Galería. Tus entradas siguen aquí.",
     "lostTitle": "La última ejecución se perdió",
     "oomBody": "Intenta una selección más corta o un tamaño más pequeño.",
     "oomBodyCloud": "Intenta una selección más corta o un tamaño más pequeño, o ejecútalo en la nube.",
     "oomTitle": "Memoria de vídeo insuficiente para este tamaño",
     "otherClip": "Elige otro clip",
-    "runAgain": "Ejecutar de nuevo",
     "runCloud": "Ejecutar en la nube",
     "shortBody": "Los clips necesitan al menos 4 s. Elige un clip más largo de la misma toma.",
     "shortTitle": "Este clip dura {{seconds}} s",
@@ -66,6 +65,9 @@
   },
   "credit": {
     "madeWith": "Hecho con {{name}}"
+  },
+  "download": {
+    "inGallery": "Esta toma está en tu Galería. Guárdala desde allí."
   },
   "drop": {
     "usePicker": "Usa el botón para elegir el archivo. SimpliGen todavía no puede recibir un archivo arrastrado desde el Explorador."
@@ -171,6 +173,9 @@
       "stepSentence": "Qué cambia"
     }
   },
+  "page": {
+    "couldNotOpen": "SimpliJutsu no se pudo abrir. Ciérralo y vuelve a abrirlo."
+  },
   "panel": {
     "clipRange": "Clips de {{min}} a {{max}} s",
     "greenScreen": "Mi clip está en fondo verde",
@@ -191,7 +196,7 @@
     "keepsGoing": "Se ejecuta en este PC. Puedes salir del estudio, sigue ejecutándose.",
     "leftAbout": "Aproximadamente {{min}} min restantes",
     "leftAboutHours": "Aproximadamente {{h}} h {{min}} min restantes",
-    "lost": "Esta ejecución se detuvo o se eliminó",
+    "lost": "SimpliJutsu perdió el rastro de esta ejecución",
     "part": "Parte {{part}} de {{parts}}",
     "queued": "Esperando en la cola",
     "single": "Creando tu video"
