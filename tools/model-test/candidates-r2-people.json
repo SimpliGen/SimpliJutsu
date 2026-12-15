@@ -1,0 +1,4 @@
+[
+  { "id": "h3-swap-full", "label": "h3-swap at full settings: 20 steps, no turbo LoRA, about 0.9 MP", "modes": ["people"], "workflow": "h3-swap", "megapixels": 0.9, "values": { "turbo": false }, "cases": ["people-01", "people-02", "people-03", "people-04", "people-05", "people-06"], "files": [] },
+  { "id": "scail2-full", "label": "scail2-replace at full settings: 40 steps, cfg 5, no distill LoRA", "modes": ["people"], "workflow": "scail2-replace", "values": { "distill": false }, "cases": ["people-01", "people-02", "people-03", "people-04", "people-05", "people-06"], "files": [] }
+]

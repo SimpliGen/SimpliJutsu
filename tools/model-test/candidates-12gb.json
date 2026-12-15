@@ -1,0 +1,48 @@
+[
+ {
+  "id": "h3-swap",
+  "label": "people winner, fast settings, on an RTX 3060 12 GB",
+  "modes": [
+   "people"
+  ],
+  "workflow": "h3-swap",
+  "cases": [
+   "people-01",
+   "people-02"
+  ],
+  "files": [],
+  "megapixels": 0.4
+ },
+ {
+  "id": "h3-ref",
+  "label": "things winner, fast settings, on an RTX 3060 12 GB",
+  "modes": [
+   "things"
+  ],
+  "workflow": "h3-ref",
+  "promptKey": "h3Prompt",
+  "cases": [
+   "things-01",
+   "things-04"
+  ],
+  "files": [],
+  "megapixels": 0.4
+ },
+ {
+  "id": "ltx-v2v",
+  "label": "motion winner, fast settings, on an RTX 3060 12 GB",
+  "modes": [
+   "motion"
+  ],
+  "workflow": "ltx-v2v",
+  "promptKey": "ltxPrompt",
+  "cases": [
+   "motion-01",
+   "motion-02"
+  ],
+  "files": [],
+  "values": {
+   "moge_batch": 1
+  }
+ }
+]

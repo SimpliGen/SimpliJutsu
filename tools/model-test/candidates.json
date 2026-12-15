@@ -1,0 +1,86 @@
+[
+  {
+    "id": "h3-swap",
+    "label": "MiniMax H3 Ref2VA + Character Swap LoRA",
+    "modes": ["people", "things"],
+    "workflow": "h3-swap",
+    "source": "the_frizzy1 v1.1.1, github.com/Thefrizzy1/The_frizzy1-Workflows/tree/main/workflows/minimax/h3-character-swap-12gb",
+    "licence": "workflow MIT; model and LoRA MiniMax H3 Community License",
+    "nodes": [],
+    "files": [
+      { "name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors", "folder": "diffusion_models", "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors" },
+      { "name": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors", "folder": "loras", "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors" },
+      { "name": "h3_character_swap_pro4500_1000.safetensors", "folder": "loras", "url": "https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA/resolve/main/h3_character_swap_pro4500_1000.safetensors" },
+      { "name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "folder": "text_encoders", "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors" },
+      { "name": "minimax_h3_video_vae_int8_convrot.safetensors", "folder": "vae", "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors" },
+      { "name": "minimax_h3_audio_vae_fp32.safetensors", "folder": "vae", "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors" }
+    ]
+  },
+  {
+    "id": "h3-ref",
+    "label": "MiniMax H3 Ref2VA, no swap LoRA, the case's prompt",
+    "modes": ["things", "motion"],
+    "workflow": "h3-ref",
+    "promptKey": "h3Prompt",
+    "source": "h3-swap's graph with the swap LoRA at 0",
+    "licence": "MiniMax H3 Community License",
+    "nodes": [],
+    "files": [
+      { "name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors", "folder": "diffusion_models", "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors" },
+      { "name": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors", "folder": "loras", "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors" },
+      { "name": "h3_character_swap_pro4500_1000.safetensors", "folder": "loras", "url": "https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA/resolve/main/h3_character_swap_pro4500_1000.safetensors" }
+    ]
+  },
+  {
+    "id": "scail2-replace",
+    "label": "Wan 2.1 SCAIL 2 character replacement (SAM 3.1 from a phrase)",
+    "modes": ["people"],
+    "workflow": "scail2-replace",
+    "promptKey": "scailPrompt",
+    "source": "ComfyUI template video_wan21_scail2_character_replacement_int8",
+    "licence": "Apache 2.0 (Wan); SAM 3.1 SAM License",
+    "nodes": [],
+    "files": [
+      { "name": "wan2.1_14B_SCAIL_2_int8_convrot.safetensors", "folder": "diffusion_models", "url": "https://huggingface.co/Comfy-Org/SCAIL-2/resolve/main/diffusion_models/wan2.1_14B_SCAIL_2_int8_convrot.safetensors" },
+      { "name": "wan2.1_SCAIL_2_DPO_lora_bf16.safetensors", "folder": "loras", "url": "https://huggingface.co/Comfy-Org/SCAIL-2/resolve/main/loras/wan2.1_SCAIL_2_DPO_lora_bf16.safetensors" },
+      { "name": "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors", "folder": "loras", "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Lightx2v/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors" },
+      { "name": "sam3.1_multiplex_fp16.safetensors", "folder": "checkpoints", "url": "https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors" },
+      { "name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors", "folder": "text_encoders", "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" },
+      { "name": "clip_vision_h.safetensors", "folder": "clip_vision", "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/clip_vision/clip_vision_h.safetensors" },
+      { "name": "Wan2_1_VAE_bf16.safetensors", "folder": "vae", "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Wan2_1_VAE_bf16.safetensors" }
+    ]
+  },
+  {
+    "id": "wan-animate2",
+    "label": "Wan Animate 2 (Move): the character does the clip's motion in a new scene",
+    "modes": ["motion"],
+    "workflow": "wan-animate2",
+    "promptKey": "wanPrompt",
+    "source": "ComfyUI template video_wan_animate2",
+    "licence": "Apache 2.0",
+    "nodes": [],
+    "files": [
+      { "name": "wan_animate_2_int8_convrot.safetensors", "folder": "diffusion_models", "url": "https://huggingface.co/Comfy-Org/Wan-Animate-2/resolve/main/diffusion_models/wan_animate_2_int8_convrot.safetensors" },
+      { "name": "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors", "folder": "loras", "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Lightx2v/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors" },
+      { "name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors", "folder": "text_encoders", "url": "https://huggingface.co/Comfy-Org/Wan-Animate-2/resolve/main/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors" },
+      { "name": "clip_vision_h.safetensors", "folder": "clip_vision", "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/clip_vision/clip_vision_h.safetensors" },
+      { "name": "Wan2_1_VAE_bf16.safetensors", "folder": "vae", "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Wan2_1_VAE_bf16.safetensors" }
+    ]
+  },
+  {
+    "id": "ltx-v2v",
+    "label": "LTX 2.3 IC-LoRA union control (depth), first frame edited beforehand",
+    "modes": ["things", "motion"],
+    "workflow": "ltx-v2v",
+    "promptKey": "ltxPrompt",
+    "source": "ComfyUI template video_ltx2_3_ic_lora",
+    "licence": "LTX-2 Community License",
+    "nodes": [],
+    "files": [
+      { "name": "ltx-2.3-22b-distilled-fp8.safetensors", "folder": "checkpoints", "url": "https://huggingface.co/Lightricks/LTX-2.3-fp8/resolve/main/ltx-2.3-22b-distilled-fp8.safetensors" },
+      { "name": "ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors", "folder": "loras", "url": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control/resolve/main/ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors" },
+      { "name": "gemma_3_12B_it_fp4_mixed.safetensors", "folder": "text_encoders", "url": "https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors" },
+      { "name": "moge_2_vitl_normal_fp16.safetensors", "folder": "geometry_estimation", "url": "https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors" }
+    ]
+  }
+]
