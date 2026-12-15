@@ -3,7 +3,7 @@
     "installDone": "Modeller kuruldu. Bu bilgisayarda çalıştırabilirsiniz."
   },
   "banner": {
-    "cutsBody": "SimJutsu tek bir kesintisiz çekimde en iyi şekilde çalışır.",
+    "cutsBody": "SimpliJutsu tek bir kesintisiz çekimde en iyi şekilde çalışır.",
     "cutsMany": "Seçimde {{count}} sert kesim",
     "cutsOne": "Seçimde 1 sert kesim",
     "dismiss": "Kapat",
@@ -55,7 +55,7 @@
   "consent": {
     "check": "Anladım ve kabul ediyorum.",
     "confirm": "Onayla",
-    "lead": "SimJutsu bir videoda kimin veya neyin yer aldığını değiştirir.",
+    "lead": "SimpliJutsu bir videoda kimin veya neyin yer aldığını değiştirir.",
     "other": "Başka bir klip kullan",
     "rules": {
       "adults": "Gerçek bir kişi, ancak yetişkin olması ve buna razı olması halinde gösterilebilir.",
@@ -80,14 +80,14 @@
     "many": "{{count}} parçada yapılmıştır, her biri yaklaşık {{seconds}} s video, {{time}} {{gpu}}'da her parça için",
     "one": "Bir parçada yapılmıştır, {{time}} {{gpu}}'da",
     "empty": "Tahmin, bir klip yüklendikten sonra gösterilir.",
-    "install": "Bu bilgisayarında çalıştırmak için SimJutsu modellerini kurun."
+    "install": "Bu bilgisayarında çalıştırmak için SimpliJutsu modellerini kurun."
   },
   "guide": {
     "missing": "Bu mod için henüz bir istem rehberi yoktur."
   },
   "header": {
     "tagline": "Klipteki içeriği değiştirin. Hareketini koruyun.",
-    "title": "SimJutsu"
+    "title": "SimpliJutsu"
   },
   "live": {
     "partDone": "{{part}}. kısım / {{parts}} tamamlandı",

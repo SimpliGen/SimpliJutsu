@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-SimJutsu is a SimpliGen plugin (a video swap studio) in its own repo. Apache 2.0, copyright 2026 SimpliGen.
+SimpliJutsu is a SimpliGen plugin (a video swap studio) in its own repo. Apache 2.0, copyright 2026 SimpliGen.
 
 ## Layout
 

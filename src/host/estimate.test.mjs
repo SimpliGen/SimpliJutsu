@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import pack from '../../packs/simjutsu-pack.json' with { type: 'json' };
+import pack from '../../packs/simplijutsu-pack.json' with { type: 'json' };
 import { estimateFor, estimateKey, createEstimateStore } from './estimate.mjs';
 import { recipesFromPack } from './recipes.mjs';
 import { fakeSg, settle } from './fakeSg.fixture.mjs';
@@ -8,7 +8,7 @@ import { fakeSg, settle } from './fakeSg.fixture.mjs';
 const [people] = recipesFromPack(pack);
 const input = (over = {}) => ({
   mode: 'people',
-  recipeId: 'simjutsu-people',
+  recipeId: 'simplijutsu-people',
   clip: { path: 'h1', start: 0, seconds: 9, width: 1080, height: 1920, hasAudio: true },
   pictures: [],
   sentence: '',
@@ -23,7 +23,7 @@ test('estimateFor asks SimpliGen with the run\'s own options', async () => {
   const sg = fakeSg({ 'presets.estimate': { minutes: 12.5 } });
   assert.deepEqual(await estimateFor(sg, input(), people), { minutes: 12.5, gpuLabel: '' });
   assert.deepEqual(sg.callsOf('presets.estimate'), [{
-    presetId: 'simjutsu-pack:simjutsu-people',
+    presetId: 'simplijutsu-pack:simplijutsu-people',
     mediaType: 'video',
     inputs: { options: { resolution: '608p', aspectRatio: '9:16', durationSeconds: 9 } },
   }]);

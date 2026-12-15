@@ -1,4 +1,4 @@
-// SimJutsu's host inside SimpliGen: the editor's Host contract (hostContract.mjs)
+// SimpliJutsu's host inside SimpliGen: the editor's Host contract (hostContract.mjs)
 // over the plugin toolkit. This file only composes the modules beside it (recipes,
 // clips, runs, estimate, session) and adds the three React hooks, each a thin
 // useSyncExternalStore over one of their stores. Every call to SimpliGen goes
@@ -16,7 +16,7 @@ import { createSession } from './session.mjs';
 /**
  * @param {object} deps
  * @param {object} deps.sg                    the toolkit's `simpligen` object
- * @param {object} deps.pack                  packs/simjutsu-pack.json
+ * @param {object} deps.pack                  packs/simplijutsu-pack.json
  * @param {{t: Function}} deps.translator     createTranslator's
  * @param {{initial: object|null}} deps.session  the session SimpliGen held when the page opened
  * @param {Record<string, string>} [deps.guides]  prompting guide text by mode (people has none)

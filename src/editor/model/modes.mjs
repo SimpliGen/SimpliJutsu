@@ -1,5 +1,5 @@
-// The three swap modes of the SimJutsu Studio. Pure data: every string is an
-// i18n key under `modes.<id>.*` in the pages/simjutsu namespace.
+// The three swap modes of the SimpliJutsu Studio. Pure data: every string is an
+// i18n key under `modes.<id>.*` in the pages/simplijutsu namespace.
 
 // `showsPerson`: the slot's picture shows a person (the host offers its characters there).
 const slot = (mode, id, required, showsPerson, fallbackLabel) => Object.freeze({

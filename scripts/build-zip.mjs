@@ -11,10 +11,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // The files the plugin ships, as zip entry names. Later work appends packs/... and guides/... entries.
 export const FILES = [
   'simpligen-plugin.json', 'index.html', 'main.js', 'style.css', 'icon.png',
-  'packs/simjutsu-pack.json',
-  'packs/workflows/video_simjutsu_people.json',
-  'packs/workflows/video_simjutsu_things.json',
-  'packs/workflows/video_simjutsu_motion.json',
+  'packs/simplijutsu-pack.json',
+  'packs/workflows/video_simplijutsu_people.json',
+  'packs/workflows/video_simplijutsu_things.json',
+  'packs/workflows/video_simplijutsu_motion.json',
 ];
 
 const DOS_TIME = 0;

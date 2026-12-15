@@ -9,15 +9,15 @@ import {
 const packDir = fileURLToPath(new URL('../packs/', import.meta.url));
 const readText = (rel) => readFileSync(`${packDir}${rel}`, 'utf8');
 const readJson = (rel) => JSON.parse(readText(rel));
-const pack = readJson('simjutsu-pack.json');
+const pack = readJson('simplijutsu-pack.json');
 const MODES = ['people', 'things', 'motion'];
 
 test('the pack passes the structural check and has the agreed identity', () => {
   assert.deepEqual(checkPack(pack), { ok: true, problems: [] });
-  assert.equal(pack.id, 'simjutsu-pack');
+  assert.equal(pack.id, 'simplijutsu-pack');
   assert.equal(pack.schemaVersion, 1);
   assert.equal(pack.minAppVersion, '1.99.0');
-  assert.deepEqual(pack.presets.map((p) => p.id), MODES.map((m) => `simjutsu-${m}`));
+  assert.deepEqual(pack.presets.map((p) => p.id), MODES.map((m) => `simplijutsu-${m}`));
 });
 
 test('the pack carries no studio gate and no cloud field at any depth', () => {
@@ -38,16 +38,16 @@ test('the pack text has no dashes used as asides', () => {
 });
 
 for (const mode of MODES) {
-  const preset = pack.presets.find((p) => p.id === `simjutsu-${mode}`);
+  const preset = pack.presets.find((p) => p.id === `simplijutsu-${mode}`);
 
   test(`${mode}: studio block and switches sit where the plugin reads them`, () => {
     const { video } = preset;
-    assert.equal(video.simjutsu.mode, mode);
-    assert.ok('credit' in video.simjutsu);
-    assert.ok(Array.isArray(video.simjutsu.passMinutes));
-    assert.ok(!('promptSwitches' in video.simjutsu));
-    assert.ok(!('qualities' in video.simjutsu));
-    assert.equal(video.workflow, `workflows/video_simjutsu_${mode}.json`);
+    assert.equal(video.simplijutsu.mode, mode);
+    assert.ok('credit' in video.simplijutsu);
+    assert.ok(Array.isArray(video.simplijutsu.passMinutes));
+    assert.ok(!('promptSwitches' in video.simplijutsu));
+    assert.ok(!('qualities' in video.simplijutsu));
+    assert.equal(video.workflow, `workflows/video_simplijutsu_${mode}.json`);
     if (mode === 'people') assert.equal(video.promptSwitches.greenScreen, ' Keep the plain green background.');
     else assert.deepEqual(video.promptSwitches ?? {}, {});
     // The source's qualities are null for things and motion, so none are carried.
@@ -57,7 +57,7 @@ for (const mode of MODES) {
 
   test(`${mode}: the workflow loads only declared files and only allowed nodes`, () => {
     const { video } = preset;
-    const workflow = parseWorkflowTemplate(readText(`workflows/video_simjutsu_${mode}.json`));
+    const workflow = parseWorkflowTemplate(readText(`workflows/video_simplijutsu_${mode}.json`));
     const declared = [
       video.unet, video.clip, video.vae, video.audio_vae,
       ...(video.extraModels ?? []).map((m) => m.filename),

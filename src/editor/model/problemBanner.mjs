@@ -30,7 +30,7 @@ export function smallestSize(sizes, chosenIndex) {
 const EN = Object.freeze({
   cutsOne: "1 hard cut in the selection",
   cutsMany: "{{count}} hard cuts in the selection",
-  cutsBody: "SimJutsu works best on one continuous shot.",
+  cutsBody: "SimpliJutsu works best on one continuous shot.",
   trimLongest: "Trim to the longest shot",
   keepCuts: "Keep the cuts",
   shortTitle: "This clip is {{seconds}} s long",

@@ -96,7 +96,7 @@ function lostState(prev) {
 }
 
 /** What the user is told when the run's events could not be started twice. */
-export const WATCH_FAILED_MESSAGE = 'SimJutsu lost track of this run. Its result will still appear in your Gallery.';
+export const WATCH_FAILED_MESSAGE = 'SimpliJutsu lost track of this run. Its result will still appear in your Gallery.';
 
 function watchFailedState(prev) {
   return { ...prev, status: 'failed', error: { code: 'watch_failed', message: WATCH_FAILED_MESSAGE }, cancellable: false };
@@ -232,7 +232,7 @@ export function createRunStore({
     if (!isActiveRun(runOf(takeId))) return;
     const again = await tryWatch();
     if (!again) return;
-    log('SimJutsu: could not follow run', takeId, again);
+    log('SimpliJutsu: could not follow run', takeId, again);
     markWatchFailed(takeId);
   }
 
@@ -331,9 +331,9 @@ export function downloadWithAnchor(url, name) {
   a.remove();
 }
 
-/** The error a cloud run is refused with: SimJutsu runs on this PC only. */
+/** The error a cloud run is refused with: SimpliJutsu runs on this PC only. */
 function noCloud() {
-  const err = new Error('SimJutsu runs on this PC only.');
+  const err = new Error('SimpliJutsu runs on this PC only.');
   err.code = 'no_cloud';
   return err;
 }
@@ -425,14 +425,14 @@ export function createRunActions({
       await sg.gallery.delete({ id: takeId });
     },
 
-    /** Save the take's file as simjutsu-<mode>-<id><ext>. */
+    /** Save the take's file as simplijutsu-<mode>-<id><ext>. */
     downloadTake(take) {
       if (!take?.path) return;
-      const name = `simjutsu-${take.mode || 'take'}-${take.id}${extOf(files.nameOf(take.path))}`;
+      const name = `simplijutsu-${take.mode || 'take'}-${take.id}${extOf(files.nameOf(take.path))}`;
       try {
         download(files.urlOf(take.path), name);
       } catch (err) {
-        console.error('SimJutsu: download failed', err);
+        console.error('SimpliJutsu: download failed', err);
       }
     },
   };

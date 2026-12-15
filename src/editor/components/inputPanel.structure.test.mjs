@@ -123,7 +123,7 @@ test('the empty picture slot asks the host for a picture', () => {
   assert.doesNotMatch(slot, /type="file"/);
   const panel = read('../screen/InputPanel.jsx');
   assert.match(panel, /onChoose=\{\(\) => onChoosePicture\(index\)\}/);
-  const editor = read('../SimJutsuEditor.jsx');
+  const editor = read('../SimpliJutsuEditor.jsx');
   assert.match(editor, /await host\.pickPicture\(\)/);
 });
 
@@ -196,7 +196,7 @@ test('the empty state: drop zone 720 by 250 (880 by 300 from 1900), dashed on th
   assert.match(css, /@media \(min-width: 1900px\) \{[^@]*\.sj-dropzone \{ height: 300px; \}/);
   assert.match(css, /\.sj-dropzone \{[^}]*dashed var\(--sg2-border-strong\)[^}]*background: var\(--sg2-bg-surface\)/);
   assert.doesNotMatch(css, /\.sj-header/);
-  const editor = read('../SimJutsuEditor.jsx');
+  const editor = read('../SimpliJutsuEditor.jsx');
   assert.doesNotMatch(editor, /sj-header/);
 });
 

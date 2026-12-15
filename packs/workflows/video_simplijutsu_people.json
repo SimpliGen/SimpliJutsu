@@ -63,7 +63,7 @@
       },
       "➕ Add Lora": "",
       "model": [
-        "simjutsu_turbo_lora",
+        "simplijutsu_swap_lora",
         0
       ],
       "clip": [
@@ -702,7 +702,7 @@
         "h3_create_video",
         0
       ],
-      "filename_prefix": "video/SimJutsu_things",
+      "filename_prefix": "video/SimpliJutsu_people",
       "format": "auto",
       "codec": "auto"
     },
@@ -1318,7 +1318,7 @@
       "title": "Snap length to the 17k+5 grid"
     }
   },
-  "simjutsu_turbo_lora": {
+  "simplijutsu_turbo_lora": {
     "inputs": {
       "lora_name": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
       "strength_model": 1,
@@ -1330,6 +1330,20 @@
     "class_type": "LoraLoaderModelOnly",
     "_meta": {
       "title": "MiniMax H3 ref2v Turbo LoRA (4 step)"
+    }
+  },
+  "simplijutsu_swap_lora": {
+    "inputs": {
+      "lora_name": "h3_character_swap_pro4500_1000.safetensors",
+      "strength_model": 1,
+      "model": [
+        "simplijutsu_turbo_lora",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "H3 Character Swap LoRA"
     }
   }
 }

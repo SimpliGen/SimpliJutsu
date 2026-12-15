@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import pack from '../../packs/simjutsu-pack.json' with { type: 'json' };
+import pack from '../../packs/simplijutsu-pack.json' with { type: 'json' };
 import { assertHost, HOST_CONTRACT_VERSION } from '../editor/hostContract.mjs';
 import { createTranslator } from '../copy/translator.mjs';
 import { BUNDLES } from '../copy/locales.mjs';
@@ -66,14 +66,14 @@ test('a dropped file reaches onDropRefused through the host', async () => {
 
 test('a cloud run is refused through the host', async () => {
   const { host, sg } = make();
-  await assert.rejects(host.startRun({ recipeId: 'simjutsu-people' }, 'cloud'), (err) => err.code === 'no_cloud');
+  await assert.rejects(host.startRun({ recipeId: 'simplijutsu-people' }, 'cloud'), (err) => err.code === 'no_cloud');
   assert.equal(sg.calls.length, 0);
   host.dispose();
 });
 
 test('dispose stops listening for SimpliGen events', async () => {
   const pending = {
-    jobId: 'j1', status: 'pending', backend: 'local', mediaType: 'video', presetId: 'simjutsu-pack:simjutsu-people',
+    jobId: 'j1', status: 'pending', backend: 'local', mediaType: 'video', presetId: 'simplijutsu-pack:simplijutsu-people',
     projectId: null, createdAt: null, completedAt: null, localEngine: null, loop: null, error: null, results: [],
   };
   const { host, sg } = make({}, {
@@ -82,7 +82,7 @@ test('dispose stops listening for SimpliGen events', async () => {
     'queue.watch': pending,
   });
   await host.startRun({
-    mode: 'people', recipeId: 'simjutsu-people',
+    mode: 'people', recipeId: 'simplijutsu-people',
     clip: { path: 'h1', start: 0, seconds: 5, width: 1920, height: 1080, hasAudio: true },
     pictures: [{ path: 'p1' }], sentence: 'a knight', switches: {}, size: 0, quality: null, seed: null,
   }, 'local');

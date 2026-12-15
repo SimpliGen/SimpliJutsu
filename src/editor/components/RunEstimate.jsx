@@ -16,7 +16,7 @@ export default function RunEstimate({ variant = 'time', minutes, passes = 1, gpu
   };
   let text;
   if (variant === 'empty') text = t('estimate.empty', 'The estimate shows once a clip is in.');
-  else if (variant === 'install') text = t('estimate.install', 'Install the SimJutsu models to run on this PC.');
+  else if (variant === 'install') text = t('estimate.install', 'Install the SimpliJutsu models to run on this PC.');
   else if (parts === 1) {
     text = t('estimate.one', 'Made in one part, {{time}} on your {{gpu}}', { time: time(minutes), gpu: gpuLabel });
   } else {

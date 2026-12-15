@@ -32,20 +32,20 @@ test('the zip carries the manifest at the root and every listed file', async () 
 
 test('the manifest is what SimpliGen expects', () => {
   const m = JSON.parse(readFileSync(here('simpligen-plugin.json'), 'utf8'));
-  assert.equal(m.id, 'simjutsu');
-  assert.equal(m.name, 'SimJutsu');
+  assert.equal(m.id, 'simplijutsu');
+  assert.equal(m.name, 'SimpliJutsu');
   assert.equal(m.version, '0.1.0');
   assert.equal(m.author, 'SimpliGen');
   assert.equal(m.toolkit, '^1.0.0');
   assert.equal(m.entry, 'index.html');
   assert.deepEqual(m.permissions, ['files', 'gallery', 'presets', 'run', 'media', 'characters']);
-  assert.deepEqual(m.sendTo, [{ accepts: 'video', label: 'Open in SimJutsu' }]);
-  assert.deepEqual(m.packs, ['packs/simjutsu-pack.json']);
-  assert.equal(m.homepage, 'https://github.com/SimpliGen/SimJutsu');
+  assert.deepEqual(m.sendTo, [{ accepts: 'video', label: 'Open in SimpliJutsu' }]);
+  assert.deepEqual(m.packs, ['packs/simplijutsu-pack.json']);
+  assert.equal(m.homepage, 'https://github.com/SimpliGen/SimpliJutsu');
 });
 
 const tempDirs = [];
-const tempDir = () => { const d = mkdtempSync(join(tmpdir(), 'simjutsu-')); tempDirs.push(d); return d; };
+const tempDir = () => { const d = mkdtempSync(join(tmpdir(), 'simplijutsu-')); tempDirs.push(d); return d; };
 after(() => { for (const d of tempDirs) rmSync(d, { recursive: true, force: true }); });
 
 const fixture = (name) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));

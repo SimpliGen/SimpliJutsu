@@ -20,3 +20,18 @@ test('no tracked file names the old studio', () => {
   }
   assert.deepEqual(offenders, [], `offenders: ${offenders.join(', ')}`);
 });
+
+const EARLIER = new RegExp(['sim', 'jutsu'].join(''), 'i'); // built from pieces so this file does not trip itself
+
+test('no tracked file uses the earlier plugin name', () => {
+  const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
+  const offenders = [];
+  for (const file of files) {
+    if (EARLIER.test(file)) offenders.push(`${file} (path)`);
+    if (file.endsWith('.png')) continue;
+    let text;
+    try { text = readFileSync(`${root}${file}`, 'utf8'); } catch { continue; }
+    if (EARLIER.test(text)) offenders.push(`${file} (content)`);
+  }
+  assert.deepEqual(offenders, [], `offenders: ${offenders.join(', ')}`);
+});

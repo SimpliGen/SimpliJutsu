@@ -134,7 +134,7 @@ export default function InputPanel({
   return (
     <aside className="sj-panel" aria-label={t('panel.label', 'Inputs')}>
       <header className="sj-panel__header">
-        <h1 className="sj-panel__title">{t('header.title', 'SimJutsu')}</h1>
+        <h1 className="sj-panel__title">{t('header.title', 'SimpliJutsu')}</h1>
         <span className="sj-panel__tagline">{t('header.tagline', 'Change what is in a clip. Keep how it moves.')}</span>
       </header>
       <div className="sj-panel__scroll">

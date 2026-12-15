@@ -3,7 +3,7 @@
     "installDone": "Los modelos están instalados. Puedes ejecutar en esta PC."
   },
   "banner": {
-    "cutsBody": "SimJutsu funciona mejor en una toma continua.",
+    "cutsBody": "SimpliJutsu funciona mejor en una toma continua.",
     "cutsMany": "{{count}} cortes abruptos en la selección",
     "cutsOne": "1 corte abrupto en la selección",
     "dismiss": "Descartar",
@@ -55,7 +55,7 @@
   "consent": {
     "check": "Entiendo y acepto.",
     "confirm": "Confirmar",
-    "lead": "SimJutsu cambia quién o qué aparece en un vídeo.",
+    "lead": "SimpliJutsu cambia quién o qué aparece en un vídeo.",
     "other": "Usar otro clip",
     "rules": {
       "adults": "Una persona real solo puede mostrarse si es un adulto que lo consintió.",
@@ -80,14 +80,14 @@
     "many": "Hecho en {{count}} partes de aproximadamente {{seconds}} s de vídeo cada una, {{time}} por parte en tu {{gpu}}",
     "one": "Hecho en una parte, {{time}} en tu {{gpu}}",
     "empty": "La estimación aparece cuando hay un clip.",
-    "install": "Instala los modelos SimJutsu para ejecutar en este PC."
+    "install": "Instala los modelos SimpliJutsu para ejecutar en este PC."
   },
   "guide": {
     "missing": "No hay guía de indicaciones para este modo aún."
   },
   "header": {
     "tagline": "Cambia lo que hay en un clip. Mantén cómo se mueve.",
-    "title": "SimJutsu"
+    "title": "SimpliJutsu"
   },
   "live": {
     "partDone": "Parte {{part}} de {{parts}} lista",

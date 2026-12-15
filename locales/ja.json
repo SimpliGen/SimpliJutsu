@@ -3,7 +3,7 @@
     "installDone": "モデルがインストールされました。このPCで実行できます。"
   },
   "banner": {
-    "cutsBody": "SimJutsuは連続した1つのシーンで最適に動作します。",
+    "cutsBody": "SimpliJutsuは連続した1つのシーンで最適に動作します。",
     "cutsMany": "選択内に{{count}}個のハードカットがあります",
     "cutsOne": "選択内に1個のハードカットがあります",
     "dismiss": "閉じる",
@@ -55,7 +55,7 @@
   "consent": {
     "check": "理解して同意します。",
     "confirm": "確認",
-    "lead": "SimJutsuはビデオに映っている人物や物を変更します。",
+    "lead": "SimpliJutsuはビデオに映っている人物や物を変更します。",
     "other": "別のクリップを使用",
     "rules": {
       "adults": "実在する人物は、その人が成人で同意している場合にのみ表示できます。",
@@ -80,14 +80,14 @@
     "many": "約{{seconds}}秒のビデオを{{count}}個のパートで作成。{{gpu}}での処理時間はパートあたり{{time}}",
     "one": "1つのパートで作成。{{gpu}}での処理時間は{{time}}",
     "empty": "クリップが読み込まれると推定時間が表示されます。",
-    "install": "このPCで実行するにはSimJutsuモデルをインストールしてください。"
+    "install": "このPCで実行するにはSimpliJutsuモデルをインストールしてください。"
   },
   "guide": {
     "missing": "このモードのプロンプトガイドはまだありません。"
   },
   "header": {
     "tagline": "クリップの内容を変更。動きはそのまま。",
-    "title": "SimJutsu"
+    "title": "SimpliJutsu"
   },
   "live": {
     "partDone": "パート{{part}}/{{parts}}完了",

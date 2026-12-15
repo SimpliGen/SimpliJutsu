@@ -59,12 +59,12 @@ function recipeReason(status, t) {
 }
 
 /**
- * The SimJutsu Studio: one screen from a dropped clip to a kept take. Everything it
+ * The SimpliJutsu Studio: one screen from a dropped clip to a kept take. Everything it
  * touches outside itself is the host contract (`host`, see hostContract.mjs) and the
  * host's slots (`slots`); the state is the studio reducer's.
  * @param {{host: import('./hostContract.mjs').Host, slots?: import('./hostContract.mjs').Slots}} props
  */
-export default function SimJutsuEditor({ host, slots = {} }) {
+export default function SimpliJutsuEditor({ host, slots = {} }) {
   const { t } = host;
   const [state, dispatch, runState] = useStudioSession(host);
   const { status: recipesStatus, recipes = [] } = host.useRecipes() ?? {};
@@ -116,7 +116,7 @@ export default function SimJutsuEditor({ host, slots = {} }) {
       setNotice(null);
     } catch (err) {
       // The error banner (role="alert") says it; the live region stays quiet.
-      console.error('[simjutsu] the run could not start', err);
+      console.error('[simplijutsu] the run could not start', err);
       setNotice('runStart');
     } finally {
       startingRef.current = false;
@@ -156,7 +156,7 @@ export default function SimJutsuEditor({ host, slots = {} }) {
       const clip = await host.probeClip(fileOrPath);
       changeClip({ type: 'CLIP_LOADED', clip });
     } catch (err) {
-      console.error('[simjutsu] the clip could not be read', err);
+      console.error('[simplijutsu] the clip could not be read', err);
       setNotice('clipRead');
     } finally {
       setReading(false);
@@ -169,7 +169,7 @@ export default function SimJutsuEditor({ host, slots = {} }) {
       const picked = await host.pickClip();
       if (picked) await loadClip(picked);
     } catch (err) {
-      console.error('[simjutsu] choosing a clip failed', err);
+      console.error('[simplijutsu] choosing a clip failed', err);
       setNotice('clipRead');
     }
   }, [host, loadClip, running]);
@@ -187,7 +187,7 @@ export default function SimJutsuEditor({ host, slots = {} }) {
       dispatch({ type: 'PICTURE_SET', slot, picture });
       setNotice(null);
     } catch (err) {
-      console.error('[simjutsu] the picture could not be added', err);
+      console.error('[simplijutsu] the picture could not be added', err);
       setNotice('picture');
     } finally {
       setAttaching(null);
@@ -201,7 +201,7 @@ export default function SimJutsuEditor({ host, slots = {} }) {
       dispatch({ type: 'PICTURE_SET', slot, picture });
       setNotice(null);
     } catch (err) {
-      console.error('[simjutsu] the picture could not be added', err);
+      console.error('[simplijutsu] the picture could not be added', err);
       setNotice('picture');
     }
   }, [host]);
@@ -213,7 +213,7 @@ export default function SimJutsuEditor({ host, slots = {} }) {
       .then(() => host.cancelRun(takeId))
       .catch((err) => {
         // The run goes on; say so quietly and point at the Queue.
-        console.error('[simjutsu] cancelling the run failed', err);
+        console.error('[simplijutsu] cancelling the run failed', err);
         setNotice('cancelFailed');
       });
   }, [host, state.run]);

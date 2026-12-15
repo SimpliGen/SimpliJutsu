@@ -47,7 +47,7 @@ export default function ConsentDialog({ clipName = null, onConfirm, onOtherClip,
             <span>{clipName}</span>
           </p>
         ) : null}
-        <p className="sj-dialog__lead">{t('consent.lead', 'SimJutsu changes who or what is in a video.')}</p>
+        <p className="sj-dialog__lead">{t('consent.lead', 'SimpliJutsu changes who or what is in a video.')}</p>
         {/* The rules are what the box below agrees to (wording approved by Raynold, 2026-12-12). */}
         <ul className="sj-dialog__rules">
           <li className="sj-dialog__rule">{t('consent.rules.rights', 'Only use clips and pictures you made or have the right to use.')}</li>

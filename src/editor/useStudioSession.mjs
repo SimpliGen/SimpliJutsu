@@ -142,7 +142,7 @@ export function useTakeDeletion(host, state, dispatch) {
     committedRef.current = id;
     Promise.resolve()
       .then(() => hostRef.current.deleteTake(id))
-      .catch((err) => console.error('[simjutsu] deleting a take failed', err));
+      .catch((err) => console.error('[simplijutsu] deleting a take failed', err));
   }, []);
 
   const remove = React.useCallback((id) => {

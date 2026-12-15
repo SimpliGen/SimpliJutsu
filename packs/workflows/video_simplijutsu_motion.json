@@ -1,7 +1,7 @@
 {
   "68": {
     "inputs": {
-      "filename_prefix": "video/SimJutsu_motion",
+      "filename_prefix": "video/SimpliJutsu_motion",
       "format": "auto",
       "format.codec": "auto",
       "codec": "auto",
@@ -316,7 +316,7 @@
         0
       ],
       "image": [
-        "simjutsu_depth_scale",
+        "simplijutsu_depth_scale",
         0
       ],
       "iclora_parameters": [
@@ -588,7 +588,7 @@
   "129:694": {
     "inputs": {
       "image": [
-        "simjutsu_depth_scale",
+        "simplijutsu_depth_scale",
         0
       ]
     },
@@ -768,7 +768,7 @@
         0
       ],
       "images.image_1": [
-        "simjutsu_first_frame",
+        "simplijutsu_first_frame",
         0
       ],
       "vae": [
@@ -785,7 +785,7 @@
       "title": "Text Encode Qwen Image 2.1"
     }
   },
-  "simjutsu_first_frame": {
+  "simplijutsu_first_frame": {
     "class_type": "ImageFromBatch",
     "inputs": {
       "batch_index": 0,
@@ -799,7 +799,7 @@
       "title": "First frame of the clip"
     }
   },
-  "simjutsu_depth_scale": {
+  "simplijutsu_depth_scale": {
     "class_type": "ImageScale",
     "inputs": {
       "upscale_method": "bilinear",

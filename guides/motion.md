@@ -1,5 +1,5 @@
 ---
-family: simjutsu-motion
+family: simplijutsu-motion
 name: Motion transfer for a video
 version: 2
 updated: 2026-11-29

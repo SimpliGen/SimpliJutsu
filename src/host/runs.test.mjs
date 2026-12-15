@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import pack from '../../packs/simjutsu-pack.json' with { type: 'json' };
+import pack from '../../packs/simplijutsu-pack.json' with { type: 'json' };
 import { jobToRunState, partsOf, createRunStore, createRunActions } from './runs.mjs';
 import { recipesFromPack } from './recipes.mjs';
 import { createFileCache } from './clips.mjs';
 import { fakeSg, settle, toolkitError } from './fakeSg.fixture.mjs';
 
 const job = (over = {}) => ({
-  jobId: 'j1', status: 'running', backend: 'local', mediaType: 'video', presetId: 'simjutsu-pack:simjutsu-people',
+  jobId: 'j1', status: 'running', backend: 'local', mediaType: 'video', presetId: 'simplijutsu-pack:simplijutsu-people',
   projectId: null, createdAt: '2026-12-15T10:00:00.000Z', completedAt: null, localEngine: null, loop: null,
   error: null, results: [], ...over,
 });
@@ -84,7 +84,7 @@ function setup(answers = {}, { recipes = recipesFromPack(pack), log = () => {} }
   let clock = Date.parse('2026-12-15T10:00:00.000Z');
   const sg = fakeSg({
     'media.probe': CLIP_SHAPE,
-    'media.trim': ({ handle }) => ({ handle: `${handle}-cut`, name: 'cut.mp4', kind: 'video', url: `sg-plugin://simjutsu/@file/${handle}-cut` }),
+    'media.trim': ({ handle }) => ({ handle: `${handle}-cut`, name: 'cut.mp4', kind: 'video', url: `sg-plugin://simplijutsu/@file/${handle}-cut` }),
     'queue.submit': job({ status: 'pending' }),
     'queue.watch': job({ status: 'pending' }),
     ...answers,
@@ -99,7 +99,7 @@ function setup(answers = {}, { recipes = recipesFromPack(pack), log = () => {} }
 
 const input = (over = {}) => ({
   mode: 'people',
-  recipeId: 'simjutsu-people',
+  recipeId: 'simplijutsu-people',
   clip: { path: 'h-clip', start: 2, seconds: 7, width: 1920, height: 1080, hasAudio: true },
   pictures: [{ path: 'p1' }, { path: 'p2', characterId: 'c1' }],
   sentence: 'a knight in silver armour',
@@ -115,7 +115,7 @@ test('a run on part of the clip trims it first and submits the cut', async () =>
   assert.deepEqual(await actions.startRun(input(), 'local'), { takeId: 'j1' });
   assert.deepEqual(sg.callsOf('media.trim'), [{ handle: 'h-clip', start: 2, seconds: 7 }]);
   assert.deepEqual(sg.callsOf('queue.submit'), [{
-    presetId: 'simjutsu-pack:simjutsu-people',
+    presetId: 'simplijutsu-pack:simplijutsu-people',
     mediaType: 'video',
     engine: 'auto',
     inputs: {
@@ -180,10 +180,10 @@ test('a started run is queued, then follows the queue.progress events to its res
   assert.equal(runs.getRun('j1').pass, 2);
   assert.equal(runs.getRun('j1').chunkProgress, 50);
 
-  sg.emit('queue.progress', job({ status: 'completed', results: [{ handle: 'r1', url: 'sg-plugin://simjutsu/@file/r1', kind: 'video' }] }));
+  sg.emit('queue.progress', job({ status: 'completed', results: [{ handle: 'r1', url: 'sg-plugin://simplijutsu/@file/r1', kind: 'video' }] }));
   assert.equal(runs.getRun('j1').status, 'done');
   assert.equal(runs.getRun('j1').resultPath, 'r1');
-  assert.equal(files.urlOf('r1'), 'sg-plugin://simjutsu/@file/r1');
+  assert.equal(files.urlOf('r1'), 'sg-plugin://simplijutsu/@file/r1');
 });
 
 test('a job event without progress does not set a running run back to queued', async () => {
@@ -278,12 +278,12 @@ test('deleteTake removes the take from the Gallery', async () => {
   assert.deepEqual(sg.callsOf('gallery.delete'), [{ id: 'j1' }]);
 });
 
-test('downloadTake saves the take\'s file as simjutsu-<mode>-<id><ext>', async () => {
+test('downloadTake saves the take\'s file as simplijutsu-<mode>-<id><ext>', async () => {
   const { sg, actions, downloads } = setup();
   await actions.startRun(input(), 'local');
-  sg.emit('queue.progress', job({ status: 'completed', results: [{ handle: 'r1', url: 'sg-plugin://simjutsu/@file/r1', kind: 'video' }] }));
+  sg.emit('queue.progress', job({ status: 'completed', results: [{ handle: 'r1', url: 'sg-plugin://simplijutsu/@file/r1', kind: 'video' }] }));
   actions.downloadTake({ id: 'j1', path: 'r1', mode: 'people' });
-  assert.deepEqual(downloads, [{ url: 'sg-plugin://simjutsu/@file/r1', name: 'simjutsu-people-j1.mp4' }]);
+  assert.deepEqual(downloads, [{ url: 'sg-plugin://simplijutsu/@file/r1', name: 'simplijutsu-people-j1.mp4' }]);
   actions.downloadTake({ id: 'j2', path: null, mode: 'people' });
   assert.equal(downloads.length, 1, 'a take without a file downloads nothing');
 });
@@ -331,7 +331,7 @@ test('a watch that fails twice ends the run as failed, telling the user where th
   assert.equal(sg.callsOf('queue.watch').length, 2);
   const run = runs.getRun('j1');
   assert.equal(run.status, 'failed');
-  assert.deepEqual(run.error, { code: 'watch_failed', message: 'SimJutsu lost track of this run. Its result will still appear in your Gallery.' });
+  assert.deepEqual(run.error, { code: 'watch_failed', message: 'SimpliJutsu lost track of this run. Its result will still appear in your Gallery.' });
   assert.equal(run.cancellable, false);
   assert.equal(logged.length, 1);
   await settle();

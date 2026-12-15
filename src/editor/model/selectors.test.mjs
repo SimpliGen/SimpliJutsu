@@ -13,7 +13,7 @@ const ready = (s = loaded()) => [
 
 const recipe = (over = {}) => ({
   mode: 'people',
-  id: 'simjutsu:swap-person',
+  id: 'simplijutsu:swap-person',
   name: 'Swap a Person',
   range: { min: 4, max: 30 },
   slots: [],
@@ -106,7 +106,7 @@ test('run input: the people run carries the clip, filled pictures, trimmed sente
   ].reduce(studioReducer, s);
   assert.deepEqual(runInputFor(s, recipe()), {
     mode: 'people',
-    recipeId: 'simjutsu:swap-person',
+    recipeId: 'simplijutsu:swap-person',
     clip: { path: 'C:/c.mp4', start: 1.5, seconds: 12, width: 1920, height: 1080, hasAudio: true },
     pictures: [{ path: 'C:/p.png' }, { path: 'C:/back.png', characterId: 'ch-7' }],
     sentence: 'the man in the green cap',
@@ -125,7 +125,7 @@ test('run input: a hole in the slots is skipped, so pictures are only the filled
 });
 test('run input: a mode without green screen carries no switches', () => {
   const s = studioReducer(loaded(), { type: 'MODE_CHANGED', mode: 'things' });
-  assert.deepEqual(runInputFor(s, recipe({ mode: 'things', id: 'simjutsu:swap-thing' })).switches, {});
+  assert.deepEqual(runInputFor(s, recipe({ mode: 'things', id: 'simplijutsu:swap-thing' })).switches, {});
 });
 test('run input: chosen size and quality win, and fall back when the recipe does not offer them', () => {
   const s = go({ type: 'CLIP_LOADED', clip: clip() }, { type: 'CONSENT_CONFIRMED' },
@@ -144,7 +144,7 @@ test('run input: Motion runs whole seconds inside its 10 s range', () => {
     { type: 'MODE_CHANGED', mode: 'motion' },
     { type: 'TRIM_SET', trim: { start: 0.3, end: 7.2 } },
   ].reduce(studioReducer, loaded());
-  assert.deepEqual(runInputFor(s, recipe({ mode: 'motion', id: 'simjutsu:motion', range: { min: 4, max: 10 } })).clip,
+  assert.deepEqual(runInputFor(s, recipe({ mode: 'motion', id: 'simplijutsu:motion', range: { min: 4, max: 10 } })).clip,
     { path: 'C:/c.mp4', start: 0.3, seconds: 6, width: 1920, height: 1080, hasAudio: true });
 });
 

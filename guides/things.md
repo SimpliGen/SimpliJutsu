@@ -1,5 +1,5 @@
 ---
-family: simjutsu-things
+family: simplijutsu-things
 name: Swap a thing in a video
 version: 1
 updated: 2026-11-28

@@ -1,10 +1,10 @@
-# SimJutsu
+# SimpliJutsu
 
-SimJutsu is a SimpliGen plugin for swapping the people, things or motion in a video clip, on your own PC. Pick a clip, mark what to change, choose a replacement, and SimpliGen runs it locally. Nothing is uploaded to a cloud service.
+SimpliJutsu is a SimpliGen plugin for swapping the people, things or motion in a video clip, on your own PC. Pick a clip, mark what to change, choose a replacement, and SimpliGen runs it locally. Nothing is uploaded to a cloud service.
 
 ## Install
 
-In SimpliGen 1.99.0 or later, open Settings, Plugins, and add `github.com/SimpliGen/SimJutsu`.
+In SimpliGen 1.99.0 or later, open Settings, Plugins, and add `github.com/SimpliGen/SimpliJutsu`.
 
 ## Build and try it
 

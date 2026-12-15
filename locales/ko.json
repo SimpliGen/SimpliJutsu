@@ -3,7 +3,7 @@
     "installDone": "모델이 설치되었습니다. 이 PC에서 실행할 수 있습니다."
   },
   "banner": {
-    "cutsBody": "SimJutsu는 연속적인 한 개의 샷에서 가장 잘 작동합니다.",
+    "cutsBody": "SimpliJutsu는 연속적인 한 개의 샷에서 가장 잘 작동합니다.",
     "cutsMany": "선택 항목에 {{count}}개의 hard cut이 있습니다",
     "cutsOne": "선택 항목에 1개의 hard cut이 있습니다",
     "dismiss": "닫기",
@@ -55,7 +55,7 @@
   "consent": {
     "check": "이해했으며 동의합니다.",
     "confirm": "확인",
-    "lead": "SimJutsu는 비디오에서 누구 또는 무엇이 있는지를 바꿉니다.",
+    "lead": "SimpliJutsu는 비디오에서 누구 또는 무엇이 있는지를 바꿉니다.",
     "other": "다른 클립 사용",
     "rules": {
       "adults": "실제 사람은 성인이고 동의한 경우에만 표시될 수 있습니다.",
@@ -80,14 +80,14 @@
     "many": "약 {{seconds}}초의 영상 {{count}}개 부분으로 제작, {{gpu}}에서 부분당 {{time}}",
     "one": "1개 부분으로 제작, {{gpu}}에서 {{time}}",
     "empty": "클립이 추가되면 예상 시간이 표시됩니다.",
-    "install": "이 PC에서 실행하려면 SimJutsu 모델을 설치하세요."
+    "install": "이 PC에서 실행하려면 SimpliJutsu 모델을 설치하세요."
   },
   "guide": {
     "missing": "이 모드의 프롬프트 가이드가 아직 없습니다."
   },
   "header": {
     "tagline": "클립의 내용을 변경하고 움직임은 유지하세요.",
-    "title": "SimJutsu"
+    "title": "SimpliJutsu"
   },
   "live": {
     "partDone": "{{parts}}의 {{part}}번째 부분 완료",

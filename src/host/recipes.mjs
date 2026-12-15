@@ -1,6 +1,6 @@
-// The SimpliGen host's recipes: the SimJutsu pack's presets read as the editor's
+// The SimpliGen host's recipes: the SimpliJutsu pack's presets read as the editor's
 // Recipe (hostContract.mjs). Everything a studio needs from a preset comes from its
-// `video` block and the `video.simjutsu` block in it.
+// `video` block and the `video.simplijutsu` block in it.
 //
 // How many parts a run takes is not decided here: it is `computeSceneChainPlan`,
 // the same plan the render splits the clip by. What a run asks SimpliGen for
@@ -11,8 +11,8 @@ import { computeSceneChainPlan, resolveSceneChainConfig } from '@simpligen/workf
 import { MODE_ORDER } from '../editor/model/modes.mjs';
 import { nearestAspect } from '../editor/model/clipMath.mjs';
 
-/** The pack every SimJutsu preset lives in. */
-export const PACK_ID = 'simjutsu-pack';
+/** The pack every SimpliJutsu preset lives in. */
+export const PACK_ID = 'simplijutsu-pack';
 
 /** The ratio a run asks for when no offered ratio fits the clip. */
 const FALLBACK_ASPECT = '16:9';
@@ -22,7 +22,7 @@ export function presetIdOf(recipeId) {
   return `${PACK_ID}:${recipeId}`;
 }
 
-const studioOf = (video) => (video && typeof video === 'object' ? video.simjutsu ?? null : null);
+const studioOf = (video) => (video && typeof video === 'object' ? video.simplijutsu ?? null : null);
 
 /** How many parts (scene chain passes) a run of `seconds` takes for this video block. */
 export function passesFor(video, seconds) {
@@ -68,7 +68,7 @@ function studioPresetsOf(pack) {
   const presets = Array.isArray(pack?.presets) ? pack.presets : [];
   return presets
     .filter((p) => MODE_ORDER.includes(studioOf(p?.video)?.mode))
-    .sort((a, b) => MODE_ORDER.indexOf(a.video.simjutsu.mode) - MODE_ORDER.indexOf(b.video.simjutsu.mode));
+    .sort((a, b) => MODE_ORDER.indexOf(a.video.simplijutsu.mode) - MODE_ORDER.indexOf(b.video.simplijutsu.mode));
 }
 
 /**

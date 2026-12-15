@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createFileCache, createClipActions, pictureOfCharacter } from './clips.mjs';
 import { fakeSg } from './fakeSg.fixture.mjs';
 
-const held = (handle, name, kind = 'video') => ({ handle, name, kind, url: `sg-plugin://simjutsu/@file/${handle}` });
+const held = (handle, name, kind = 'video') => ({ handle, name, kind, url: `sg-plugin://simplijutsu/@file/${handle}` });
 
 const setup = (answers = {}, extra = {}) => {
   const sg = fakeSg(answers);
@@ -42,7 +42,7 @@ test('probeClip finds the name of a handle it has not seen, and cuts that fail r
   const { sg, clips } = setup({
     'media.probe': { seconds: 5, width: 640, height: 480, hasAudio: false, fps: 30 },
     'media.cuts': () => { throw new Error('ffmpeg'); },
-    'files.info': { name: 'old.mp4', kind: 'video', bytes: 10, url: 'sg-plugin://simjutsu/@file/h9' },
+    'files.info': { name: 'old.mp4', kind: 'video', bytes: 10, url: 'sg-plugin://simplijutsu/@file/h9' },
   });
   const clip = await clips.probeClip('h9');
   assert.equal(clip.name, 'old.mp4');
@@ -81,24 +81,24 @@ test('a picked character gives its sheet as the picture, with the character id',
   const { sg, clips } = setup({ 'characters.pick': picked });
   assert.deepEqual(await clips.pickCharacterPicture(), { path: 's1', name: 'Mara', characterId: 'c1' });
   assert.equal(sg.callsOf('characters.pick').length, 1);
-  assert.equal(clips.mediaUrl('s1'), 'sg-plugin://simjutsu/@file/s1');
+  assert.equal(clips.mediaUrl('s1'), 'sg-plugin://simplijutsu/@file/s1');
 });
 
 test('mediaUrl is the held file\'s url', async () => {
   const { clips } = setup({ 'files.pick': held('h1', 'dance.mp4') });
   await clips.pickClip();
-  assert.equal(clips.mediaUrl('h1'), 'sg-plugin://simjutsu/@file/h1');
+  assert.equal(clips.mediaUrl('h1'), 'sg-plugin://simplijutsu/@file/h1');
 });
 
 test('mediaUrl builds the address of a handle it has not seen from one it has', async () => {
   const { clips } = setup({ 'files.pick': held('h1', 'dance.mp4') });
   await clips.pickClip();
-  assert.equal(clips.mediaUrl('h2'), 'sg-plugin://simjutsu/@file/h2');
+  assert.equal(clips.mediaUrl('h2'), 'sg-plugin://simplijutsu/@file/h2');
 });
 
 test('mediaUrl falls back to the page\'s own address before any file is seen', () => {
-  const files = createFileCache({ baseHref: 'sg-plugin://simjutsu/index.html' });
-  assert.equal(files.urlOf('h7'), 'sg-plugin://simjutsu/@file/h7');
+  const files = createFileCache({ baseHref: 'sg-plugin://simplijutsu/index.html' });
+  assert.equal(files.urlOf('h7'), 'sg-plugin://simplijutsu/@file/h7');
   assert.equal(createFileCache({ baseHref: null }).urlOf('h7'), '');
 });
 
@@ -106,12 +106,12 @@ test('clipStrip makes the filmstrip and sizes its tiles by the clip', async () =
   const { sg, clips } = setup({
     'media.probe': { seconds: 12, width: 1920, height: 1080, hasAudio: true, fps: 25 },
     'media.cuts': [],
-    'files.info': { name: 'c.mp4', kind: 'video', bytes: 1, url: 'sg-plugin://simjutsu/@file/h1' },
-    'media.filmstrip': { url: 'sg-plugin://simjutsu/@file/strip1', frames: 38 },
+    'files.info': { name: 'c.mp4', kind: 'video', bytes: 1, url: 'sg-plugin://simplijutsu/@file/h1' },
+    'media.filmstrip': { url: 'sg-plugin://simplijutsu/@file/strip1', frames: 38 },
   });
   await clips.probeClip('h1');
   assert.deepEqual(await clips.clipStrip('h1', { count: 40, height: 48 }), {
-    url: 'sg-plugin://simjutsu/@file/strip1', count: 38, tileWidth: 85, tileHeight: 48,
+    url: 'sg-plugin://simplijutsu/@file/strip1', count: 38, tileWidth: 85, tileHeight: 48,
   });
   assert.deepEqual(sg.callsOf('media.filmstrip'), [{ handle: 'h1', count: 40, height: 48 }]);
   assert.equal(sg.callsOf('media.probe').length, 1, 'the probed shape is reused');
@@ -129,7 +129,7 @@ test('a strip for another clip deletes the strip it replaces', async () => {
   let n = 0;
   const { sg, clips } = setup({
     'media.probe': { seconds: 5, width: 640, height: 480, hasAudio: false, fps: 30 },
-    'media.filmstrip': () => { n += 1; return { url: `sg-plugin://simjutsu/@file/strip${n}`, frames: 40 }; },
+    'media.filmstrip': () => { n += 1; return { url: `sg-plugin://simplijutsu/@file/strip${n}`, frames: 40 }; },
     'media.delete': () => { throw new Error('ignored'); },
   });
   await clips.clipStrip('h1', { count: 40, height: 48 });

@@ -1,8 +1,8 @@
 {
-  "name": "simjutsu",
+  "name": "simplijutsu",
   "version": "0.1.0",
   "private": true,
-  "description": "SimJutsu: swap the people, things or motion in a clip, on your own PC. A SimpliGen plugin.",
+  "description": "SimpliJutsu: swap the people, things or motion in a clip, on your own PC. A SimpliGen plugin.",
   "type": "module",
   "license": "Apache-2.0",
   "scripts": {

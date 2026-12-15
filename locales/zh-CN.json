@@ -3,7 +3,7 @@
     "installDone": "模型已安装。您可以在此电脑上运行。"
   },
   "banner": {
-    "cutsBody": "SimJutsu 在单个连续镜头上效果最佳。",
+    "cutsBody": "SimpliJutsu 在单个连续镜头上效果最佳。",
     "cutsMany": "选区中有 {{count}} 个硬切",
     "cutsOne": "选区中有 1 个硬切",
     "dismiss": "关闭",
@@ -55,7 +55,7 @@
   "consent": {
     "check": "我理解并同意。",
     "confirm": "确认",
-    "lead": "SimJutsu 改变视频中出现的人物或内容。",
+    "lead": "SimpliJutsu 改变视频中出现的人物或内容。",
     "other": "使用另一个片段",
     "rules": {
       "adults": "真实人物仅当其为同意的成年人时才能显示。",
@@ -80,14 +80,14 @@
     "many": "分为 {{count}} 个部分生成，每部分约 {{seconds}} 秒视频，每部分在你的 {{gpu}} 上耗时 {{time}}",
     "one": "生成为一个部分，在你的 {{gpu}} 上耗时 {{time}}",
     "empty": "上传视频片段后会显示估计时间。",
-    "install": "安装 SimJutsu 模型以在此电脑上运行。"
+    "install": "安装 SimpliJutsu 模型以在此电脑上运行。"
   },
   "guide": {
     "missing": "此模式还没有提示指南。"
   },
   "header": {
     "tagline": "修改视频片段中的内容。保留其运动方式。",
-    "title": "SimJutsu"
+    "title": "SimpliJutsu"
   },
   "live": {
     "partDone": "第 {{part}} 部分（共 {{parts}} 部分）已完成",

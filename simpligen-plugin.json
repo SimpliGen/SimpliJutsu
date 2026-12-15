@@ -1,14 +1,14 @@
 {
-  "id": "simjutsu",
-  "name": "SimJutsu",
+  "id": "simplijutsu",
+  "name": "SimpliJutsu",
   "version": "0.1.0",
   "author": "SimpliGen",
   "description": "Swap the people, things or motion in a clip, on your own PC.",
   "icon": "icon.png",
   "toolkit": "^1.0.0",
   "entry": "index.html",
-  "homepage": "https://github.com/SimpliGen/SimJutsu",
+  "homepage": "https://github.com/SimpliGen/SimpliJutsu",
   "permissions": ["files", "gallery", "presets", "run", "media", "characters"],
-  "packs": ["packs/simjutsu-pack.json"],
-  "sendTo": [{ "accepts": "video", "label": "Open in SimJutsu" }]
+  "packs": ["packs/simplijutsu-pack.json"],
+  "sendTo": [{ "accepts": "video", "label": "Open in SimpliJutsu" }]
 }

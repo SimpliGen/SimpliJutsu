@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "simjutsu-pack",
-  "name": "SimJutsu",
+  "id": "simplijutsu-pack",
+  "name": "SimpliJutsu",
   "version": "0.1.0",
   "addedAt": "2026-11-28",
   "author": "SimpliGen",
@@ -14,8 +14,8 @@
   "minComfyuiVersion": "v0.45.0",
   "presets": [
     {
-      "id": "simjutsu-people",
-      "i18nId": "simjutsu-people",
+      "id": "simplijutsu-people",
+      "i18nId": "simplijutsu-people",
       "name": "Swap a Person",
       "icon": "🎭",
       "previewImage": "presets/previews/minimax-h3-preview.mp4",
@@ -35,7 +35,7 @@
         ],
         "reclaimVramBeforeSampling": true,
         "reclaimVramBeforeDecode": true,
-        "workflow": "workflows/video_simjutsu_people.json",
+        "workflow": "workflows/video_simplijutsu_people.json",
         "unet": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
         "unetUrl": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/4cc1d817b6184899b41293954329f576cb5ae86b/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
         "clip": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
@@ -376,7 +376,7 @@
         "promptSwitches": {
           "greenScreen": " Keep the plain green background."
         },
-        "simjutsu": {
+        "simplijutsu": {
           "mode": "people",
           "credit": "MiniMax H3",
           "passMinutes": [
@@ -397,8 +397,8 @@
       }
     },
     {
-      "id": "simjutsu-things",
-      "i18nId": "simjutsu-things",
+      "id": "simplijutsu-things",
+      "i18nId": "simplijutsu-things",
       "name": "Swap a Thing",
       "icon": "🔁",
       "previewImage": "presets/previews/minimax-h3-preview.mp4",
@@ -418,7 +418,7 @@
         ],
         "reclaimVramBeforeSampling": true,
         "reclaimVramBeforeDecode": true,
-        "workflow": "workflows/video_simjutsu_things.json",
+        "workflow": "workflows/video_simplijutsu_things.json",
         "unet": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
         "unetUrl": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/4cc1d817b6184899b41293954329f576cb5ae86b/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
         "clip": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
@@ -734,7 +734,7 @@
         "referenceVideoFps": 24,
         "volt": "off",
         "promptSwitches": {},
-        "simjutsu": {
+        "simplijutsu": {
           "mode": "things",
           "credit": "MiniMax H3",
           "passMinutes": [
@@ -755,8 +755,8 @@
       }
     },
     {
-      "id": "simjutsu-motion",
-      "i18nId": "simjutsu-motion",
+      "id": "simplijutsu-motion",
+      "i18nId": "simplijutsu-motion",
       "name": "Motion Transfer",
       "icon": "🎬",
       "previewImage": "presets/previews/minimax-h3-preview.mp4",
@@ -777,7 +777,7 @@
         "baseModels": [
           "ltx-2"
         ],
-        "workflow": "workflows/video_simjutsu_motion.json",
+        "workflow": "workflows/video_simplijutsu_motion.json",
         "extensions": [
           {
             "name": "rgthree-comfy",
@@ -935,7 +935,7 @@
         },
         "referenceVideoFps": 24,
         "promptSwitches": {},
-        "simjutsu": {
+        "simplijutsu": {
           "mode": "motion",
           "credit": null,
           "passMinutes": [
