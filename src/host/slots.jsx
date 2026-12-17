@@ -63,7 +63,8 @@ function PictureSources({ mode, slot, onPick, disabled, pickCharacterPicture, t 
 
 /**
  * SimpliGen's install button while the recipe's models are not on this PC, the editor's
- * run button once they are. Says "install done" in the editor's live region by
+ * run button once they are, and that run button disabled while SimpliGen is still
+ * checking (the editor's reason line says so). Says "install done" in the editor's live region by
  * installAnnounce.mjs's rule: when this preset turns ready after it was not, never on a
  * first read or a mode switch. Mounted per recipe (keyed by its id), so nothing carries
  * over from another mode.
@@ -73,12 +74,12 @@ function ModelsArea({ recipe, onRunLocal, runLabel, disabled, announce, t }) {
   const watch = React.useRef(INSTALL_WATCH_START);
 
   React.useEffect(() => {
-    const next = installAnnouncement(watch.current, { presetId, known: true, ready: recipe.ready === true });
+    const next = installAnnouncement(watch.current, { presetId, known: recipe.checking !== true, ready: recipe.ready === true });
     watch.current = next.watch;
     if (next.announce) announce?.(t('announce.installDone', 'The models are installed. You can run on this PC.'));
-  }, [presetId, recipe.ready, announce, t]);
+  }, [presetId, recipe.ready, recipe.checking, announce, t]);
 
-  if (!recipe.ready) {
+  if (!recipe.ready && !recipe.checking) {
     return (
       <div className="sj-install">
         <simpligen-install-button preset={presetId} media-type="video" />
@@ -86,7 +87,7 @@ function ModelsArea({ recipe, onRunLocal, runLabel, disabled, announce, t }) {
     );
   }
   return (
-    <Button kind="main" icon={<Cpu size={16} aria-hidden="true" />} disabled={disabled} onClick={onRunLocal}>
+    <Button kind="main" icon={<Cpu size={16} aria-hidden="true" />} disabled={disabled || !recipe.ready} onClick={onRunLocal}>
       {runLabel}
     </Button>
   );

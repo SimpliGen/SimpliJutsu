@@ -85,6 +85,19 @@ export function reasonLine(state) {
   return key ? { tone: state.attempted ? 'warn' : 'quiet', key } : null;
 }
 
+/**
+ * Why the mode cannot run yet because of its recipe, as a reason key, or null: no
+ * recipe yet (the host is still loading them, or has none for the mode), or the host
+ * still checking whether the mode's models are on this PC.
+ * @param {{checking?: boolean}|null} recipe
+ * @param {string} [status] the host's recipes status
+ * @returns {'reason.noRecipe'|'reason.loadingRecipes'|'reason.checkingModels'|null}
+ */
+export function recipeWait(recipe, status) {
+  if (!recipe) return status === 'error' || status === 'missing' ? 'reason.noRecipe' : 'reason.loadingRecipes';
+  return recipe.checking === true ? 'reason.checkingModels' : null;
+}
+
 /** How many of the clip's cuts fall inside the trim selection: what the clip bar and the cuts banner both say. */
 export function cutsInSelection(state) {
   const { clip, trim } = state;

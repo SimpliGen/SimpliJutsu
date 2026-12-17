@@ -209,6 +209,7 @@
     "consent": "Önce bu klip için izin onaylayın",
     "describeWho": "Değiştirilecek kişiyi nasıl göründüğüne göre belirtin",
     "loadingRecipes": "Stüdyo hazırlanıyor",
+    "checkingModels": "Model dosyaları kontrol ediliyor. İlk seferde birkaç dakika sürebilir.",
     "noRecipe": "Bu mod henüz kullanılabilir değil. Daha sonra tekrar deneyin.",
     "running": "Bir çalışma devam ediyor",
     "tooShort": "Bu klip çok kısa: klipler en az 4 s olmalıdır"

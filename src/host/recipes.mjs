@@ -38,7 +38,7 @@ export function passesFor(video, seconds) {
 
 /**
  * @param {{id: string, name: string, video: object}} preset
- * @param {boolean} ready
+ * @param {boolean|undefined} ready undefined while SimpliGen has not answered (`checking`)
  * @returns {import('../editor/hostContract.mjs').Recipe & {sizes: Array<{index: number, label: string, aspects: string[]}>}}
  */
 function recipeFromPreset(preset, ready) {
@@ -60,6 +60,9 @@ function recipeFromPreset(preset, ready) {
     passesFor: (seconds) => passesFor(video, seconds),
     cloud: false,
     ready: ready === true,
+    // SimpliGen checks a plugin's model files by their content the first time it sees
+    // them, which can take minutes for large files: until it answers, the mode waits.
+    checking: ready === undefined,
   };
 }
 
@@ -73,12 +76,12 @@ function studioPresetsOf(pack) {
 
 /**
  * The studio's recipes from the pack. `readyById` answers per preset id whether its
- * local models are ready; a preset it does not name is not ready.
+ * local models are ready; a preset it does not name has no answer yet (checking, not ready).
  * @param {object} pack
  * @param {Record<string, boolean>} [readyById]
  */
 export function recipesFromPack(pack, readyById = {}) {
-  return studioPresetsOf(pack).map((p) => recipeFromPreset(p, readyById[p.id] === true));
+  return studioPresetsOf(pack).map((p) => recipeFromPreset(p, typeof readyById[p.id] === 'boolean' ? readyById[p.id] : undefined));
 }
 
 /**
@@ -109,7 +112,9 @@ export function runOptions(input, recipe) {
 
 /**
  * The recipes as a small external store for `useSyncExternalStore`. The first
- * subscriber starts the load (each preset's readiness) and watches the presets; a
+ * subscriber starts the load and watches the presets. The load lists every recipe at
+ * once, each `checking`, then asks each preset's readiness in turn and publishes every
+ * answer as it comes, so one mode is usable while the next is still checked; a
  * `presets.view` event for one of them asks its readiness again when the view's busy
  * flag or actions changed (an install starting, pausing or ending; not each progress
  * step). Answers can arrive out of order, so only the latest ask per preset counts.
@@ -156,12 +161,14 @@ export function createRecipesStore({ sg, pack }) {
 
   function load() {
     if (!loading) {
+      rebuild();
       loading = (async () => {
         for (const preset of presets) {
           const ready = await latestReadiness(preset);
-          if (ready !== STALE) readyById[preset.id] = ready;
+          if (ready === STALE || readyById[preset.id] === ready) continue;
+          readyById[preset.id] = ready;
+          rebuild();
         }
-        rebuild();
       })();
     }
     return loading;

@@ -209,6 +209,7 @@
     "consent": "Conferma il permesso per questo clip prima",
     "describeWho": "Specifica quale persona sostituire, in base al suo aspetto",
     "loadingRecipes": "Preparazione dello studio",
+    "checkingModels": "Controllo dei file dei modelli. La prima volta può richiedere qualche minuto.",
     "noRecipe": "Questa modalità non è ancora disponibile. Riprova più tardi.",
     "running": "Un'esecuzione è in corso",
     "tooShort": "Questo clip è troppo breve: i clip devono essere almeno 4 s"

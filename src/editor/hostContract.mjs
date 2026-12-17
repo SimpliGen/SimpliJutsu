@@ -30,6 +30,8 @@ export const DROP_UNSUPPORTED = 'drop_unsupported';
  * @property {boolean} cloud  Cloud runs this recipe (the host's cloud offer); the editor
  *   offers a Cloud way out only when this is true and the host has a cloud slot
  * @property {boolean} ready  the local models are ready, so "Run again" may start at once
+ * @property {boolean} [checking]  the host is still finding out whether they are; the
+ *   mode waits (no run, no install) until it knows. Optional: absent means it knows
  */
 
 /**

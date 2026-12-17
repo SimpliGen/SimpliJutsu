@@ -61,6 +61,15 @@ test('the models area is the run button once the models are ready', () => {
   host.dispose();
 });
 
+test('while SimpliGen is still checking the model files the models area is a run button that waits', () => {
+  const { slots, host } = make();
+  const out = html(slots.modelsArea(ctx({ ...people(false), checking: true })));
+  assert.doesNotMatch(out, /simpligen-install-button/, 'no Install while the files are being checked');
+  assert.match(out, /Run on this PC/);
+  assert.match(out, /disabled/);
+  host.dispose();
+});
+
 test('a picture of a person can come from the cast; other modes get nothing', () => {
   const { slots, host } = make();
   const out = html(slots.pictureSources({ mode: 'people', slot: 0, onPick: () => {}, disabled: false }));

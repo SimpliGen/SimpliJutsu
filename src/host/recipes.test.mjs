@@ -21,6 +21,7 @@ test('the three recipes come people, things, motion, never offered in the cloud'
   for (const r of recipes) {
     assert.equal(r.cloud, false);
     assert.equal(r.ready, false);
+    assert.equal(r.checking, true, 'a preset with no readiness answer is still being checked');
   }
 });
 
@@ -78,6 +79,38 @@ test('ready mirrors the preset readiness SimpliGen reports', async () => {
     { presetId: 'simplijutsu-pack:simplijutsu-things', mediaType: 'video' },
     { presetId: 'simplijutsu-pack:simplijutsu-motion', mediaType: 'video' },
   ]);
+});
+
+test('every mode is listed at once and each turns usable when its own check answers', async () => {
+  const pending = new Map();
+  const sg = fakeSg({
+    'presets.readiness': ({ presetId }) => new Promise((resolve) => pending.set(presetId, resolve)),
+  });
+  const store = createRecipesStore({ sg, pack });
+  let heard = 0;
+  store.subscribe(() => { heard += 1; });
+  await settle();
+  const first = store.getSnapshot();
+  assert.equal(first.status, 'ready');
+  assert.deepEqual(first.recipes.map((r) => [r.mode, r.checking, r.ready]), [
+    ['people', true, false], ['things', true, false], ['motion', true, false],
+  ]);
+  pending.get('simplijutsu-pack:simplijutsu-people')({ ready: true, missing: [] });
+  await settle();
+  await settle();
+  const second = store.getSnapshot();
+  assert.deepEqual(second.recipes.map((r) => [r.mode, r.checking, r.ready]), [
+    ['people', false, true], ['things', true, false], ['motion', true, false],
+  ], 'people is usable while things and motion are still being checked');
+  pending.get('simplijutsu-pack:simplijutsu-things')({ ready: false, missing: ['x'] });
+  await settle();
+  await settle();
+  pending.get('simplijutsu-pack:simplijutsu-motion')({ ready: true, missing: [] });
+  await store.load();
+  assert.deepEqual(store.getSnapshot().recipes.map((r) => [r.mode, r.checking, r.ready]), [
+    ['people', false, true], ['things', false, false], ['motion', false, true],
+  ]);
+  assert.ok(heard >= 4, 'subscribers hear the list, then each answer');
 });
 
 test('a readiness that fails reads as not ready, and the store still settles', async () => {

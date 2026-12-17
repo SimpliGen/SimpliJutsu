@@ -209,6 +209,7 @@
     "consent": "Confirm the permission for this clip first",
     "describeWho": "Say which person to replace, by how they look",
     "loadingRecipes": "Getting the studio ready",
+    "checkingModels": "Checking the model files. The first time can take a few minutes.",
     "noRecipe": "This mode is not available yet. Try again later.",
     "running": "A run is going",
     "tooShort": "This clip is too short: clips need at least 4 s"

@@ -6,7 +6,7 @@ import ConsentDialog from './components/ConsentDialog.jsx';
 import ModeCards from './components/ModeCards.jsx';
 import UndoToast from './components/UndoToast.jsx';
 import { MODES, MODE_ORDER } from './model/modes.mjs';
-import { canRun, missingInputs, reasonLine, runAgainPlan, runInputFor, attentionKeys } from './model/selectors.mjs';
+import { canRun, missingInputs, reasonLine, recipeWait, runAgainPlan, runInputFor, attentionKeys } from './model/selectors.mjs';
 import { isTooShortClip } from './model/studioReducer.mjs';
 import { noticeAfterError } from './model/hostErrors.mjs';
 import { announcementFor, leftMsFor, useIncomingClip, useStudioSession, useTakeDeletion } from './useStudioSession.mjs';
@@ -55,9 +55,13 @@ export function noticeFor(kind, t) {
   return { tone: QUIET_NOTICES.has(kind) ? 'info' : 'error', text };
 }
 
-function recipeReason(status, t) {
-  if (status === 'error' || status === 'missing') return t('reason.noRecipe', 'This mode is not available yet. Try again later.');
-  return t('reason.loadingRecipes', 'Getting the studio ready');
+/** The words for a recipeWait key. */
+function recipeWaitText(key, t) {
+  switch (key) {
+    case 'reason.noRecipe': return t('reason.noRecipe', 'This mode is not available yet. Try again later.');
+    case 'reason.checkingModels': return t('reason.checkingModels', 'Checking the model files. The first time can take a few minutes.');
+    default: return t('reason.loadingRecipes', 'Getting the studio ready');
+  }
 }
 
 /**
@@ -95,14 +99,15 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
   }, [runState, announce, t]);
 
   const running = state.screen === 'running';
-  const runDisabled = !recipe || Boolean(starting) || !(state.screen === 'loaded' || state.screen === 'takes') || isTooShortClip(state);
+  const wait = recipeWait(recipe, recipesStatus);
+  const runDisabled = Boolean(wait) || Boolean(starting) || !(state.screen === 'loaded' || state.screen === 'takes') || isTooShortClip(state);
   // A double click must not start two runs: the ref is set before the first await.
   const startingRef = React.useRef(false);
   const localRunRef = React.useRef(null);
   const cloudRunRef = React.useRef(null);
 
   const run = React.useCallback(async (where) => {
-    if (!recipe || startingRef.current) return;
+    if (!recipe || recipe.checking === true || startingRef.current) return;
     // Something missing: mark it amber, start nothing.
     if (missingInputs(state).length) {
       dispatch({ type: 'RUN_ATTEMPTED' });
@@ -225,7 +230,7 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
 
   const line = recipe ? reasonLine(state) : null;
   let reason = null;
-  if (!recipe && state.clip) reason = { tone: 'quiet', text: recipeReason(recipesStatus, t) };
+  if (wait && state.clip) reason = { tone: 'quiet', text: recipeWaitText(wait, t) };
   else if (line) reason = { tone: line.tone, text: reasonText(line.key, t) };
 
   // The amber messages a failed try shows under the pictures and in the sentence field.

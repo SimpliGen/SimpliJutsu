@@ -209,6 +209,7 @@
     "consent": "首先确认此片段的权限",
     "describeWho": "说明要替换的人物，按外观描述",
     "loadingRecipes": "正在准备工作室",
+    "checkingModels": "正在检查模型文件。第一次可能需要几分钟。",
     "noRecipe": "此模式暂不可用。请稍后重试。",
     "running": "运行正在进行",
     "tooShort": "此片段太短：片段需要至少 4 秒"

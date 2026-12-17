@@ -209,6 +209,7 @@
     "consent": "Bestätige zunächst die Berechtigung für diesen Clip",
     "describeWho": "Gib an, welche Person ersetzt werden soll, nach ihrem Aussehen",
     "loadingRecipes": "Studio wird vorbereitet",
+    "checkingModels": "Die Modelldateien werden geprüft. Beim ersten Mal kann das einige Minuten dauern.",
     "noRecipe": "Dieser Modus ist noch nicht verfügbar. Versuchen Sie es später erneut.",
     "running": "Eine Ausführung läuft",
     "tooShort": "Dieser Clip ist zu kurz: Clips müssen mindestens 4 s lang sein"

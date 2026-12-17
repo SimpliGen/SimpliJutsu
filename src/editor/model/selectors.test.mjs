@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialStudioState, studioReducer } from './studioReducer.mjs';
-import { cutsInSelection, stageProblem, attentionKeys, canRun, missingInputs, reasonLine, stepStates, runInputFor, sessionToSave, offersCloud, runAgainPlan } from './selectors.mjs';
+import { cutsInSelection, stageProblem, attentionKeys, canRun, missingInputs, reasonLine, stepStates, runInputFor, sessionToSave, offersCloud, runAgainPlan, recipeWait } from './selectors.mjs';
 
 const clip = (over = {}) => ({ path: 'C:/c.mp4', name: 'c.mp4', seconds: 12, width: 1920, height: 1080, hasAudio: true, cuts: [], ...over });
 const go = (...events) => events.reduce(studioReducer, initialStudioState());
@@ -295,4 +295,16 @@ test('stageProblem: Keep the cuts hides the banner, a run problem comes first, a
 
 test('canRun: a cut in the selection does not block the run', () => {
   assert.equal(canRun(ready(withTrim([5], 0, 10))), true);
+});
+
+// recipeWait
+test('recipeWait: no recipe yet is the studio getting ready, a recipe still checking its models says so', () => {
+  assert.equal(recipeWait(null, 'loading'), 'reason.loadingRecipes');
+  assert.equal(recipeWait(null, 'ready'), 'reason.loadingRecipes');
+  assert.equal(recipeWait(null, 'error'), 'reason.noRecipe');
+  assert.equal(recipeWait(null, 'missing'), 'reason.noRecipe');
+  assert.equal(recipeWait({ id: 'p', ready: false, checking: true }, 'ready'), 'reason.checkingModels');
+  assert.equal(recipeWait({ id: 'p', ready: false, checking: false }, 'ready'), null, 'not installed is the install button, not a wait');
+  assert.equal(recipeWait({ id: 'p', ready: true, checking: false }, 'ready'), null);
+  assert.equal(recipeWait({ id: 'p', ready: true }, 'ready'), null, 'a host that never says checking is never waited on');
 });
