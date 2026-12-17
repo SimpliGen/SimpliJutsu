@@ -122,8 +122,8 @@ test('a run on part of the clip trims it first and submits the cut', async () =>
     engine: 'auto',
     inputs: {
       prompt: 'a knight in silver armour',
-      video: { handle: 'h-clip-cut' },
       references: [{ handle: 'p1', label: 'Picture 1' }, { handle: 'p2', label: 'Picture 2' }],
+      referenceVideos: [{ handle: 'h-clip-cut', soundtrack: 'own', durationSeconds: 7 }],
       switches: { greenScreen: true },
       options: { resolution: '480p', aspectRatio: '16:9', durationSeconds: 7 },
     },
@@ -138,9 +138,18 @@ test('a run on the whole clip submits the clip itself and does not trim', async 
   await actions.startRun(input({ clip: { path: 'h-clip', start: 0, seconds: 12, width: 1080, height: 1920, hasAudio: true } }), 'local');
   assert.equal(sg.callsOf('media.trim').length, 0);
   const [submit] = sg.callsOf('queue.submit');
-  assert.deepEqual(submit.inputs.video, { handle: 'h-clip' });
+  assert.deepEqual(submit.inputs.referenceVideos, [{ handle: 'h-clip', soundtrack: 'own', durationSeconds: 12 }]);
+  assert.equal('video' in submit.inputs, false, 'every mode reads the clip as a reference clip, never the main video');
   assert.equal(submit.inputs.options.aspectRatio, '9:16');
   assert.equal(submit.inputs.options.durationSeconds, 12);
+});
+
+test('a mode that makes a new sound sends the clip without its sound', async () => {
+  const { sg, actions } = setup();
+  await actions.startRun(input({ mode: 'motion', recipeId: 'simplijutsu-motion', pictures: [{ path: 'p1' }] }), 'local');
+  const [submit] = sg.callsOf('queue.submit');
+  assert.equal(submit.presetId, 'simplijutsu-pack:simplijutsu-motion');
+  assert.deepEqual(submit.inputs.referenceVideos, [{ handle: 'h-clip-cut', soundtrack: 'none', durationSeconds: 7 }]);
 });
 
 test('a quality is sent only when the recipe has qualities and the input names one', async () => {

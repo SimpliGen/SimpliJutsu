@@ -401,8 +401,11 @@ export function createRunActions({
         engine: 'auto',
         inputs: {
           prompt: input.sentence,
-          video: { handle: video },
           references: (input.pictures ?? []).map((p, i) => ({ handle: p.path, label: `Picture ${i + 1}` })),
+          // Every mode's workflow reads the clip as a reference clip (ref_video_1, and its sound in
+          // ref_video_audio_1), never as the main video: sent as `video`, the clip was ignored and
+          // a new one was made. A mode that makes a new sound sends the clip without its own.
+          referenceVideos: [{ handle: video, soundtrack: recipe.sound === 'kept' ? 'own' : 'none', durationSeconds: clip.seconds }],
           switches: input.switches ?? {},
           ...(wantsQuality ? { quality: input.quality } : {}),
           options: runOptions(input, recipe),
