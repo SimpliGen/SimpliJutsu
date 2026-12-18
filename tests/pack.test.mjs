@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  checkPack, parseWorkflowTemplate, undeclaredModelFiles, workflowFileProblems, checkPluginWorkflow, PLUGIN_NODE_CLASSES, stepsForQuality,
+  checkPack, parseWorkflowTemplate, injectReferenceSlots, undeclaredModelFiles, workflowFileProblems, checkPluginWorkflow, PLUGIN_NODE_CLASSES, stepsForQuality,
 } from '@simpligen/workflow-core';
 
 const packDir = fileURLToPath(new URL('../packs/', import.meta.url));
@@ -75,5 +75,48 @@ for (const mode of MODES) {
       if (node && typeof node === 'object' && node.class_type) assert.ok(node.class_type in PLUGIN_NODE_CLASSES, node.class_type);
     }
     assert.deepEqual(checkPluginWorkflow(workflow, options).problems, []);
+  });
+}
+
+// A swap keeps the clip's own sound and its length: the result is the clip with someone
+// else in it, so it plays the clip's track, cut to the clip's frames at the clip's own
+// frame rate. H3's own sound is not used (it drifted from the picture).
+for (const mode of ['people', 'things']) {
+  const load = () => parseWorkflowTemplate(readFileSync(fileURLToPath(new URL(`../workflows/video_simplijutsu_${mode}.json`, import.meta.url)), 'utf8'));
+  const nodeAt = (workflow, link) => (Array.isArray(link) ? workflow[link[0]] : undefined);
+  const outputOf = (workflow) => Object.values(workflow).find((n) => n?.class_type === 'CreateVideo');
+
+  test(`${mode}: the result plays the clip's own sound, cut to the clip's length`, () => {
+    const workflow = load();
+    const create = outputOf(workflow);
+    assert.ok(create, 'a CreateVideo node');
+    assert.ok(!Object.values(workflow).some((n) => n?.class_type === 'VAEDecodeAudio'), "H3's own sound is not decoded");
+
+    const sound = nodeAt(workflow, create.inputs.audio);
+    assert.equal(sound?.class_type, 'TrimAudioDuration');
+    assert.deepEqual(sound.inputs.audio, ['sgopt_ref_video_audio_1__load', 0]);
+    assert.match(create.inputs.audio[0], /^sgopt_ref_video_audio_1__/, 'the sound belongs to the clip-sound slot');
+
+    const frames = nodeAt(workflow, create.inputs.images);
+    assert.equal(frames?.class_type, 'ImageFromBatch');
+    assert.equal(frames.inputs.batch_index, 0);
+    assert.deepEqual(frames.inputs.length, ['sgopt_ref_video_1__size', 3], "cut to the clip's frame count");
+
+    assert.deepEqual(create.inputs.fps, ['sgopt_ref_video_1__components', 2], "the clip's own frame rate");
+    const length = workflow.h3_length;
+    assert.ok(Object.values(length.inputs).some((v) => Array.isArray(v) && v[0] === 'sgopt_ref_video_1__size' && v[1] === 3),
+      "the generated length counts the clip's frames");
+  });
+
+  test(`${mode}: a clip without sound gives a result without sound`, () => {
+    const workflow = injectReferenceSlots(load(), ['ref_image_1', 'ref_video_1']);
+    const create = outputOf(workflow);
+    assert.ok(!('audio' in create.inputs));
+    assert.ok(create.inputs.images && create.inputs.fps, 'frames and frame rate still come from the clip');
+    for (const node of Object.values(workflow)) {
+      for (const value of Object.values(node.inputs ?? {})) {
+        if (Array.isArray(value) && typeof value[0] === 'string') assert.ok(value[0] in workflow, `dangling link to ${value[0]}`);
+      }
+    }
   });
 }
