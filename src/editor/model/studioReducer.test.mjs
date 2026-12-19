@@ -549,3 +549,21 @@ test('the snap switch waits while a run goes', () => {
   const running = studioReducer(loaded(), { type: 'RUN_STARTED', takeId: 'g1', where: 'local' });
   assert.equal(studioReducer(running, { type: 'SNAP_TOGGLED' }).settings.snap, true);
 });
+test('a different clip clears the sentences that name something in the clip, and keeps the pictures', () => {
+  const pic = { path: 'C:/kade.png' };
+  let s = go({ type: 'CLIP_LOADED', clip: clip({ seconds: 25 }) }, { type: 'CONSENT_CONFIRMED' },
+    { type: 'PICTURE_SET', slot: 0, picture: pic }, { type: 'SENTENCE_SET', text: 'woman running' },
+    { type: 'MODE_CHANGED', mode: 'things' }, { type: 'SENTENCE_SET', text: 'the white mug becomes this can' },
+    { type: 'MODE_CHANGED', mode: 'motion' }, { type: 'SENTENCE_SET', text: 'a knight in a snowy forest' },
+    { type: 'MODE_CHANGED', mode: 'people' });
+  s = studioReducer(s, { type: 'CLIP_LOADED', clip: clip({ path: 'C:/other.mp4' }) });
+  assert.equal(s.inputs.people.sentence, '');
+  assert.equal(s.inputs.things.sentence, '');
+  assert.equal(s.inputs.motion.sentence, 'a knight in a snowy forest', 'the finished scene does not name the clip');
+  assert.deepEqual(s.inputs.people.pictures, [pic]);
+});
+test('the same clip loaded again keeps the sentences', () => {
+  let s = go({ type: 'CLIP_LOADED', clip: clip() }, { type: 'CONSENT_CONFIRMED' }, { type: 'SENTENCE_SET', text: 'woman running' });
+  s = studioReducer(s, { type: 'CLIP_LOADED', clip: clip() });
+  assert.equal(s.inputs.people.sentence, 'woman running');
+});

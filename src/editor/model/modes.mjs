@@ -10,8 +10,11 @@ const slot = (mode, id, required, showsPerson, fallbackLabel) => Object.freeze({
   showsPerson,
 });
 
-const mode = (id, { fallbackLabel, fallbacks, sound, slots, range, compareStart, greenScreen, vagueSentences = [] }) => Object.freeze({
+const mode = (id, { fallbackLabel, fallbacks, sound, slots, range, compareStart, greenScreen, sentenceNamesClip, vagueSentences = [] }) => Object.freeze({
   id,
+  // The sentence points at something in the clip (who to replace, what changes), so
+  // another clip clears it. A sentence about the new scene carries over.
+  sentenceNamesClip,
   labelKey: `modes.${id}.label`,
   fallbackLabel,
   // The English of the mode's strings, so a missing translation still reads.
@@ -54,6 +57,7 @@ export const MODES = Object.freeze({
     range: { min: 4, max: 30 },
     compareStart: 37,
     greenScreen: true,
+    sentenceNamesClip: true,
     vagueSentences: [
       'people', 'person', 'persons', 'human', 'humans', 'someone', 'somebody', 'anyone', 'anybody',
       'everyone', 'everybody', 'them', 'they', 'him', 'her', 'he', 'she', 'character', 'characters',
@@ -74,6 +78,7 @@ export const MODES = Object.freeze({
     range: { min: 4, max: 30 },
     compareStart: 74,
     greenScreen: false,
+    sentenceNamesClip: true,
   }),
   motion: mode('motion', {
     fallbacks: {
@@ -90,5 +95,6 @@ export const MODES = Object.freeze({
     range: { min: 4, max: 10 },
     compareStart: 50,
     greenScreen: false,
+    sentenceNamesClip: false,
   }),
 });

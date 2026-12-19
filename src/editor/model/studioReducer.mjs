@@ -63,10 +63,20 @@ function setTrim(state, trim) {
   return { ...state, trim: clampTrim(trim, state.clip.seconds, rangeOf(state)) };
 }
 
+// A different clip clears each sentence that names something in the old one: "the
+// woman running" points at nobody in a clip of a woman talking, and the model then
+// swaps nobody. The pictures stay, a character fits any clip.
+function inputsForClip(inputs, previous, next) {
+  if (previous?.path === next.path) return inputs;
+  return Object.fromEntries(Object.entries(inputs).map(([id, current]) =>
+    [id, MODES[id]?.sentenceNamesClip ? { ...current, sentence: '' } : current]));
+}
+
 const onClipLoaded = (state, { clip }) => {
   if (!clip) return state;
   return {
     ...state,
+    inputs: inputsForClip(state.inputs, state.clip, clip),
     screen: 'consent',
     clip: { ...clip, cuts: Array.isArray(clip.cuts) ? [...clip.cuts] : [] },
     trim: initialTrim(clip.seconds, rangeOf(state)),
