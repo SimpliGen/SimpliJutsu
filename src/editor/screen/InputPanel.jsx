@@ -10,6 +10,7 @@ import SettingsFold from '../components/SettingsFold.jsx';
 import RunEstimate from '../components/RunEstimate.jsx';
 import { MODES } from '../model/modes.mjs';
 import { missingInputs, stepStates } from '../model/selectors.mjs';
+import { removeBackgroundLabel, showsRemoveBackground } from '../model/backgroundRemoval.mjs';
 import { partSeconds } from '../model/clipMath.mjs';
 import { thumbFor } from '../model/scrollThumb.mjs';
 
@@ -84,6 +85,9 @@ export default function InputPanel({
   const [{ scrolling, thumb }, onScroll] = useOverlayScroll();
   const picturesTitleId = React.useId();
   const sentenceTitleId = React.useId();
+  // Called on every render (a hook); a host without background removal has no member.
+  const removal = host.useBackgroundRemoval?.() ?? null;
+  const removalLabel = showsRemoveBackground(mode, removal) ? removeBackgroundLabel(removal) : null;
 
   // My characters (the host decides where it applies) sits in the step 1 header, asked
   // for once, for the first slot that shows a person.
@@ -197,6 +201,15 @@ export default function InputPanel({
               ) : (
                 <p className="sj-slots__hint sj-hint">{t(mode.slotHintKey, mode.fallbacks.slotHint)}</p>
               )}
+              {removalLabel ? (
+                <Checkbox
+                  checked={inputs.removeBackground !== false}
+                  disabled={locked}
+                  onChange={(on) => dispatch({ type: 'REMOVE_BACKGROUND_SET', on })}
+                >
+                  {t(removalLabel.key, removalLabel.fallback, removalLabel.vars)}
+                </Checkbox>
+              ) : null}
             </section>
 
             <section className="sj-step" aria-labelledby={sentenceTitleId}>

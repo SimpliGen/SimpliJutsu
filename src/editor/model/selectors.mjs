@@ -134,7 +134,7 @@ function qualityFor(state, recipe) {
 /** The host's run request (Task 5's RunInput) for the current mode and its recipe. */
 export function runInputFor(state, recipe) {
   const mode = MODES[state.mode];
-  const { pictures, sentence, greenScreen } = modeInputs(state);
+  const { pictures, sentence, greenScreen, removeBackground } = modeInputs(state);
   const { clip, trim } = state;
   return {
     mode: state.mode,
@@ -152,6 +152,8 @@ export function runInputFor(state, recipe) {
       .map((p) => (p.characterId ? { path: p.path, characterId: p.characterId } : { path: p.path })),
     sentence: sentence.trim(),
     switches: mode.greenScreen ? { greenScreen: Boolean(greenScreen) } : {},
+    // For the host, never in `switches`: those go to the preset, this cuts the pictures out first.
+    removeBackground: Boolean(mode.removesBackground && removeBackground),
     size: sizeFor(state, recipe),
     quality: qualityFor(state, recipe),
     seed: null,

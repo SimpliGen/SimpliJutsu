@@ -173,6 +173,10 @@
       "stepSentence": "What changes"
     }
   },
+  "notice": {
+    "removeBackgroundDownloadStopped": "The background removal download stopped. Run again to continue it.",
+    "removeBackgroundFailed": "SimpliGen could not remove the background. Turn off Remove background to use the picture as it is."
+  },
   "page": {
     "couldNotOpen": "SimpliJutsu could not open. Close it and open it again."
   },
@@ -180,7 +184,10 @@
     "clipRange": "Clips of {{min}} to {{max}} s",
     "greenScreen": "My clip is on a green screen",
     "label": "Inputs",
-    "lockNote": "Inputs are locked while this runs."
+    "lockNote": "Inputs are locked while this runs.",
+    "removeBackground": "Remove background",
+    "removeBackgroundSize": "Remove background, {{size}} one-time download",
+    "removeBackgroundDownloading": "Remove background, downloading {{percent}}%"
   },
   "picture": {
     "couldNotAdd": "This picture could not be added. Try a PNG, JPG or WebP file."

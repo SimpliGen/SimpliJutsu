@@ -23,6 +23,8 @@ test('slots, ranges, sound, who is shown and green screen follow the spec', () =
   // Every picture of a person asks who is in it, the Second view too (spec, constraint 8).
   assert.deepEqual(MODE_ORDER.map((m) => MODES[m].slots.map((s) => s.showsPerson)), [[true, true], [false, false], [true]]);
   assert.deepEqual(MODE_ORDER.map((m) => MODES[m].greenScreen), [true, false, false]);
+  // People and things send their pictures cut out; motion's picture is the whole new scene.
+  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].removesBackground), [true, true, false]);
   assert.equal(MODES.people.slots[0].labelKey, 'modes.people.slots.character.label');
   assert.equal(MODES.people.slotHintKey, 'modes.people.slotHint');
 });

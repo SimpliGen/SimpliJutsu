@@ -9,6 +9,8 @@
 // source's content is still what was cut. Every call goes through `sg`, so it runs
 // under `node --test` with a fake.
 
+import { BG_DOWNLOAD_FAILED, BG_FAILED } from '../editor/hostContract.mjs';
+
 /** The storage key of the cut-outs kept: `{ [sourceHandle]: { handle, at, identity } }`. */
 export const CACHE_KEY = 'cutOuts';
 /**
@@ -41,8 +43,8 @@ async function readOwnFile(url) {
 
 const hex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-const cutFailed = (cause) => codedError('bg_failed', 'The background could not be removed', cause);
-const downloadFailed = (cause) => codedError('bg_download_failed', 'The background removal download stopped', cause);
+const cutFailed = (cause) => codedError(BG_FAILED, 'The background could not be removed', cause);
+const downloadFailed = (cause) => codedError(BG_DOWNLOAD_FAILED, 'The background removal download stopped', cause);
 
 /** The model state SimpliGen reports, as the editor reads it. */
 function stateOf(view) {

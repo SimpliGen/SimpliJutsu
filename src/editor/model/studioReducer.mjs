@@ -19,8 +19,9 @@ const ALLOWED_WHILE_RUNNING = new Set([
 ]);
 
 // The permission for the people in the pictures is part of the one consent at the clip,
-// so a picture asks nothing of its own.
-const emptyInputs = () => ({ pictures: [], sentence: '', greenScreen: false });
+// so a picture asks nothing of its own. Remove background starts on: a picture's own
+// backdrop leaks into the swap. Only a mode that removes it reads it (runInputFor).
+const emptyInputs = () => ({ pictures: [], sentence: '', greenScreen: false, removeBackground: true });
 
 export function initialStudioState() {
   return {
@@ -131,6 +132,11 @@ const onSentenceSet = (state, { text }) =>
 const onGreenScreenSet = (state, { on }) => {
   if (!MODES[state.mode].greenScreen) return state;
   return withModeInputs(state, () => ({ greenScreen: Boolean(on) }));
+};
+
+const onRemoveBackgroundSet = (state, { on }) => {
+  if (!MODES[state.mode].removesBackground) return state;
+  return withModeInputs(state, () => ({ removeBackground: Boolean(on) }));
 };
 
 /** A clip under 4 s never runs; the selectors ask this too. */
@@ -275,6 +281,8 @@ function restoredInputs(saved) {
       pictures: Array.isArray(m.pictures) ? m.pictures.map((p) => (isObject(p) && typeof p.path === 'string' ? p : null)) : empty.pictures,
       sentence: typeof m.sentence === 'string' ? m.sentence.slice(0, SENTENCE_MAX) : empty.sentence,
       greenScreen: typeof m.greenScreen === 'boolean' ? m.greenScreen : empty.greenScreen,
+      // A session from before the switch restores with it on, like a new one.
+      removeBackground: typeof m.removeBackground === 'boolean' ? m.removeBackground : empty.removeBackground,
     }];
   }));
 }
@@ -325,6 +333,7 @@ const HANDLERS = {
   PICTURE_REMOVED: onPictureRemoved,
   SENTENCE_SET: onSentenceSet,
   GREEN_SCREEN_SET: onGreenScreenSet,
+  REMOVE_BACKGROUND_SET: onRemoveBackgroundSet,
   SETTINGS_TOGGLED: (state) => ({ ...state, settings: { ...state.settings, open: !state.settings.open } }),
   SNAP_TOGGLED: (state) => ({ ...state, settings: { ...state.settings, snap: !state.settings.snap } }),
   // A smaller size is the way out of an out of memory stop, so it clears that.

@@ -14,6 +14,11 @@ export const EDITIONS = Object.freeze(['simpligen', 'free']);
  */
 export const DROP_UNSUPPORTED = 'drop_unsupported';
 
+/** The error code `startRun` rejects with when a picture could not be cut out (no job was queued). */
+export const BG_FAILED = 'bg_failed';
+/** The error code `startRun` rejects with when the background removal model's download stopped. */
+export const BG_DOWNLOAD_FAILED = 'bg_download_failed';
+
 /**
  * @typedef {Object} Recipe
  * @property {string} mode
@@ -53,7 +58,9 @@ export const DROP_UNSUPPORTED = 'drop_unsupported';
  * @property {{path: string, start: number, seconds: number, width: number, height: number, hasAudio: boolean}} clip
  * @property {Array<{path: string, characterId?: string}>} pictures
  * @property {string} sentence
- * @property {{greenScreen?: boolean}} switches
+ * @property {{greenScreen?: boolean}} switches  the preset's own switches
+ * @property {boolean} removeBackground  the host cuts the pictures out first, when it offers
+ *   background removal (useBackgroundRemoval); always false in a mode without it
  * @property {*} size
  * @property {*} quality
  * @property {null} seed
@@ -86,6 +93,9 @@ export const DROP_UNSUPPORTED = 'drop_unsupported';
  * @property {() => Promise<{path: string, name: string} | null>} pickPicture
  * @property {(file: File) => Promise<{path: string, name: string}>} attachPicture  may reject with code DROP_UNSUPPORTED
  * @property {(input: RunInput, where: 'local'|'cloud') => Promise<{takeId: string}>} startRun
+ *   may reject with code BG_FAILED or BG_DOWNLOAD_FAILED when `input.removeBackground` is set.
+ *   The editor calls it straight from the Run click, with no await before it: a host may
+ *   start a download there, which needs the click
  * @property {(takeId: string) => RunState | null} useRun
  * @property {(takeId: string) => Promise<void>} cancelRun  rejects when the run could not be stopped
  * @property {(takeId: string) => Promise<void>} deleteTake
@@ -98,6 +108,10 @@ export const DROP_UNSUPPORTED = 'drop_unsupported';
  *   optional React hook: the latest clip the host handed over (SimpliGen's Send to), `n`
  *   counting hand-overs from 1; the editor loads it like a picked clip (probeClip, then the
  *   consent), waits while a run goes, and loads only the newest when the run ends
+ * @property {() => {offered: boolean, installed: boolean, bytes: number|null, progress: number|null}} [useBackgroundRemoval]
+ *   optional React hook: the host's background removal. `offered` false (or no member at
+ *   all) hides the Remove background switch; `bytes` is the model's one-time download,
+ *   null when unknown; `progress` (0 to 1) is set while that download runs
  * @property {(recipe: Recipe) => void} openGuide
  * @property {{load: () => (object | null), save: (obj: object) => void}} session
  */
