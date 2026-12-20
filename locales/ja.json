@@ -141,7 +141,7 @@
       "missingPicture": "新しいキャラクターの画像を追加",
       "missingSentence": "交換する人物を外見で説明してください",
       "placeholder": "例：ヘッドフォンを着けた女性",
-      "slotHint": "全身、または正面、背面、顔が写った画像。",
+      "slotHint": "背景が無地の全身写真、または正面、背面、顔が写った画像。",
       "slots": {
         "character": {
           "label": "キャラクター"

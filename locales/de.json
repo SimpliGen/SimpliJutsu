@@ -141,7 +141,7 @@
       "missingPicture": "Füge ein Bild des neuen Charakters hinzu",
       "missingSentence": "Sage, welche Person ersetzt werden soll, nach ihrem Aussehen",
       "placeholder": "Zum Beispiel: die Frau mit den Kopfhörern",
-      "slotHint": "Ganzkörper oder ein Blatt mit Vorder-, Rück- und Gesichtsansicht.",
+      "slotHint": "Ganzkörper auf neutralem Hintergrund oder ein Blatt mit Vorder-, Rück- und Gesichtsansicht.",
       "slots": {
         "character": {
           "label": "Charakter"

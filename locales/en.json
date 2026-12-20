@@ -141,7 +141,7 @@
       "missingPicture": "Add a picture of the new character",
       "missingSentence": "Say which person to replace, by how they look",
       "placeholder": "For example: the woman with the headphones",
-      "slotHint": "Full body, or a sheet with front, back and face.",
+      "slotHint": "Full body on a plain background, or a sheet with front, back and face.",
       "slots": {
         "character": {
           "label": "Character"

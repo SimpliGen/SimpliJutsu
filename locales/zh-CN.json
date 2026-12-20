@@ -141,7 +141,7 @@
       "missingPicture": "添加新角色的图片",
       "missingSentence": "说出要替换的人，通过他们的外貌",
       "placeholder": "例如：戴着耳机的女人",
-      "slotHint": "全身照，或包含正面、背面和脸部的图表。",
+      "slotHint": "纯色背景的全身照，或包含正面、背面和脸部的图表。",
       "slots": {
         "character": {
           "label": "角色"

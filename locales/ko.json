@@ -141,7 +141,7 @@
       "missingPicture": "새 캐릭터의 사진을 추가하세요",
       "missingSentence": "대체할 사람을 외모로 지정하세요",
       "placeholder": "예: 헤드폰을 쓴 여자",
-      "slotHint": "전신, 또는 앞모습, 뒷모습, 얼굴이 있는 시트.",
+      "slotHint": "단색 배경의 전신, 또는 앞모습, 뒷모습, 얼굴이 있는 시트.",
       "slots": {
         "character": {
           "label": "캐릭터"

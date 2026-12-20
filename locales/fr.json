@@ -141,7 +141,7 @@
       "missingPicture": "Ajoutez une image du nouveau personnage",
       "missingSentence": "Dites quelle personne remplacer, par son apparence",
       "placeholder": "Par exemple : la femme avec les écouteurs",
-      "slotHint": "Corps entier, ou une feuille avec l'avant, l'arrière et le visage.",
+      "slotHint": "Corps entier sur un fond uni, ou une feuille avec l'avant, l'arrière et le visage.",
       "slots": {
         "character": {
           "label": "Personnage"

@@ -141,7 +141,7 @@
       "missingPicture": "Añade una imagen del nuevo personaje",
       "missingSentence": "Di qué persona reemplazar, por cómo se ven",
       "placeholder": "Por ejemplo: la mujer con los auriculares",
-      "slotHint": "Cuerpo completo, o una hoja con vista frontal, trasera y rostro.",
+      "slotHint": "Cuerpo completo sobre un fondo liso, o una hoja con vista frontal, trasera y rostro.",
       "slots": {
         "character": {
           "label": "Personaje"

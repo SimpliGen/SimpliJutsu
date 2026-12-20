@@ -46,7 +46,7 @@ export const MODES = Object.freeze({
     fallbacks: {
       stepPictures: "New character",
       stepSentence: "Who to replace",
-      slotHint: "Full body, or a sheet with front, back and face.",
+      slotHint: "Full body on a plain background, or a sheet with front, back and face.",
       placeholder: "For example: the woman with the headphones",
       example: "the man in the green cap with the backpack",
       help: "Describe them by what they wear, not by name.",

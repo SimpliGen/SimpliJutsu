@@ -141,7 +141,7 @@
       "missingPicture": "Yeni karakterin bir resmini ekleyin",
       "missingSentence": "Yerine koymak istediğiniz kişiyi görünüşüne göre belirtin",
       "placeholder": "Örneğin: kulaklıklı kadın",
-      "slotHint": "Tam boy, ya da ön, arka ve yüz gösterimi olan bir görsel.",
+      "slotHint": "Düz bir arka planda tam boy, ya da ön, arka ve yüz gösterimi olan bir görsel.",
       "slots": {
         "character": {
           "label": "Karakter"
