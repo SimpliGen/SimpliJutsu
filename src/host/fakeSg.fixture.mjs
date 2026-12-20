@@ -4,7 +4,7 @@
 // what `on` subscribed (`media.backgroundModel` included: `emit` it with the model's state).
 
 const METHODS = {
-  app: ['info', 'ready'],
+  app: ['info', 'ready', 'copyText'],
   ui: ['toast', 'openExternal'],
   storage: ['get', 'set', 'delete', 'writeFile', 'readFile', 'listFiles', 'deleteFile'],
   files: ['pick', 'info'],

@@ -186,6 +186,7 @@
     "pluginUpdated": "SimpliJutsu was just updated. Press Run again.",
     "removeBackgroundDownloadStopped": "The background removal download stopped. Run again to try once more, or turn off Remove background.",
     "removeBackgroundFailed": "SimpliGen could not remove the background. Turn off Remove background to use the picture as it is.",
+    "selected": "Selected, press Ctrl+C",
     "storageFull": "SimpliJutsu's file area is full. Remove old results, then try again.",
     "tooLarge": "This file is too large. Try a smaller one.",
     "tooMany": "That was too many requests at once. Wait a moment, then try again."

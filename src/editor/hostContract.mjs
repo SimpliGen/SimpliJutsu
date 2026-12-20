@@ -21,7 +21,7 @@ export const BG_DOWNLOAD_FAILED = 'bg_download_failed';
 
 /**
  * The codes SimpliGen rejects a call with that a person can act on, taken from the host's
- * own list (the toolkit exports no constants yet). Each has a sentence of its own.
+ * own list. They are written out here because only src/host may import the toolkit. Each has a sentence of its own.
  */
 export const HOST_CODES = Object.freeze({
   BUSY: 'busy',
@@ -129,6 +129,10 @@ export const HOST_CODES = Object.freeze({
  *   optional React hook: the host's background removal. `offered` false (or no member at
  *   all) hides the Remove background switch; `bytes` is the model's one-time download,
  *   null when unknown; `progress` (0 to 1) is set while that download runs
+ * @property {(text: string) => Promise<unknown>} [copyText]
+ *   optional: copy text to the clipboard through the host (a plugin page may not use the
+ *   clipboard itself). Called straight from a click, with no await before it; rejects when
+ *   the host cannot copy, and the editor then tries the clipboard and then selects the text
  * @property {(recipe: Recipe) => void} openGuide
  * @property {{load: () => (object | null), save: (obj: object) => void}} session
  */

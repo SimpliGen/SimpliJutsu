@@ -287,7 +287,7 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
       {state.screen === 'empty' || !state.clip ? (
         <div className="sj-stage">
           <div className="sj-empty">
-            <ClipDropZone onFile={loadClip} onChoose={pickClip} isReading={reading} error={noticeLine} details={shownNotice?.details ?? null} t={t} />
+            <ClipDropZone onFile={loadClip} onChoose={pickClip} isReading={reading} error={noticeLine} details={shownNotice?.details ?? null} onCopy={host.copyText} t={t} />
             <div className="sj-empty__modes">
               <h2 className="sj-empty__title">{t('empty.whatYouCanMake', 'What you can make')}</h2>
               <ModeCards modes={MODE_LIST} onPick={(id) => dispatch({ type: 'MODE_CHANGED', mode: id })} preselected={state.mode} t={t} />

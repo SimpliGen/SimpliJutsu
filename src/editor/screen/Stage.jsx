@@ -210,6 +210,7 @@ export default function Stage({
             onDismiss={onDismissNotice}
             dismissLabel={t('banner.dismiss', 'Dismiss')}
             details={noticeDetails}
+            onCopy={host.copyText}
             t={t}
           />
         ) : null}
@@ -225,6 +226,7 @@ export default function Stage({
           onRunCloud={runCloud}
           onOtherClip={onOtherClip}
           onDismiss={() => dispatch({ type: 'PROBLEM_DISMISSED' })}
+          onCopy={host.copyText}
           t={t}
         />
 

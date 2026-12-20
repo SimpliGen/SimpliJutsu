@@ -186,6 +186,7 @@
     "pluginUpdated": "SimpliJutsu wurde gerade aktualisiert. Klicken Sie erneut auf „Ausführen“.",
     "removeBackgroundDownloadStopped": "Der Download für die Hintergrundentfernung wurde angehalten. Starten Sie erneut, um es noch einmal zu versuchen, oder schalten Sie „Hintergrund entfernen“ aus.",
     "removeBackgroundFailed": "SimpliGen konnte den Hintergrund nicht entfernen. Schalten Sie „Hintergrund entfernen“ aus, um das Bild unverändert zu verwenden.",
+    "selected": "Markiert, drücken Sie Strg+C",
     "storageFull": "Der Dateibereich von SimpliJutsu ist voll. Entfernen Sie alte Ergebnisse und versuchen Sie es dann erneut.",
     "tooLarge": "Diese Datei ist zu groß. Versuchen Sie eine kleinere.",
     "tooMany": "Das waren zu viele Anfragen auf einmal. Warten Sie einen Moment und versuchen Sie es dann erneut."

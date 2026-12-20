@@ -10,7 +10,7 @@ const ICONS = { warning: AlertTriangle, error: AlertCircle };
 // primary one first. `onDismiss` adds the x button (named by `dismissLabel`); a banner
 // that has its own answer, like hard cuts, passes none. Status is said in words, never
 // colour alone. `details` ({ code, message }, with the translator `t`) adds the Details toggle.
-export default function StageBanner({ tone = 'warning', title, body = null, actions = [], onDismiss = null, dismissLabel = 'Dismiss', details = null, t = null }) {
+export default function StageBanner({ tone = 'warning', title, body = null, actions = [], onDismiss = null, dismissLabel = 'Dismiss', details = null, onCopy = null, t = null }) {
   const kind = tone === 'error' ? 'error' : 'warning';
   const Icon = ICONS[kind];
   return (
@@ -19,7 +19,7 @@ export default function StageBanner({ tone = 'warning', title, body = null, acti
       <div className="sj-banner__text">
         <p className="sj-banner__title">{title}</p>
         {body ? <p className="sj-banner__body">{body}</p> : null}
-        {details && t ? <ErrorDetails details={details} t={t} /> : null}
+        {details && t ? <ErrorDetails details={details} onCopy={onCopy} t={t} /> : null}
       </div>
       {actions.length ? (
         <div className="sj-banner__actions">

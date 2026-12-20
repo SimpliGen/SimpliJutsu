@@ -186,6 +186,7 @@
     "pluginUpdated": "SimpliJutsu 刚刚更新。请再次点击运行。",
     "removeBackgroundDownloadStopped": "背景移除的下载已中断。再次运行即可重试，或关闭“移除背景”。",
     "removeBackgroundFailed": "SimpliGen 无法移除背景。关闭“移除背景”即可按原样使用图片。",
+    "selected": "已选中，请按 Ctrl+C",
     "storageFull": "SimpliJutsu 的文件空间已满。请删除旧的结果，然后重试。",
     "tooLarge": "此文件太大。请换一个更小的文件。",
     "tooMany": "同时发出的请求太多。请稍等片刻，然后重试。"
