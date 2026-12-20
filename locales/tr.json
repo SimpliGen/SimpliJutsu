@@ -173,6 +173,10 @@
       "stepSentence": "Ne değişiyor"
     }
   },
+  "notice": {
+    "removeBackgroundDownloadStopped": "Arka plan kaldırma indirmesi durdu. Tekrar denemek için yeniden çalıştırın ya da Arka planı kaldır seçeneğini kapatın.",
+    "removeBackgroundFailed": "SimpliGen arka planı kaldıramadı. Resmi olduğu gibi kullanmak için Arka planı kaldır seçeneğini kapatın."
+  },
   "page": {
     "couldNotOpen": "SimpliJutsu açılamadı. Kapatıp yeniden açın."
   },
@@ -180,7 +184,10 @@
     "clipRange": "{{min}} ile {{max}} s arasında klipler",
     "greenScreen": "Klibim yeşil ekranda",
     "label": "Girdiler",
-    "lockNote": "Bu çalışırken girdiler kilitlenir."
+    "lockNote": "Bu çalışırken girdiler kilitlenir.",
+    "removeBackground": "Arka planı kaldır",
+    "removeBackgroundSize": "Arka planı kaldır, tek seferlik {{size}} indirme",
+    "removeBackgroundDownloading": "Arka planı kaldır, indiriliyor (%{{percent}})"
   },
   "picture": {
     "couldNotAdd": "Bu resim eklenemedi. PNG, JPG veya WebP dosyası deneyin."

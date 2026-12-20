@@ -173,6 +173,10 @@
       "stepSentence": "무엇이 바뀌는가"
     }
   },
+  "notice": {
+    "removeBackgroundDownloadStopped": "배경 제거 다운로드가 중단되었습니다. 다시 실행해 한 번 더 시도하거나 배경 제거를 끄세요.",
+    "removeBackgroundFailed": "SimpliGen에서 배경을 제거하지 못했습니다. 사진을 그대로 사용하려면 배경 제거를 끄세요."
+  },
   "page": {
     "couldNotOpen": "SimpliJutsu를 열 수 없습니다. 닫았다가 다시 여세요."
   },
@@ -180,7 +184,10 @@
     "clipRange": "{{min}}~{{max}} 초의 클립",
     "greenScreen": "내 클립이 그린 스크린에 있습니다",
     "label": "입력",
-    "lockNote": "실행 중에는 입력이 잠깁니다."
+    "lockNote": "실행 중에는 입력이 잠깁니다.",
+    "removeBackground": "배경 제거",
+    "removeBackgroundSize": "배경 제거, 최초 1회 {{size}} 다운로드",
+    "removeBackgroundDownloading": "배경 제거, 다운로드 중 {{percent}}%"
   },
   "picture": {
     "couldNotAdd": "이 사진을 추가할 수 없습니다. PNG, JPG 또는 WebP 파일을 시도해보세요."

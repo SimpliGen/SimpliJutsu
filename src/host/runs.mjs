@@ -5,7 +5,8 @@
 // saved from SimpliGen's Gallery: a plugin page cannot download a file.
 //
 // SimpliGen renders the workflow, the prompt switches and the quality itself, so a
-// run sends only the preset, the files and the options (recipes.mjs runOptions).
+// run sends only the preset, the files and the options (recipes.mjs runOptions). A run
+// that asks for it sends its pictures cut out on light grey (cutOuts.mjs) instead.
 
 import { presetIdOf, runOptions } from './recipes.mjs';
 
@@ -350,6 +351,7 @@ function noCloud() {
  * @param {{urlOf: Function, nameOf: Function, remember: Function}} deps.files
  * @param {(handle: string) => Promise<{seconds: number}>} [deps.shapeOf]  the clip's probed shape
  * @param {(key: string, fallback?: string, vars?: object) => string} deps.t  the page's copy
+ * @param {ReturnType<import('./cutOuts.mjs').createCutOuts>|null} [deps.cutOuts]  background removal, when SimpliGen offers it
  */
 export function createRunActions({
   sg,
@@ -358,6 +360,7 @@ export function createRunActions({
   files,
   shapeOf = (handle) => sg.media.probe({ handle }),
   t,
+  cutOuts = null,
 }) {
   const recipeOf = (id) => recipes.find((r) => r.id === id) ?? null;
 
@@ -374,7 +377,8 @@ export function createRunActions({
 
   return {
     /**
-     * Start a run: cut the clip to the run's window when it is shorter than the clip,
+     * Start a run: cut the pictures out when the run asks for it (bg_download_failed,
+     * bg_failed), cut the clip to the run's window when it is shorter than the clip,
      * then queue ONE job on this PC and watch it.
      * @param {import('../editor/hostContract.mjs').RunInput} input
      * @param {'local'|'cloud'} where
@@ -383,6 +387,16 @@ export function createRunActions({
       if (where !== 'local') throw noCloud();
       const recipe = recipeOf(input?.recipeId);
       if (!recipe) throw new Error(`Unknown recipe: ${input?.recipeId}`);
+      // The model's download is started before anything is awaited: SimpliGen starts it
+      // only from a click, and an await here would lose the Run click's activation.
+      const cutsOut = input.removeBackground === true && Boolean(cutOuts?.getState().offered);
+      const download = cutsOut ? cutOuts.startInstallIfNeeded() : null;
+      let pictures = input.pictures ?? [];
+      if (cutsOut) {
+        await download;
+        const handles = await cutOuts.prepare(pictures.map((p) => p.path));
+        pictures = pictures.map((p, i) => ({ ...p, path: handles[i] }));
+      }
       const { clip } = input;
       let video = clip.path;
       if (await needsTrim(clip)) {
@@ -401,7 +415,7 @@ export function createRunActions({
         engine: 'auto',
         inputs: {
           prompt: input.sentence,
-          references: (input.pictures ?? []).map((p, i) => ({ handle: p.path, label: `Picture ${i + 1}` })),
+          references: pictures.map((p, i) => ({ handle: p.path, label: `Picture ${i + 1}` })),
           // Every mode's workflow reads the clip as a reference clip (ref_video_1, and its sound in
           // ref_video_audio_1), never as the main video: sent as `video`, the clip was ignored and
           // a new one was made. A mode that makes a new sound sends the clip without its own.

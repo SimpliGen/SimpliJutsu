@@ -10,7 +10,7 @@ const slot = (mode, id, required, showsPerson, fallbackLabel) => Object.freeze({
   showsPerson,
 });
 
-const mode = (id, { fallbackLabel, fallbacks, sound, slots, range, compareStart, greenScreen, sentenceNamesClip, vagueSentences = [] }) => Object.freeze({
+const mode = (id, { fallbackLabel, fallbacks, sound, slots, range, compareStart, greenScreen, removesBackground, sentenceNamesClip, vagueSentences = [] }) => Object.freeze({
   id,
   // The sentence points at something in the clip (who to replace, what changes), so
   // another clip clears it. A sentence about the new scene carries over.
@@ -33,6 +33,9 @@ const mode = (id, { fallbackLabel, fallbacks, sound, slots, range, compareStart,
   missingSentenceKey: `modes.${id}.missingSentence`,
   compareStart,
   greenScreen,
+  // The mode's pictures can be sent cut out (the host's background removal). A picture's own
+  // backdrop leaks into a people or things swap; motion's picture is the whole new scene.
+  removesBackground,
   range: Object.freeze(range),
   // Sentences that point at nobody in particular. The model swaps nobody for them,
   // so they count as no sentence yet (Raynold's "people" run, 2026-12-11).
@@ -57,6 +60,7 @@ export const MODES = Object.freeze({
     range: { min: 4, max: 30 },
     compareStart: 37,
     greenScreen: true,
+    removesBackground: true,
     sentenceNamesClip: true,
     vagueSentences: [
       'people', 'person', 'persons', 'human', 'humans', 'someone', 'somebody', 'anyone', 'anybody',
@@ -78,6 +82,7 @@ export const MODES = Object.freeze({
     range: { min: 4, max: 30 },
     compareStart: 74,
     greenScreen: false,
+    removesBackground: true,
     sentenceNamesClip: true,
   }),
   motion: mode('motion', {
@@ -95,6 +100,7 @@ export const MODES = Object.freeze({
     range: { min: 4, max: 10 },
     compareStart: 50,
     greenScreen: false,
+    removesBackground: false,
     sentenceNamesClip: false,
   }),
 });

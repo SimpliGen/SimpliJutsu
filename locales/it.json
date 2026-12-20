@@ -173,6 +173,10 @@
       "stepSentence": "Cosa cambia"
     }
   },
+  "notice": {
+    "removeBackgroundDownloadStopped": "Il download per la rimozione dello sfondo si è interrotto. Esegui di nuovo per riprovare, oppure disattiva Rimuovi lo sfondo.",
+    "removeBackgroundFailed": "SimpliGen non è riuscito a rimuovere lo sfondo. Disattiva Rimuovi lo sfondo per usare la foto così com'è."
+  },
   "page": {
     "couldNotOpen": "Non è stato possibile aprire SimpliJutsu. Chiudilo e aprilo di nuovo."
   },
@@ -180,7 +184,10 @@
     "clipRange": "Clip da {{min}} a {{max}} s",
     "greenScreen": "Il mio clip è su uno schermo verde",
     "label": "Input",
-    "lockNote": "Gli input sono bloccati durante l'esecuzione."
+    "lockNote": "Gli input sono bloccati durante l'esecuzione.",
+    "removeBackground": "Rimuovi lo sfondo",
+    "removeBackgroundSize": "Rimuovi lo sfondo, download una tantum di {{size}}",
+    "removeBackgroundDownloading": "Rimuovi lo sfondo, download in corso ({{percent}}%)"
   },
   "picture": {
     "couldNotAdd": "Questa foto non può essere aggiunta. Prova con un file PNG, JPG o WebP."

@@ -173,6 +173,10 @@
       "stepSentence": "Qué cambia"
     }
   },
+  "notice": {
+    "removeBackgroundDownloadStopped": "La descarga para quitar el fondo se detuvo. Vuelve a ejecutar para intentarlo de nuevo, o desactiva Quitar el fondo.",
+    "removeBackgroundFailed": "SimpliGen no pudo quitar el fondo. Desactiva Quitar el fondo para usar la imagen tal como está."
+  },
   "page": {
     "couldNotOpen": "SimpliJutsu no se pudo abrir. Ciérralo y vuelve a abrirlo."
   },
@@ -180,7 +184,10 @@
     "clipRange": "Clips de {{min}} a {{max}} s",
     "greenScreen": "Mi clip está en fondo verde",
     "label": "Entradas",
-    "lockNote": "Las entradas están bloqueadas mientras se ejecuta."
+    "lockNote": "Las entradas están bloqueadas mientras se ejecuta.",
+    "removeBackground": "Quitar el fondo",
+    "removeBackgroundSize": "Quitar el fondo, descarga única de {{size}}",
+    "removeBackgroundDownloading": "Quitar el fondo, descargando ({{percent}} %)"
   },
   "picture": {
     "couldNotAdd": "Esta imagen no se pudo añadir. Prueba con un archivo PNG, JPG o WebP."

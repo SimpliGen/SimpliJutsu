@@ -111,6 +111,7 @@ test('run input: the people run carries the clip, filled pictures, trimmed sente
     pictures: [{ path: 'C:/p.png' }, { path: 'C:/back.png', characterId: 'ch-7' }],
     sentence: 'the man in the green cap',
     switches: { greenScreen: true },
+    removeBackground: true,
     size: 0,
     quality: 'full',
     seed: null,
@@ -126,6 +127,26 @@ test('run input: a hole in the slots is skipped, so pictures are only the filled
 test('run input: a mode without green screen carries no switches', () => {
   const s = studioReducer(loaded(), { type: 'MODE_CHANGED', mode: 'things' });
   assert.deepEqual(runInputFor(s, recipe({ mode: 'things', id: 'simplijutsu:swap-thing' })).switches, {});
+});
+test('run input: people and things remove the background by default, and not once it is switched off', () => {
+  assert.equal(runInputFor(ready(), recipe()).removeBackground, true);
+  const off = studioReducer(ready(), { type: 'REMOVE_BACKGROUND_SET', on: false });
+  assert.equal(runInputFor(off, recipe()).removeBackground, false);
+  const things = studioReducer(loaded(), { type: 'MODE_CHANGED', mode: 'things' });
+  assert.equal(runInputFor(things, recipe({ mode: 'things', id: 'simplijutsu:swap-thing' })).removeBackground, true);
+});
+test('run input: motion never removes the background', () => {
+  const motion = studioReducer(loaded(), { type: 'MODE_CHANGED', mode: 'motion' });
+  const input = runInputFor(motion, recipe({ mode: 'motion', id: 'simplijutsu:motion' }));
+  assert.equal(input.removeBackground, false);
+  const restored = studioReducer(initialStudioState(), { type: 'SESSION_RESTORED', state: { ...motion, inputs: { motion: { removeBackground: true } } } });
+  assert.equal(runInputFor(restored, recipe({ mode: 'motion', id: 'simplijutsu:motion' })).removeBackground, false);
+});
+test('run input: Remove background is never a preset switch', () => {
+  for (const mode of ['people', 'things', 'motion']) {
+    const s = studioReducer(loaded(), { type: 'MODE_CHANGED', mode });
+    assert.equal('removeBackground' in runInputFor(s, recipe({ mode })).switches, false, mode);
+  }
 });
 test('run input: chosen size and quality win, and fall back when the recipe does not offer them', () => {
   const s = go({ type: 'CLIP_LOADED', clip: clip() }, { type: 'CONSENT_CONFIRMED' },

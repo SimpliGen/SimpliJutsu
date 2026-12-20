@@ -1,6 +1,6 @@
 // SimpliJutsu's host inside SimpliGen: the editor's Host contract (hostContract.mjs)
 // over the plugin toolkit. This file only composes the modules beside it (recipes,
-// clips, runs, estimate, session, incoming clip) and adds the four React hooks, each a thin
+// clips, runs, estimate, session, incoming clip, cut-outs) and adds the React hooks, each a thin
 // useSyncExternalStore over one of their stores. Every call to SimpliGen goes
 // through `sg`, which has the shape of the toolkit's `simpligen` object, so the
 // whole host runs under `node --test` with a fake.
@@ -13,6 +13,7 @@ import { createRunStore, createRunActions } from './runs.mjs';
 import { createEstimateStore, estimateKey } from './estimate.mjs';
 import { createSession } from './session.mjs';
 import { createIncomingClip } from './incomingClip.mjs';
+import { createCutOuts } from './cutOuts.mjs';
 
 /**
  * @param {object} deps
@@ -24,7 +25,7 @@ import { createIncomingClip } from './incomingClip.mjs';
  * @param {() => void} [deps.onDropRefused]    tell the user a dropped file cannot be used
  * @param {(guide: string) => void} [deps.openGuidePanel]
  * @param {string|null} [deps.baseHref]       the page's address (default: location.href)
- * @returns {import('../editor/hostContract.mjs').Host & {clipStrip: Function, useIncomingClip: Function, pickCharacterPicture: Function, dispose: () => void}}
+ * @returns {import('../editor/hostContract.mjs').Host & {clipStrip: Function, useIncomingClip: Function, pickCharacterPicture: Function, useBackgroundRemoval: Function, dispose: () => void}}
  */
 export function createSimpliGenHost({
   sg,
@@ -41,6 +42,7 @@ export function createSimpliGenHost({
   const incoming = createIncomingClip({ sg, files });
   const recipesStore = createRecipesStore({ sg, pack });
   const runs = createRunStore({ sg, files });
+  const cutOuts = createCutOuts({ sg });
   const runActions = createRunActions({
     sg,
     recipes: recipesFromPack(pack),
@@ -48,6 +50,7 @@ export function createSimpliGenHost({
     files,
     shapeOf: clips.shapeOf,
     t: (key, fallback, vars) => translator.t(key, fallback, vars),
+    cutOuts,
   });
   const estimates = createEstimateStore({ sg });
   const savedSession = createSession({ initial: session?.initial ?? null, storage: sg.storage });
@@ -88,6 +91,14 @@ export function createSimpliGenHost({
       return state;
     },
 
+    /**
+     * Background removal's state: { offered, installed, bytes, progress }. `offered` is
+     * false on a SimpliGen without it; `progress` (0 to 1) is set while the model downloads.
+     */
+    useBackgroundRemoval() {
+      return React.useSyncExternalStore(cutOuts.subscribe, cutOuts.getState);
+    },
+
     useEstimate(input, recipe) {
       const key = estimateKey(input, recipe);
       const estimate = React.useSyncExternalStore(estimates.subscribe, () => estimates.get(key));
@@ -109,6 +120,7 @@ export function createSimpliGenHost({
       recipesStore.dispose();
       incoming.dispose();
       runs.dispose();
+      cutOuts.dispose();
       savedSession.flush();
     },
   };

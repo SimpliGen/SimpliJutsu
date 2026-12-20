@@ -173,6 +173,10 @@
       "stepSentence": "发生了什么变化"
     }
   },
+  "notice": {
+    "removeBackgroundDownloadStopped": "背景移除的下载已中断。再次运行即可重试，或关闭“移除背景”。",
+    "removeBackgroundFailed": "SimpliGen 无法移除背景。关闭“移除背景”即可按原样使用图片。"
+  },
   "page": {
     "couldNotOpen": "SimpliJutsu 无法打开。请关闭后重新打开。"
   },
@@ -180,7 +184,10 @@
     "clipRange": "{{min}} 到 {{max}} 秒的片段",
     "greenScreen": "我的片段在绿屏上",
     "label": "输入",
-    "lockNote": "运行时输入已锁定。"
+    "lockNote": "运行时输入已锁定。",
+    "removeBackground": "移除背景",
+    "removeBackgroundSize": "移除背景（需一次性下载 {{size}}）",
+    "removeBackgroundDownloading": "移除背景（正在下载 {{percent}}%）"
   },
   "picture": {
     "couldNotAdd": "无法添加此图片。请尝试 PNG、JPG 或 WebP 文件。"

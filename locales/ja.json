@@ -173,6 +173,10 @@
       "stepSentence": "変わる部分"
     }
   },
+  "notice": {
+    "removeBackgroundDownloadStopped": "背景削除のダウンロードが中断されました。もう一度実行して再試行するか、「背景を削除」をオフにしてください",
+    "removeBackgroundFailed": "SimpliGen で背景を削除できませんでした。画像をそのまま使うには「背景を削除」をオフにしてください"
+  },
   "page": {
     "couldNotOpen": "SimpliJutsuを開けませんでした。閉じてからもう一度開いてください。"
   },
@@ -180,7 +184,10 @@
     "clipRange": "{{min}}～{{max}}秒のクリップ",
     "greenScreen": "クリップはグリーンスクリーン上にあります",
     "label": "入力",
-    "lockNote": "実行中は入力がロックされます"
+    "lockNote": "実行中は入力がロックされます",
+    "removeBackground": "背景を削除",
+    "removeBackgroundSize": "背景を削除（初回のみ {{size}} のダウンロード）",
+    "removeBackgroundDownloading": "背景を削除（ダウンロード中 {{percent}}%）"
   },
   "picture": {
     "couldNotAdd": "この画像は追加できません。PNG、JPG、またはWebPファイルを試してください"

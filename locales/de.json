@@ -173,6 +173,10 @@
       "stepSentence": "Was sich ändert"
     }
   },
+  "notice": {
+    "removeBackgroundDownloadStopped": "Der Download für die Hintergrundentfernung wurde angehalten. Starten Sie erneut, um es noch einmal zu versuchen, oder schalten Sie „Hintergrund entfernen“ aus.",
+    "removeBackgroundFailed": "SimpliGen konnte den Hintergrund nicht entfernen. Schalten Sie „Hintergrund entfernen“ aus, um das Bild unverändert zu verwenden."
+  },
   "page": {
     "couldNotOpen": "SimpliJutsu konnte nicht geöffnet werden. Schließen Sie es und öffnen Sie es erneut."
   },
@@ -180,7 +184,10 @@
     "clipRange": "Clips von {{min}} bis {{max}} s",
     "greenScreen": "Mein Clip ist vor grünem Hintergrund",
     "label": "Eingaben",
-    "lockNote": "Eingaben sind gesperrt, während dies läuft."
+    "lockNote": "Eingaben sind gesperrt, während dies läuft.",
+    "removeBackground": "Hintergrund entfernen",
+    "removeBackgroundSize": "Hintergrund entfernen, einmaliger Download ({{size}})",
+    "removeBackgroundDownloading": "Hintergrund entfernen, Download läuft ({{percent}} %)"
   },
   "picture": {
     "couldNotAdd": "Dieses Bild konnte nicht hinzugefügt werden. Versuchen Sie eine PNG-, JPG- oder WebP-Datei."

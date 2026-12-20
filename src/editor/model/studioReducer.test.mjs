@@ -98,9 +98,9 @@ test('state 1, empty: the studio opens with no clip and a fresh state', () => {
     clip: null,
     trim: null,
     inputs: {
-      people: { pictures: [], sentence: '', greenScreen: false },
-      things: { pictures: [], sentence: '', greenScreen: false },
-      motion: { pictures: [], sentence: '', greenScreen: false },
+      people: { pictures: [], sentence: '', greenScreen: false, removeBackground: true },
+      things: { pictures: [], sentence: '', greenScreen: false, removeBackground: true },
+      motion: { pictures: [], sentence: '', greenScreen: false, removeBackground: true },
     },
     settings: { open: false, size: null, quality: null, snap: true },
     attempted: false,
@@ -266,7 +266,7 @@ test('there is no per picture likeness answer any more: the consent at the clip 
 test('a saved session with an old likeness answer restores without it', () => {
   const saved = { ...savedTakes(), inputs: { people: { pictures: [], likeness: { 0: 'madeUp' }, sentence: 'the man', greenScreen: false } } };
   const s = studioReducer(initialStudioState(), { type: 'SESSION_RESTORED', state: saved });
-  assert.deepEqual(s.inputs.people, { pictures: [], sentence: 'the man', greenScreen: false });
+  assert.deepEqual(s.inputs.people, { pictures: [], sentence: 'the man', greenScreen: false, removeBackground: true });
 });
 test('the sentence is cut at 500 characters', () => {
   const s = studioReducer(loaded(), { type: 'SENTENCE_SET', text: 'a'.repeat(620) });
@@ -277,6 +277,30 @@ test('green screen is a Person switch only', () => {
   assert.equal(s.inputs.people.greenScreen, true);
   const things = studioReducer(s, { type: 'MODE_CHANGED', mode: 'things' });
   assert.equal(studioReducer(things, { type: 'GREEN_SCREEN_SET', on: true }), things);
+});
+test('a new people state removes the background', () => {
+  assert.equal(initialStudioState().inputs.people.removeBackground, true);
+  assert.equal(loaded().inputs.things.removeBackground, true);
+});
+test('Remove background is a switch of the modes that remove it, kept per mode', () => {
+  const off = studioReducer(loaded(), { type: 'REMOVE_BACKGROUND_SET', on: false });
+  assert.equal(off.inputs.people.removeBackground, false);
+  assert.equal(off.inputs.things.removeBackground, true, 'the other modes keep their own');
+  const on = studioReducer(off, { type: 'REMOVE_BACKGROUND_SET', on: true });
+  assert.equal(on.inputs.people.removeBackground, true);
+  const motion = studioReducer(loaded(), { type: 'MODE_CHANGED', mode: 'motion' });
+  assert.equal(studioReducer(motion, { type: 'REMOVE_BACKGROUND_SET', on: false }), motion);
+});
+test('Remove background waits while a run goes', () => {
+  const running = studioReducer(loaded(), { type: 'RUN_STARTED', takeId: 'g1', where: 'local' });
+  assert.equal(studioReducer(running, { type: 'REMOVE_BACKGROUND_SET', on: false }), running);
+});
+test('a saved session keeps Remove background, and one without the field restores it on', () => {
+  const kept = restore({ ...savedTakes(), inputs: { people: { pictures: [], sentence: '', greenScreen: false, removeBackground: false } } });
+  assert.equal(kept.inputs.people.removeBackground, false);
+  const older = restore({ ...savedTakes(), inputs: { people: { pictures: [], sentence: 'the man', greenScreen: true } } });
+  assert.equal(older.inputs.people.removeBackground, true);
+  assert.equal(older.inputs.motion.removeBackground, true);
 });
 test('an unknown mode is refused', () => {
   const s = loaded();
@@ -435,7 +459,7 @@ test('a restored running session stays running and can be cancelled', () => {
 test('a restore with inputs for one mode fills the other modes, and switching mode still works', () => {
   const saved = { ...savedTakes(), inputs: { people: { pictures: [], sentence: 'the man', greenScreen: false } } };
   let s = restore(saved);
-  assert.deepEqual(s.inputs.things, { pictures: [], sentence: '', greenScreen: false });
+  assert.deepEqual(s.inputs.things, { pictures: [], sentence: '', greenScreen: false, removeBackground: true });
   assert.equal(s.inputs.people.sentence, 'the man');
   s = studioReducer(s, { type: 'MODE_CHANGED', mode: 'things' });
   assert.deepEqual(missingInputs(s), ['picture', 'sentence']);
@@ -444,13 +468,13 @@ test('a restore with inputs for one mode fills the other modes, and switching mo
 test('a restore with a mode missing fields fills them from the empty mode', () => {
   const saved = { ...savedTakes(), inputs: { people: { sentence: 'the man' } } };
   const s = restore(saved);
-  assert.deepEqual(s.inputs.people, { pictures: [], sentence: 'the man', greenScreen: false });
+  assert.deepEqual(s.inputs.people, { pictures: [], sentence: 'the man', greenScreen: false, removeBackground: true });
   assert.deepEqual(missingInputs(s), ['picture']);
 });
 test('a restore with fields of the wrong type takes the empty values for them', () => {
-  const saved = { ...savedTakes(), inputs: { people: { pictures: 'x', sentence: 5, greenScreen: 'yes' } } };
+  const saved = { ...savedTakes(), inputs: { people: { pictures: 'x', sentence: 5, greenScreen: 'yes', removeBackground: 'no' } } };
   const s = restore(saved);
-  assert.deepEqual(s.inputs.people, { pictures: [], sentence: '', greenScreen: false });
+  assert.deepEqual(s.inputs.people, { pictures: [], sentence: '', greenScreen: false, removeBackground: true });
 });
 test('a restore drops takes that are not { id, path }', () => {
   const saved = { ...savedTakes(), takes: [{ id: 'g1', path: 'C:/g1.mp4', where: 'local', mode: 'people', kept: true }, null, { id: 'g2' }, 'g3'] };

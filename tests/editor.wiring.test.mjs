@@ -100,3 +100,24 @@ test('a file dropped on the empty screen still goes to the host, which refuses i
   assert.equal(calls.pickClip, 0);
   assert.deepEqual(calls.probeClip, [dropped]);
 });
+
+const vars = (text, v = {}) => text.replace(/\{\{(\w+)\}\}/g, (_, k) => String(v[k] ?? ''));
+const tWithVars = (key, fallback, v) => vars(fallback ?? key, v);
+
+test('the Remove background switch shows its download size, and only on a host that offers it', () => {
+  const removal = { offered: true, installed: false, bytes: 972666916, progress: null };
+  const { host } = fakeHost({ t: tWithVars, useBackgroundRemoval: () => removal });
+  const out = server.renderToStaticMarkup(React.createElement(SimpliJutsuEditor, { host }));
+  assert.match(out, /Remove background, 973 MB one-time download/);
+  assert.match(out, /type="checkbox"[^>]*checked=""/, 'on by default');
+
+  const older = fakeHost({ t: tWithVars }).host;
+  assert.doesNotMatch(server.renderToStaticMarkup(React.createElement(SimpliJutsuEditor, { host: older })), /Remove background/);
+  const notOffered = fakeHost({ t: tWithVars, useBackgroundRemoval: () => ({ ...removal, offered: false }) }).host;
+  assert.doesNotMatch(server.renderToStaticMarkup(React.createElement(SimpliJutsuEditor, { host: notOffered })), /Remove background/);
+});
+
+test('while the model downloads the switch says how far', () => {
+  const { host } = fakeHost({ t: tWithVars, useBackgroundRemoval: () => ({ offered: true, installed: false, bytes: 972666916, progress: 0.426 }) });
+  assert.match(server.renderToStaticMarkup(React.createElement(SimpliJutsuEditor, { host })), /Remove background, downloading 42%/);
+});

@@ -41,6 +41,8 @@ function noticeText(kind, t) {
     case 'clipRead': return t('clip.couldNotRead', 'This clip could not be read. Try an MP4 or MOV file.');
     case 'picture': return t('picture.couldNotAdd', 'This picture could not be added. Try a PNG, JPG or WebP file.');
     case 'cancelFailed': return t('run.couldNotStop', 'The run could not be stopped. Try the Queue.');
+    case 'removeBackgroundFailed': return t('notice.removeBackgroundFailed', 'SimpliGen could not remove the background. Turn off Remove background to use the picture as it is.');
+    case 'removeBackgroundDownloadStopped': return t('notice.removeBackgroundDownloadStopped', 'The background removal download stopped. Run again to try once more, or turn off Remove background.');
     default: return null;
   }
 }
@@ -124,7 +126,7 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
     } catch (err) {
       // The error banner (role="alert") says it; the live region stays quiet.
       console.error('[simplijutsu] the run could not start', err);
-      setNotice('runStart');
+      setNotice(noticeAfterError('runStart', err));
     } finally {
       startingRef.current = false;
       setStarting(null);
