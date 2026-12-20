@@ -174,7 +174,7 @@
     }
   },
   "notice": {
-    "removeBackgroundDownloadStopped": "Il download per la rimozione dello sfondo si è interrotto. Esegui di nuovo per riprenderlo.",
+    "removeBackgroundDownloadStopped": "Il download per la rimozione dello sfondo si è interrotto. Esegui di nuovo per riprovare, oppure disattiva Rimuovi lo sfondo.",
     "removeBackgroundFailed": "SimpliGen non è riuscito a rimuovere lo sfondo. Disattiva Rimuovi lo sfondo per usare la foto così com'è."
   },
   "page": {

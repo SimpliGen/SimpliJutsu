@@ -14,7 +14,7 @@ const sha = (text) => `sha256:${createHash('sha256').update(text).digest('hex')}
  * A fake whose storage keeps what is set, and whose cut-out of `p` is `p-bg`. A picture's
  * content is `contents[handle]`, else its handle; `readFile` reads it by its url.
  */
-function setup(answers = {}, { stored = null, contents = {}, readFile } = {}) {
+function setup(answers = {}, { stored = null, contents = {}, readFile, waits = [] } = {}) {
   const memory = new Map(stored ? [[CACHE_KEY, stored]] : []);
   let clock = 1000;
   const sg = fakeSg({
@@ -28,8 +28,10 @@ function setup(answers = {}, { stored = null, contents = {}, readFile } = {}) {
     ...answers,
   });
   const read = readFile ?? (async (url) => new TextEncoder().encode(contents[url.split('/').pop()] ?? url.split('/').pop()));
-  const cutOuts = createCutOuts({ sg, now: () => { clock += 1; return clock; }, readFile: read });
-  return { sg, cutOuts, cache: () => memory.get(CACHE_KEY) ?? null };
+  // The wait before a busy cut is asked again: recorded, never slept.
+  const wait = async (ms) => { waits.push(ms); };
+  const cutOuts = createCutOuts({ sg, now: () => { clock += 1; return clock; }, readFile: read, wait });
+  return { sg, cutOuts, waits, cache: () => memory.get(CACHE_KEY) ?? null };
 }
 
 /** Read the model state once and let SimpliGen's answer land. */
@@ -187,18 +189,87 @@ test('the cache keeps 50 and gives the rest back', async () => {
   assert.ok(methods.lastIndexOf('media.removeBackground') < methods.indexOf('media.delete'), 'no delete while a cut runs (busy)');
 });
 
-test('a cut that fails rejects bg_failed, busy included, and the cut-outs made are kept', async () => {
-  for (const code of ['busy', 'media_failed', 'model_missing']) {
-    const { sg, cutOuts, cache } = setup({
+test('a cut that fails rejects bg_failed, and the cut-outs made are kept', async () => {
+  for (const code of ['media_failed', 'model_missing', 'bad_args']) {
+    const { sg, cutOuts, cache, waits } = setup({
       'media.removeBackground': ({ handle }) => {
         if (handle === 'p2') throw toolkitError(code);
         return { handle: `${handle}-bg`, name: 'cutout.png', kind: 'image', url: 'u' };
       },
     });
     await assert.rejects(cutOuts.prepare(['p1', 'p2']), (err) => err.code === 'bg_failed' && err.cause?.code === code);
-    assert.equal(sg.callsOf('media.removeBackground').length, 2, 'never asked again in a loop');
+    assert.equal(sg.callsOf('media.removeBackground').length, 2, 'never asked again');
+    assert.deepEqual(waits, []);
     assert.equal(cache().p1.handle, 'p1-bg');
   }
+});
+
+test('a busy cut is asked once more after a wait', async () => {
+  let busy = 1;
+  const { sg, cutOuts, waits } = setup({
+    'media.removeBackground': ({ handle }) => {
+      if (handle === 'p2' && busy > 0) { busy -= 1; throw toolkitError('busy'); }
+      return { handle: `${handle}-bg`, name: 'cutout.png', kind: 'image', url: 'u' };
+    },
+  });
+  assert.deepEqual(await cutOuts.prepare(['p1', 'p2']), ['p1-bg', 'p2-bg']);
+  assert.deepEqual(sg.callsOf('media.removeBackground'), [{ handle: 'p1' }, { handle: 'p2' }, { handle: 'p2' }]);
+  assert.equal(waits.length, 1);
+  assert.ok(waits[0] > 0);
+});
+
+test('a cut that is busy twice rejects bg_failed and the cut-outs made are kept', async () => {
+  const { sg, cutOuts, cache, waits } = setup({
+    'media.removeBackground': ({ handle }) => {
+      if (handle === 'p2') throw toolkitError('busy');
+      return { handle: `${handle}-bg`, name: 'cutout.png', kind: 'image', url: 'u' };
+    },
+  });
+  await assert.rejects(cutOuts.prepare(['p1', 'p2']), (err) => err.code === 'bg_failed' && err.cause?.code === 'busy');
+  assert.deepEqual(sg.callsOf('media.removeBackground'), [{ handle: 'p1' }, { handle: 'p2' }, { handle: 'p2' }]);
+  assert.equal(waits.length, 1);
+  assert.equal(cache().p1.handle, 'p1-bg');
+});
+
+test('a full file area gives back the oldest cut-outs, never this run\'s, and cuts once more', async () => {
+  const stored = {
+    old1: { handle: 'old1-bg', at: 1, identity: sha('old1') },
+    'retired:old2-bg': { handle: 'old2-bg', at: 2, identity: null },
+    old3: { handle: 'old3-bg', at: 3, identity: sha('old3') },
+    old4: { handle: 'old4-bg', at: 4, identity: sha('old4') },
+  };
+  let full = 1;
+  const { sg, cutOuts, cache, waits } = setup({
+    'media.removeBackground': ({ handle }) => {
+      if (handle === 'p2' && full > 0) { full -= 1; throw toolkitError('storage_full'); }
+      return { handle: `${handle}-bg`, name: 'cutout.png', kind: 'image', url: 'u' };
+    },
+  }, { stored });
+  assert.deepEqual(await cutOuts.prepare(['p1', 'p2']), ['p1-bg', 'p2-bg']);
+  // Four older entries besides this run's p1: the older half goes, oldest first.
+  assert.deepEqual(sg.callsOf('media.delete'), [{ handle: 'old1-bg' }, { handle: 'old2-bg' }]);
+  assert.deepEqual(sg.callsOf('media.removeBackground'), [{ handle: 'p1' }, { handle: 'p2' }, { handle: 'p2' }]);
+  assert.deepEqual(Object.keys(cache()).sort(), ['old3', 'old4', 'p1', 'p2']);
+  assert.deepEqual(waits, []);
+});
+
+test('a file area full twice, or with nothing to give back, rejects bg_failed', async () => {
+  const fullAlways = {
+    'media.removeBackground': ({ handle }) => {
+      if (handle === 'p2') throw toolkitError('storage_full');
+      return { handle: `${handle}-bg`, name: 'cutout.png', kind: 'image', url: 'u' };
+    },
+  };
+  const twice = setup(fullAlways, { stored: { old1: { handle: 'old1-bg', at: 1, identity: sha('old1') } } });
+  await assert.rejects(twice.cutOuts.prepare(['p1', 'p2']), (err) => err.code === 'bg_failed' && err.cause?.code === 'storage_full');
+  assert.equal(twice.sg.callsOf('media.removeBackground').length, 3, 'asked once more, then not again');
+  assert.deepEqual(twice.sg.callsOf('media.delete'), [{ handle: 'old1-bg' }]);
+  assert.equal(twice.cache().p1.handle, 'p1-bg', 'this run\'s cut-out is kept');
+
+  const nothing = setup(fullAlways);
+  await assert.rejects(nothing.cutOuts.prepare(['p1', 'p2']), (err) => err.code === 'bg_failed' && err.cause?.code === 'storage_full');
+  assert.equal(nothing.sg.callsOf('media.removeBackground').length, 2, 'nothing given back, so not asked again');
+  assert.equal(nothing.sg.callsOf('media.delete').length, 0);
 });
 
 test('a cache that cannot be written does not stop the cuts', async () => {

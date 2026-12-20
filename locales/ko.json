@@ -174,7 +174,7 @@
     }
   },
   "notice": {
-    "removeBackgroundDownloadStopped": "배경 제거 다운로드가 중단되었습니다. 다시 실행하면 이어서 다운로드합니다.",
+    "removeBackgroundDownloadStopped": "배경 제거 다운로드가 중단되었습니다. 다시 실행해 한 번 더 시도하거나 배경 제거를 끄세요.",
     "removeBackgroundFailed": "SimpliGen에서 배경을 제거하지 못했습니다. 사진을 그대로 사용하려면 배경 제거를 끄세요."
   },
   "page": {

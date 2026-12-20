@@ -174,7 +174,7 @@
     }
   },
   "notice": {
-    "removeBackgroundDownloadStopped": "背景移除的下载已中断。再次运行即可继续下载。",
+    "removeBackgroundDownloadStopped": "背景移除的下载已中断。再次运行即可重试，或关闭“移除背景”。",
     "removeBackgroundFailed": "SimpliGen 无法移除背景。关闭“移除背景”即可按原样使用图片。"
   },
   "page": {

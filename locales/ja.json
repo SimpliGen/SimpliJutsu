@@ -174,7 +174,7 @@
     }
   },
   "notice": {
-    "removeBackgroundDownloadStopped": "背景削除のダウンロードが中断されました。もう一度実行すると続きから再開します",
+    "removeBackgroundDownloadStopped": "背景削除のダウンロードが中断されました。もう一度実行して再試行するか、「背景を削除」をオフにしてください",
     "removeBackgroundFailed": "SimpliGen で背景を削除できませんでした。画像をそのまま使うには「背景を削除」をオフにしてください"
   },
   "page": {

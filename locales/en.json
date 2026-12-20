@@ -174,7 +174,7 @@
     }
   },
   "notice": {
-    "removeBackgroundDownloadStopped": "The background removal download stopped. Run again to continue it.",
+    "removeBackgroundDownloadStopped": "The background removal download stopped. Run again to try once more, or turn off Remove background.",
     "removeBackgroundFailed": "SimpliGen could not remove the background. Turn off Remove background to use the picture as it is."
   },
   "page": {

@@ -21,6 +21,15 @@ const RETIRED = 'retired:';
 /** The most cut-outs kept; the oldest beyond this are given back. */
 export const CACHE_LIMIT = 50;
 
+/**
+ * How long to wait before a cut SimpliGen answered busy is asked once more. Busy means
+ * another media call of this plugin is running (a filmstrip or a probe of a clip just
+ * loaded), which ends in moments.
+ */
+export const BUSY_RETRY_MS = 1500;
+/** The share of the older cut-outs given back when the plugin's file area is full. */
+const FULL_GIVE_BACK_SHARE = 0.5;
+
 /** What a SimpliGen without background removal answers: then it is not offered, for good. */
 const NOT_OFFERED = new Set(['unknown_method', 'permission_denied']);
 
@@ -76,6 +85,7 @@ function cacheOf(value) {
  * @param {object} deps.sg          the toolkit's `simpligen` object
  * @param {() => number} [deps.now]  the time a cut-out was last used
  * @param {(url: string) => Promise<ArrayBuffer>} [deps.readFile]  reads a file this page holds, by its url
+ * @param {(ms: number) => Promise<void>} [deps.wait]  waits before a busy cut is asked again
  * @returns {{
  *   getState: () => {offered: boolean, installed: boolean, bytes: number|null, progress: number|null},
  *   subscribe: (fn: () => void) => () => void,
@@ -84,7 +94,9 @@ function cacheOf(value) {
  *   dispose: () => void,
  * }}
  */
-export function createCutOuts({ sg, now = () => Date.now(), readFile = readOwnFile }) {
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export function createCutOuts({ sg, now = () => Date.now(), readFile = readOwnFile, wait = sleep }) {
   let state = INITIAL;
   /** 'unread', 'asking', 'known', or 'refused' (an older SimpliGen: not offered, for good). */
   let asked = 'unread';
@@ -240,7 +252,52 @@ export function createCutOuts({ sg, now = () => Date.now(), readFile = readOwnFi
     }
   }
 
-  async function cutOutOf(source, cache) {
+  /**
+   * Make room in a full file area: give back the older half of the kept cut-outs, oldest
+   * first, never one this run has prepared. Which kept cut-out a queued job still names
+   * cannot be told from here, so age alone decides, as for the cache's limit. False when
+   * there was nothing to give back.
+   */
+  async function makeRoom(cache, prepared) {
+    const older = Object.entries(cache)
+      .filter(([, entry]) => !prepared.has(entry.handle))
+      .sort((a, b) => a[1].at - b[1].at);
+    if (!older.length) return false;
+    const dropped = older.slice(0, Math.ceil(older.length * FULL_GIVE_BACK_SHARE));
+    for (const [source] of dropped) delete cache[source];
+    await giveBack(dropped.map(([, entry]) => entry.handle));
+    return true;
+  }
+
+  /**
+   * Ask SimpliGen for one cut. Busy (another media call of this plugin is running) is
+   * asked once more after a short wait, and a full file area once more after older
+   * cut-outs were given back: both pass, so neither should turn the switch off. A second
+   * busy or full, and every other answer, is bg_failed.
+   */
+  async function cutOnce(source, cache, prepared) {
+    let busyRetried = false;
+    let fullRetried = false;
+    for (;;) {
+      try {
+        return await sg.media.removeBackground({ handle: source });
+      } catch (err) {
+        if (err?.code === 'busy' && !busyRetried) {
+          busyRetried = true;
+          await wait(BUSY_RETRY_MS);
+          continue;
+        }
+        if (err?.code === 'storage_full' && !fullRetried) {
+          fullRetried = true;
+          if (await makeRoom(cache, prepared)) continue;
+        }
+        if (err?.code === 'model_missing') modelWentMissing();
+        throw cutFailed(err);
+      }
+    }
+  }
+
+  async function cutOutOf(source, cache, prepared) {
     const identity = await identityOf(source);
     const kept = cache[source];
     if (kept) {
@@ -256,14 +313,7 @@ export function createCutOuts({ sg, now = () => Date.now(), readFile = readOwnFi
       }
       delete cache[source];
     }
-    let held;
-    try {
-      held = await sg.media.removeBackground({ handle: source });
-    } catch (err) {
-      if (err?.code === 'model_missing') modelWentMissing();
-      // busy too: a cut is never asked again in a loop, the run just does not start.
-      throw cutFailed(err);
-    }
+    const held = await cutOnce(source, cache, prepared);
     if (typeof held?.handle !== 'string' || !held.handle) throw cutFailed();
     cache[source] = { handle: held.handle, at: now(), identity };
     return held.handle;
@@ -278,8 +328,13 @@ export function createCutOuts({ sg, now = () => Date.now(), readFile = readOwnFi
     const read = await readCache();
     const cache = read ?? {};
     const out = [];
+    const prepared = new Set();
     try {
-      for (const source of handles) out.push(await cutOutOf(source, cache));
+      for (const source of handles) {
+        const handle = await cutOutOf(source, cache, prepared);
+        prepared.add(handle);
+        out.push(handle);
+      }
     } finally {
       if (read) {
         const dropped = trimCache(cache);

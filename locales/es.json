@@ -174,7 +174,7 @@
     }
   },
   "notice": {
-    "removeBackgroundDownloadStopped": "La descarga para quitar el fondo se detuvo. Vuelve a ejecutar para continuarla.",
+    "removeBackgroundDownloadStopped": "La descarga para quitar el fondo se detuvo. Vuelve a ejecutar para intentarlo de nuevo, o desactiva Quitar el fondo.",
     "removeBackgroundFailed": "SimpliGen no pudo quitar el fondo. Desactiva Quitar el fondo para usar la imagen tal como está."
   },
   "page": {

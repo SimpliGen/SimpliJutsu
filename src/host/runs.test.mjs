@@ -505,7 +505,7 @@ test('a run without it sends the pictures as they are', async () => {
 });
 
 test('a cut failure starts no job and rejects bg_failed', async () => {
-  const { sg, cutOuts, actions } = setup({ 'media.removeBackground': () => { throw toolkitError('busy'); } });
+  const { sg, cutOuts, actions } = setup({ 'media.removeBackground': () => { throw toolkitError('media_failed'); } });
   await offered(cutOuts);
   await assert.rejects(actions.startRun(input({ removeBackground: true }), 'local'), (err) => err.code === 'bg_failed');
   assert.equal(sg.callsOf('media.removeBackground').length, 1);

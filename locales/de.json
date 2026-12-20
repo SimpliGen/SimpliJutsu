@@ -174,7 +174,7 @@
     }
   },
   "notice": {
-    "removeBackgroundDownloadStopped": "Der Download für die Hintergrundentfernung wurde angehalten. Starten Sie erneut, um den Download fortzusetzen.",
+    "removeBackgroundDownloadStopped": "Der Download für die Hintergrundentfernung wurde angehalten. Starten Sie erneut, um es noch einmal zu versuchen, oder schalten Sie „Hintergrund entfernen“ aus.",
     "removeBackgroundFailed": "SimpliGen konnte den Hintergrund nicht entfernen. Schalten Sie „Hintergrund entfernen“ aus, um das Bild unverändert zu verwenden."
   },
   "page": {

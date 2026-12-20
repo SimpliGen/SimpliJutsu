@@ -174,7 +174,7 @@
     }
   },
   "notice": {
-    "removeBackgroundDownloadStopped": "Arka plan kaldırma indirmesi durdu. Devam ettirmek için yeniden çalıştırın.",
+    "removeBackgroundDownloadStopped": "Arka plan kaldırma indirmesi durdu. Tekrar denemek için yeniden çalıştırın ya da Arka planı kaldır seçeneğini kapatın.",
     "removeBackgroundFailed": "SimpliGen arka planı kaldıramadı. Resmi olduğu gibi kullanmak için Arka planı kaldır seçeneğini kapatın."
   },
   "page": {
