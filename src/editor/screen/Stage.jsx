@@ -97,6 +97,7 @@ export default function Stage({
   host,
   slots,
   notice,
+  noticeDetails = null,
   noticeTone = 'error',
   onDismissNotice,
   onReplaceClip,
@@ -208,6 +209,8 @@ export default function Stage({
             title={notice}
             onDismiss={onDismissNotice}
             dismissLabel={t('banner.dismiss', 'Dismiss')}
+            details={noticeDetails}
+            t={t}
           />
         ) : null}
         <ProblemBanner

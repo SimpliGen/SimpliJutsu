@@ -35,6 +35,8 @@ export default function ProblemBanner({
         .map((a) => ({ id: a.id, label: t(a.key, a.fallback, a.vars), onClick: handlers[a.id], primary: a.primary }))}
       onDismiss={plan.dismissible ? onDismiss : null}
       dismissLabel={t('banner.dismiss', 'Dismiss')}
+      details={plan.details ?? null}
+      t={t}
     />
   );
 }

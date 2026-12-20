@@ -20,6 +20,23 @@ export const BG_FAILED = 'bg_failed';
 export const BG_DOWNLOAD_FAILED = 'bg_download_failed';
 
 /**
+ * The codes SimpliGen rejects a call with that a person can act on, taken from the host's
+ * own list (the toolkit exports no constants yet). Each has a sentence of its own.
+ */
+export const HOST_CODES = Object.freeze({
+  BUSY: 'busy',
+  NOT_INSTALLED: 'not_installed',
+  NO_LOCAL_PATH: 'no_local_path',
+  PLUGIN_UPDATED: 'plugin_updated',
+  STORAGE_FULL: 'storage_full',
+  MEDIA_FAILED: 'media_failed',
+  TOO_MANY: 'too_many',
+  NEEDS_CLICK: 'needs_click',
+  TOO_LARGE: 'too_large',
+  HOST_TIMEOUT: 'host_timeout',
+});
+
+/**
  * @typedef {Object} Recipe
  * @property {string} mode
  * @property {string} id

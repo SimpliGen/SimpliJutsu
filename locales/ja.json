@@ -174,8 +174,21 @@
     }
   },
   "notice": {
+    "busy": "SimpliGenはまだ別のクリップ操作を処理中です。少し待ってから、もう一度お試しください。",
+    "copied": "コピーしました",
+    "copy": "コピー",
+    "details": "詳細",
+    "hostTimeout": "SimpliGenが時間内に応答しませんでした。しばらくしてからもう一度お試しください。",
+    "mediaFailed": "SimpliGenはこのクリップを読み込めないか、カットできませんでした。別のファイルをお試しください。",
+    "needsClick": "この操作にはクリックが必要です。ボタンを自分で押して続けてください。",
+    "noLocalPath": "このモードはこのPCでは実行できません。",
+    "notInstalled": "このモードのモデルはまだインストールされていません。先にインストールしてから、もう一度実行してください。",
+    "pluginUpdated": "SimpliJutsuが更新されたばかりです。もう一度「実行」を押してください。",
     "removeBackgroundDownloadStopped": "背景削除のダウンロードが中断されました。もう一度実行して再試行するか、「背景を削除」をオフにしてください",
-    "removeBackgroundFailed": "SimpliGen で背景を削除できませんでした。画像をそのまま使うには「背景を削除」をオフにしてください"
+    "removeBackgroundFailed": "SimpliGen で背景を削除できませんでした。画像をそのまま使うには「背景を削除」をオフにしてください",
+    "storageFull": "SimpliJutsuのファイル領域がいっぱいです。古い結果を削除してから、もう一度お試しください。",
+    "tooLarge": "このファイルは大きすぎます。もっと小さいファイルをお試しください。",
+    "tooMany": "一度のリクエストが多すぎます。少し待ってから、もう一度お試しください。"
   },
   "page": {
     "couldNotOpen": "SimpliJutsuを開けませんでした。閉じてからもう一度開いてください。"

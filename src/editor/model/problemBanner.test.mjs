@@ -77,3 +77,10 @@ test('every copy descriptor carries its English fallback', () => {
   assert.equal(plan.title.fallback, 'The run stopped at part {{part}} of {{parts}}');
   assert.equal(plan.actions[0].fallback, 'Try again');
 });
+
+test('a failed run offers the job code and message as details', () => {
+  const plan = bannerPlan({ problem: { kind: 'failed', pass: 1, code: 'COMFY', message: 'node error' } });
+  assert.deepEqual(plan.details, { code: 'COMFY', message: 'node error' });
+  assert.equal(bannerPlan({ problem: { kind: 'failed', pass: 1, code: 'FAILED', message: '' } }).details, null);
+  assert.equal(bannerPlan({ problem: { kind: 'failed' } }).details, null);
+});

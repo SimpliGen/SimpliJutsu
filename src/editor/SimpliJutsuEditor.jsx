@@ -8,7 +8,7 @@ import UndoToast from './components/UndoToast.jsx';
 import { MODES, MODE_ORDER } from './model/modes.mjs';
 import { canRun, missingInputs, reasonLine, recipeWait, runAgainPlan, runInputFor, attentionKeys } from './model/selectors.mjs';
 import { isTooShortClip } from './model/studioReducer.mjs';
-import { noticeAfterError } from './model/hostErrors.mjs';
+import { noticeStateAfterError, detailsOf } from './model/hostErrors.mjs';
 import { announcementFor, leftMsFor, useIncomingClip, useStudioSession, useTakeDeletion } from './useStudioSession.mjs';
 import InputPanel from './screen/InputPanel.jsx';
 import Stage from './screen/Stage.jsx';
@@ -43,6 +43,16 @@ function noticeText(kind, t) {
     case 'cancelFailed': return t('run.couldNotStop', 'The run could not be stopped. Try the Queue.');
     case 'removeBackgroundFailed': return t('notice.removeBackgroundFailed', 'SimpliGen could not remove the background. Turn off Remove background to use the picture as it is.');
     case 'removeBackgroundDownloadStopped': return t('notice.removeBackgroundDownloadStopped', 'The background removal download stopped. Run again to try once more, or turn off Remove background.');
+    case 'busy': return t('notice.busy', 'SimpliGen is still busy with another clip action. Wait a moment, then try again.');
+    case 'notInstalled': return t('notice.notInstalled', 'The models for this mode are not installed yet. Install them first, then run again.');
+    case 'noLocalPath': return t('notice.noLocalPath', 'This mode cannot run on this PC.');
+    case 'pluginUpdated': return t('notice.pluginUpdated', 'SimpliJutsu was just updated. Press Run again.');
+    case 'storageFull': return t('notice.storageFull', "SimpliJutsu's file area is full. Remove old results, then try again.");
+    case 'mediaFailed': return t('notice.mediaFailed', 'SimpliGen could not read or cut this clip. Try another file.');
+    case 'tooMany': return t('notice.tooMany', 'That was too many requests at once. Wait a moment, then try again.');
+    case 'needsClick': return t('notice.needsClick', 'SimpliGen needs a click for that. Press the button yourself to continue.');
+    case 'tooLarge': return t('notice.tooLarge', 'This file is too large. Try a smaller one.');
+    case 'hostTimeout': return t('notice.hostTimeout', 'SimpliGen did not answer in time. Try again in a moment.');
     default: return null;
   }
 }
@@ -50,11 +60,15 @@ function noticeText(kind, t) {
 // A cancel that did not stop the run is quiet: the run simply goes on.
 const QUIET_NOTICES = new Set(['cancelFailed']);
 
-/** A notice in words with its banner tone, or null. */
-export function noticeFor(kind, t) {
-  const text = kind ? noticeText(kind, t) : null;
+/**
+ * A notice state ({ key, code?, message? }) in words with its banner tone and the details
+ * to offer under it (null for an error without a code), or null.
+ */
+export function noticeFor(notice, t) {
+  const key = notice?.key;
+  const text = key ? noticeText(key, t) : null;
   if (!text) return null;
-  return { tone: QUIET_NOTICES.has(kind) ? 'info' : 'error', text };
+  return { tone: QUIET_NOTICES.has(key) ? 'info' : 'error', text, details: detailsOf(notice) };
 }
 
 /** The words for a recipeWait key. */
@@ -126,7 +140,7 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
     } catch (err) {
       // The error banner (role="alert") says it; the live region stays quiet.
       console.error('[simplijutsu] the run could not start', err);
-      setNotice(noticeAfterError('runStart', err));
+      setNotice(noticeStateAfterError('runStart', err));
     } finally {
       startingRef.current = false;
       setStarting(null);
@@ -166,7 +180,7 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
       changeClip({ type: 'CLIP_LOADED', clip });
     } catch (err) {
       console.error('[simplijutsu] the clip could not be read', err);
-      setNotice(noticeAfterError('clipRead', err));
+      setNotice(noticeStateAfterError('clipRead', err));
     } finally {
       setReading(false);
     }
@@ -182,7 +196,7 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
       if (picked) await loadClip(picked);
     } catch (err) {
       console.error('[simplijutsu] choosing a clip failed', err);
-      setNotice('clipRead');
+      setNotice(noticeStateAfterError('clipRead', err));
     }
   }, [host, loadClip, running]);
 
@@ -200,7 +214,7 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
       setNotice(null);
     } catch (err) {
       console.error('[simplijutsu] the picture could not be added', err);
-      setNotice(noticeAfterError('picture', err));
+      setNotice(noticeStateAfterError('picture', err));
     } finally {
       setAttaching(null);
     }
@@ -214,7 +228,7 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
       setNotice(null);
     } catch (err) {
       console.error('[simplijutsu] the picture could not be added', err);
-      setNotice('picture');
+      setNotice(noticeStateAfterError('picture', err));
     }
   }, [host]);
 
@@ -226,7 +240,7 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
       .catch((err) => {
         // The run goes on; say so quietly and point at the Queue.
         console.error('[simplijutsu] cancelling the run failed', err);
-        setNotice('cancelFailed');
+        setNotice({ key: 'cancelFailed' });
       });
   }, [host, state.run]);
 
@@ -273,7 +287,7 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
       {state.screen === 'empty' || !state.clip ? (
         <div className="sj-stage">
           <div className="sj-empty">
-            <ClipDropZone onFile={loadClip} onChoose={pickClip} isReading={reading} error={noticeLine} t={t} />
+            <ClipDropZone onFile={loadClip} onChoose={pickClip} isReading={reading} error={noticeLine} details={shownNotice?.details ?? null} t={t} />
             <div className="sj-empty__modes">
               <h2 className="sj-empty__title">{t('empty.whatYouCanMake', 'What you can make')}</h2>
               <ModeCards modes={MODE_LIST} onPick={(id) => dispatch({ type: 'MODE_CHANGED', mode: id })} preselected={state.mode} t={t} />
@@ -291,6 +305,7 @@ export default function SimpliJutsuEditor({ host, slots = {} }) {
         host={host}
         slots={slots}
         notice={noticeLine}
+        noticeDetails={shownNotice?.details ?? null}
         noticeTone={shownNotice?.tone}
         onDismissNotice={() => setNotice(null)}
         onReplaceClip={pickClip}

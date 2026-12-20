@@ -174,8 +174,21 @@
     }
   },
   "notice": {
+    "busy": "SimpliGen is still busy with another clip action. Wait a moment, then try again.",
+    "copied": "Copied",
+    "copy": "Copy",
+    "details": "Details",
+    "hostTimeout": "SimpliGen did not answer in time. Try again in a moment.",
+    "mediaFailed": "SimpliGen could not read or cut this clip. Try another file.",
+    "needsClick": "SimpliGen needs a click for that. Press the button yourself to continue.",
+    "noLocalPath": "This mode cannot run on this PC.",
+    "notInstalled": "The models for this mode are not installed yet. Install them first, then run again.",
+    "pluginUpdated": "SimpliJutsu was just updated. Press Run again.",
     "removeBackgroundDownloadStopped": "The background removal download stopped. Run again to try once more, or turn off Remove background.",
-    "removeBackgroundFailed": "SimpliGen could not remove the background. Turn off Remove background to use the picture as it is."
+    "removeBackgroundFailed": "SimpliGen could not remove the background. Turn off Remove background to use the picture as it is.",
+    "storageFull": "SimpliJutsu's file area is full. Remove old results, then try again.",
+    "tooLarge": "This file is too large. Try a smaller one.",
+    "tooMany": "That was too many requests at once. Wait a moment, then try again."
   },
   "page": {
     "couldNotOpen": "SimpliJutsu could not open. Close it and open it again."

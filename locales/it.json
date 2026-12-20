@@ -174,8 +174,21 @@
     }
   },
   "notice": {
+    "busy": "SimpliGen è ancora occupato con un'altra azione sulla clip. Attendi un momento, poi riprova.",
+    "copied": "Copiato",
+    "copy": "Copia",
+    "details": "Dettagli",
+    "hostTimeout": "SimpliGen non ha risposto in tempo. Riprova tra un momento.",
+    "mediaFailed": "SimpliGen non è riuscito a leggere o tagliare questa clip. Prova con un altro file.",
+    "needsClick": "SimpliGen ha bisogno di un clic per farlo. Premi tu stesso il pulsante per continuare.",
+    "noLocalPath": "Questa modalità non può essere eseguita su questo PC.",
+    "notInstalled": "I modelli di questa modalità non sono ancora installati. Installali prima, poi esegui di nuovo.",
+    "pluginUpdated": "SimpliJutsu è stato appena aggiornato. Premi di nuovo Esegui.",
     "removeBackgroundDownloadStopped": "Il download per la rimozione dello sfondo si è interrotto. Esegui di nuovo per riprovare, oppure disattiva Rimuovi lo sfondo.",
-    "removeBackgroundFailed": "SimpliGen non è riuscito a rimuovere lo sfondo. Disattiva Rimuovi lo sfondo per usare la foto così com'è."
+    "removeBackgroundFailed": "SimpliGen non è riuscito a rimuovere lo sfondo. Disattiva Rimuovi lo sfondo per usare la foto così com'è.",
+    "storageFull": "L'area file di SimpliJutsu è piena. Rimuovi i vecchi risultati, poi riprova.",
+    "tooLarge": "Questo file è troppo grande. Prova con uno più piccolo.",
+    "tooMany": "Troppe richieste in una volta. Attendi un momento, poi riprova."
   },
   "page": {
     "couldNotOpen": "Non è stato possibile aprire SimpliJutsu. Chiudilo e aprilo di nuovo."

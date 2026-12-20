@@ -174,8 +174,21 @@
     }
   },
   "notice": {
+    "busy": "SimpliGen ist noch mit einer anderen Clip-Aktion beschäftigt. Warten Sie einen Moment und versuchen Sie es dann erneut.",
+    "copied": "Kopiert",
+    "copy": "Kopieren",
+    "details": "Details",
+    "hostTimeout": "SimpliGen hat nicht rechtzeitig geantwortet. Versuchen Sie es gleich noch einmal.",
+    "mediaFailed": "SimpliGen konnte diesen Clip nicht lesen oder schneiden. Versuchen Sie eine andere Datei.",
+    "needsClick": "SimpliGen braucht dafür einen Klick. Klicken Sie selbst auf die Schaltfläche, um fortzufahren.",
+    "noLocalPath": "Dieser Modus kann auf diesem PC nicht ausgeführt werden.",
+    "notInstalled": "Die Modelle für diesen Modus sind noch nicht installiert. Installieren Sie sie zuerst und starten Sie dann erneut.",
+    "pluginUpdated": "SimpliJutsu wurde gerade aktualisiert. Klicken Sie erneut auf „Ausführen“.",
     "removeBackgroundDownloadStopped": "Der Download für die Hintergrundentfernung wurde angehalten. Starten Sie erneut, um es noch einmal zu versuchen, oder schalten Sie „Hintergrund entfernen“ aus.",
-    "removeBackgroundFailed": "SimpliGen konnte den Hintergrund nicht entfernen. Schalten Sie „Hintergrund entfernen“ aus, um das Bild unverändert zu verwenden."
+    "removeBackgroundFailed": "SimpliGen konnte den Hintergrund nicht entfernen. Schalten Sie „Hintergrund entfernen“ aus, um das Bild unverändert zu verwenden.",
+    "storageFull": "Der Dateibereich von SimpliJutsu ist voll. Entfernen Sie alte Ergebnisse und versuchen Sie es dann erneut.",
+    "tooLarge": "Diese Datei ist zu groß. Versuchen Sie eine kleinere.",
+    "tooMany": "Das waren zu viele Anfragen auf einmal. Warten Sie einen Moment und versuchen Sie es dann erneut."
   },
   "page": {
     "couldNotOpen": "SimpliJutsu konnte nicht geöffnet werden. Schließen Sie es und öffnen Sie es erneut."
