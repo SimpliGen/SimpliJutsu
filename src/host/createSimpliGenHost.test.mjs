@@ -119,3 +119,11 @@ test('the host offers background removal and its runs send the cut-outs', async 
   host.dispose();
   assert.equal(sg.listenerCount('media.backgroundModel'), 0);
 });
+
+test('copyText calls SimpliGen at once, with the text', async () => {
+  const { host, sg } = make({}, { 'app.copyText': { copied: true } });
+  const done = host.copyText('busy: wait');
+  assert.deepEqual(sg.calls.at(-1), { method: 'app.copyText', args: { text: 'busy: wait' } });
+  await done;
+  host.dispose();
+});

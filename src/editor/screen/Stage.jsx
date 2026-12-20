@@ -97,6 +97,7 @@ export default function Stage({
   host,
   slots,
   notice,
+  noticeDetails = null,
   noticeTone = 'error',
   onDismissNotice,
   onReplaceClip,
@@ -208,6 +209,9 @@ export default function Stage({
             title={notice}
             onDismiss={onDismissNotice}
             dismissLabel={t('banner.dismiss', 'Dismiss')}
+            details={noticeDetails}
+            onCopy={host.copyText}
+            t={t}
           />
         ) : null}
         <ProblemBanner
@@ -222,6 +226,7 @@ export default function Stage({
           onRunCloud={runCloud}
           onOtherClip={onOtherClip}
           onDismiss={() => dispatch({ type: 'PROBLEM_DISMISSED' })}
+          onCopy={host.copyText}
           t={t}
         />
 

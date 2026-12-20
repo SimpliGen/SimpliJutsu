@@ -174,8 +174,22 @@
     }
   },
   "notice": {
+    "busy": "SimpliGen est encore occupé par une autre action sur un clip. Patientez un instant, puis réessayez.",
+    "copied": "Copié",
+    "copy": "Copier",
+    "details": "Détails",
+    "hostTimeout": "SimpliGen n'a pas répondu à temps. Réessayez dans un instant.",
+    "mediaFailed": "SimpliGen n'a pas pu lire ni découper ce clip. Essayez un autre fichier.",
+    "needsClick": "SimpliGen a besoin d'un clic pour cela. Appuyez vous-même sur le bouton pour continuer.",
+    "noLocalPath": "Ce mode ne peut pas s'exécuter sur ce PC.",
+    "notInstalled": "Les modèles de ce mode ne sont pas encore installés. Installez-les d'abord, puis relancez.",
+    "pluginUpdated": "SimpliJutsu vient d'être mis à jour. Appuyez de nouveau sur Exécuter.",
     "removeBackgroundDownloadStopped": "Le téléchargement pour la suppression de l'arrière-plan s'est arrêté. Relancez l'exécution pour réessayer, ou désactivez Supprimer l'arrière-plan.",
-    "removeBackgroundFailed": "SimpliGen n'a pas pu supprimer l'arrière-plan. Désactivez Supprimer l'arrière-plan pour utiliser l'image telle quelle."
+    "removeBackgroundFailed": "SimpliGen n'a pas pu supprimer l'arrière-plan. Désactivez Supprimer l'arrière-plan pour utiliser l'image telle quelle.",
+    "selected": "Sélectionné, appuyez sur Ctrl+C",
+    "storageFull": "L'espace de fichiers de SimpliJutsu est plein. Supprimez d'anciens résultats, puis réessayez.",
+    "tooLarge": "Ce fichier est trop volumineux. Essayez-en un plus petit.",
+    "tooMany": "Trop de demandes à la fois. Patientez un instant, puis réessayez."
   },
   "page": {
     "couldNotOpen": "SimpliJutsu n'a pas pu s'ouvrir. Fermez-le et ouvrez-le à nouveau."

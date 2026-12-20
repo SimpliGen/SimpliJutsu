@@ -104,7 +104,7 @@ export function createCutOuts({ sg, now = () => Date.now(), readFile = readOwnFi
   let disposed = false;
   /** The download this page started and waits on: { promise, resolve, reject, answered, seenRunning }. */
   let install = null;
-  /** Cuts run one after another: SimpliGen answers busy to a second media call of this plugin. */
+  /** Cuts run one after another: SimpliGen now queues media calls, but an older one answers busy to a second. */
   let queue = Promise.resolve();
   const listeners = new Set();
 
@@ -339,7 +339,7 @@ export function createCutOuts({ sg, now = () => Date.now(), readFile = readOwnFi
       if (read) {
         const dropped = trimCache(cache);
         await writeCache(cache);
-        // After the cuts, never between them: a delete running makes a cut answer busy.
+        // After the cuts, never between them: on an older SimpliGen a delete running makes a cut answer busy.
         await giveBack(dropped);
       }
     }

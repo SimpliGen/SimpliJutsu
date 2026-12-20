@@ -20,6 +20,23 @@ export const BG_FAILED = 'bg_failed';
 export const BG_DOWNLOAD_FAILED = 'bg_download_failed';
 
 /**
+ * The codes SimpliGen rejects a call with that a person can act on, taken from the host's
+ * own list. They are written out here because only src/host may import the toolkit. Each has a sentence of its own.
+ */
+export const HOST_CODES = Object.freeze({
+  BUSY: 'busy',
+  NOT_INSTALLED: 'not_installed',
+  NO_LOCAL_PATH: 'no_local_path',
+  PLUGIN_UPDATED: 'plugin_updated',
+  STORAGE_FULL: 'storage_full',
+  MEDIA_FAILED: 'media_failed',
+  TOO_MANY: 'too_many',
+  NEEDS_CLICK: 'needs_click',
+  TOO_LARGE: 'too_large',
+  HOST_TIMEOUT: 'host_timeout',
+});
+
+/**
  * @typedef {Object} Recipe
  * @property {string} mode
  * @property {string} id
@@ -112,6 +129,10 @@ export const BG_DOWNLOAD_FAILED = 'bg_download_failed';
  *   optional React hook: the host's background removal. `offered` false (or no member at
  *   all) hides the Remove background switch; `bytes` is the model's one-time download,
  *   null when unknown; `progress` (0 to 1) is set while that download runs
+ * @property {(text: string) => Promise<unknown>} [copyText]
+ *   optional: copy text to the clipboard through the host (a plugin page may not use the
+ *   clipboard itself). Called straight from a click, with no await before it; rejects when
+ *   the host cannot copy, and the editor then tries the clipboard and then selects the text
  * @property {(recipe: Recipe) => void} openGuide
  * @property {{load: () => (object | null), save: (obj: object) => void}} session
  */

@@ -222,7 +222,7 @@ test('a failed run with takes goes back to takes with a failed problem', () => {
     { type: 'RUN_STARTED', takeId: 'g2', where: 'local' },
     { type: 'RUN_FAILED', takeId: 'g2', code: 'COMFY', message: 'node error', pass: 1 },
   ].reduce(studioReducer, withTake());
-  assert.deepEqual([s.screen, s.run, s.problem], ['takes', null, { kind: 'failed', pass: 1, message: 'node error', where: 'local' }]);
+  assert.deepEqual([s.screen, s.run, s.problem], ['takes', null, { kind: 'failed', pass: 1, code: 'COMFY', message: 'node error', where: 'local' }]);
 });
 test('a cancelled run goes back with the inputs kept and no problem', () => {
   let s = studioReducer(loaded(), { type: 'SENTENCE_SET', text: 'the man' });

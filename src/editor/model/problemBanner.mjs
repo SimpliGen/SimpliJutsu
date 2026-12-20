@@ -1,3 +1,5 @@
+import { detailsOf } from './hostErrors.mjs';
+
 // Which banner a stage problem shows and which actions it offers: a plan of copy
 // keys and action ids, with no React. ProblemBanner maps the ids to handlers.
 
@@ -63,7 +65,7 @@ const act = (id, descriptor, primary = false) => ({ id, key: descriptor.key, var
  * @returns {null|{ tone: 'warning'|'error', title: {key: string, vars?: object},
  *   body: {key: string, vars?: object}|null,
  *   actions: Array<{id: string, key: string, primary: boolean, vars?: object}>,
- *   dismissible: boolean }}
+ *   dismissible: boolean, details?: {code: string, message: string}|null }}
  */
 export function bannerPlan({ problem, clip, smaller = null, cloud = false }) {
   if (!problem) return null;
@@ -128,5 +130,6 @@ export function bannerPlan({ problem, clip, smaller = null, cloud = false }) {
     body: d('failedBody'),
     actions: [act('tryAgain', d('tryAgain'), true)],
     dismissible: true,
+    details: detailsOf(problem),
   };
 }

@@ -10,7 +10,7 @@ export { OOM_TRIM_SECONDS } from '../model/problemBanner.mjs';
 // "Use 480p" only when `smaller` names a smaller size.
 export default function ProblemBanner({
   problem, clip, smaller = null, onTrimLongest, onTrimSeconds, onUseSize, onRunCloud = null,
-  onKeepCuts, onOtherClip, onTryAgain, onDismiss, t,
+  onKeepCuts, onOtherClip, onTryAgain, onDismiss, onCopy = null, t,
 }) {
   const plan = bannerPlan({ problem, clip, smaller, cloud: Boolean(onRunCloud) });
   if (!plan) return null;
@@ -35,6 +35,9 @@ export default function ProblemBanner({
         .map((a) => ({ id: a.id, label: t(a.key, a.fallback, a.vars), onClick: handlers[a.id], primary: a.primary }))}
       onDismiss={plan.dismissible ? onDismiss : null}
       dismissLabel={t('banner.dismiss', 'Dismiss')}
+      details={plan.details ?? null}
+      onCopy={onCopy}
+      t={t}
     />
   );
 }

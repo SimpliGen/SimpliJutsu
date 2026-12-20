@@ -1,11 +1,12 @@
 import React from 'react';
 import { Film } from 'lucide-react';
 import Button from './Button.jsx';
+import ErrorDetails from './ErrorDetails.jsx';
 
 // The empty-state drop target. "Choose a clip" is `onChoose` (the host's picker, asked
 // inside the click); a dropped File is `onFile` (the host decides what to do with it,
-// and may refuse it). States: default, drag over, reading (spinner), rejected (`error` text).
-export default function ClipDropZone({ onFile, onChoose, isReading = false, error = null, t }) {
+// and may refuse it). States: default, drag over, reading (spinner), rejected (`error` text, with `details` when SimpliGen sent a code).
+export default function ClipDropZone({ onFile, onChoose, isReading = false, error = null, details = null, onCopy = null, t }) {
   const [over, setOver] = React.useState(false);
   const cls = ['sj-dropzone', over ? 'is-drag-over' : '', isReading ? 'is-reading' : '', error ? 'is-rejected' : ''].filter(Boolean).join(' ');
 
@@ -38,6 +39,7 @@ export default function ClipDropZone({ onFile, onChoose, isReading = false, erro
             {t('dropzone.browse', 'Choose a clip')}
           </Button>
           {error ? <span className="sj-dropzone__error" role="alert">{error}</span> : null}
+          {error && details ? <ErrorDetails details={details} onCopy={onCopy} t={t} /> : null}
         </div>
       )}
     </div>

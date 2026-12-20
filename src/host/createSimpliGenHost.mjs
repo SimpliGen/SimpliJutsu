@@ -108,6 +108,11 @@ export function createSimpliGenHost({
       return estimate;
     },
 
+    /** Copy through SimpliGen (the call must be made inside the click that asked). */
+    copyText(text) {
+      return sg.app.copyText({ text });
+    },
+
     openGuide(recipe) {
       const guide = recipe?.mode ? guides[recipe.mode] : null;
       if (guide) openGuidePanel(guide);

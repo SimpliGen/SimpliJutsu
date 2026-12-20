@@ -171,7 +171,7 @@ const onRunFinished = (state, { takeId, path }) => {
 // `where` is where it ran, so Try again goes to the same place.
 function failureProblem({ code, message, pass }, where, passes) {
   if (code === 'LOST') return { kind: 'lost', where };
-  return { kind: code === 'OOM' ? 'oom' : 'failed', pass, ...(passes ? { passes } : {}), message, where };
+  return { kind: code === 'OOM' ? 'oom' : 'failed', pass, ...(passes ? { passes } : {}), ...(typeof code === 'string' && code ? { code } : {}), message, where };
 }
 
 const onRunFailed = (state, event) => {

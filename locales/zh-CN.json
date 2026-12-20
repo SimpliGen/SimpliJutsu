@@ -174,8 +174,22 @@
     }
   },
   "notice": {
+    "busy": "SimpliGen 仍在处理另一个片段操作。请稍等片刻，然后重试。",
+    "copied": "已复制",
+    "copy": "复制",
+    "details": "详情",
+    "hostTimeout": "SimpliGen 未能及时响应。请稍后再试。",
+    "mediaFailed": "SimpliGen 无法读取或剪切此片段。请换一个文件试试。",
+    "needsClick": "此操作需要你亲自点击。请自己点击按钮以继续。",
+    "noLocalPath": "此模式无法在这台电脑上运行。",
+    "notInstalled": "此模式的模型尚未安装。请先安装，然后再次运行。",
+    "pluginUpdated": "SimpliJutsu 刚刚更新。请再次点击运行。",
     "removeBackgroundDownloadStopped": "背景移除的下载已中断。再次运行即可重试，或关闭“移除背景”。",
-    "removeBackgroundFailed": "SimpliGen 无法移除背景。关闭“移除背景”即可按原样使用图片。"
+    "removeBackgroundFailed": "SimpliGen 无法移除背景。关闭“移除背景”即可按原样使用图片。",
+    "selected": "已选中，请按 Ctrl+C",
+    "storageFull": "SimpliJutsu 的文件空间已满。请删除旧的结果，然后重试。",
+    "tooLarge": "此文件太大。请换一个更小的文件。",
+    "tooMany": "同时发出的请求太多。请稍等片刻，然后重试。"
   },
   "page": {
     "couldNotOpen": "SimpliJutsu 无法打开。请关闭后重新打开。"
