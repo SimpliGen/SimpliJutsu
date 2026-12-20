@@ -4,10 +4,18 @@
 // holds the background removal model's state as an external store (getState and
 // subscribe, for useSyncExternalStore), starts the model's download from the Run click,
 // and cuts the pictures, keeping each cut-out by its source handle so a picture is cut
-// once. Every call goes through `sg`, so it runs under `node --test` with a fake.
+// once. A handle can name a file that changes in place (a character's sheet is redrawn
+// at the same path when its look changes), so a kept cut-out is used only while the
+// source's content is still what was cut. Every call goes through `sg`, so it runs
+// under `node --test` with a fake.
 
-/** The storage key of the cut-outs kept: `{ [sourceHandle]: { handle, at } }`. */
+/** The storage key of the cut-outs kept: `{ [sourceHandle]: { handle, at, identity } }`. */
 export const CACHE_KEY = 'cutOuts';
+/**
+ * The key a cut-out of a source that has since changed is kept under. It is not deleted
+ * at once (a queued job may still name it): it ages out with the rest of the cache.
+ */
+const RETIRED = 'retired:';
 /** The most cut-outs kept; the oldest beyond this are given back. */
 export const CACHE_LIMIT = 50;
 
@@ -23,6 +31,15 @@ function codedError(code, message, cause) {
   if (cause !== undefined) err.cause = cause;
   return err;
 }
+
+/** The default way to read the page's own file: an sg-plugin url is same origin. */
+async function readOwnFile(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`The file could not be read (${res.status})`);
+  return res.arrayBuffer();
+}
+
+const hex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 const cutFailed = (cause) => codedError('bg_failed', 'The background could not be removed', cause);
 const downloadFailed = (cause) => codedError('bg_download_failed', 'The background removal download stopped', cause);
@@ -46,7 +63,7 @@ function cacheOf(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return cache;
   for (const [source, entry] of Object.entries(value)) {
     if (typeof entry?.handle === 'string' && entry.handle && Number.isFinite(entry.at)) {
-      cache[source] = { handle: entry.handle, at: entry.at };
+      cache[source] = { handle: entry.handle, at: entry.at, identity: typeof entry.identity === 'string' ? entry.identity : null };
     }
   }
   return cache;
@@ -56,6 +73,7 @@ function cacheOf(value) {
  * @param {object} deps
  * @param {object} deps.sg          the toolkit's `simpligen` object
  * @param {() => number} [deps.now]  the time a cut-out was last used
+ * @param {(url: string) => Promise<ArrayBuffer>} [deps.readFile]  reads a file this page holds, by its url
  * @returns {{
  *   getState: () => {offered: boolean, installed: boolean, bytes: number|null, progress: number|null},
  *   subscribe: (fn: () => void) => () => void,
@@ -64,7 +82,7 @@ function cacheOf(value) {
  *   dispose: () => void,
  * }}
  */
-export function createCutOuts({ sg, now = () => Date.now() }) {
+export function createCutOuts({ sg, now = () => Date.now(), readFile = readOwnFile }) {
   let state = INITIAL;
   /** 'unread', 'asking', 'known', or 'refused' (an older SimpliGen: not offered, for good). */
   let asked = 'unread';
@@ -142,21 +160,45 @@ export function createCutOuts({ sg, now = () => Date.now() }) {
       });
   }
 
-  /** Whether SimpliGen still holds the file (a cut-out the plugin deleted, or storage cleared, is gone). */
+  /**
+   * Whether SimpliGen still holds the file. Only not_found is gone (the plugin deleted
+   * it, or storage was cleared); another error says nothing about the file.
+   */
   async function stillThere(handle) {
     try {
       await sg.files.info({ handle });
       return true;
-    } catch {
-      return false;
+    } catch (err) {
+      return err?.code !== 'not_found';
     }
   }
 
+  /**
+   * What the source holds now: the SHA-256 of its content, or its size when the content
+   * cannot be read (a size alone can match a redrawn picture, so content comes first).
+   * Null when neither is known: then no kept cut-out is used for it.
+   */
+  async function identityOf(source) {
+    let info;
+    try {
+      info = await sg.files.info({ handle: source });
+    } catch {
+      return null;
+    }
+    if (typeof info?.url === 'string' && info.url) {
+      try {
+        return `sha256:${hex(await globalThis.crypto.subtle.digest('SHA-256', await readFile(info.url)))}`;
+      } catch { /* the size below */ }
+    }
+    return Number.isFinite(info?.bytes) ? `bytes:${info.bytes}` : null;
+  }
+
+  /** The kept cut-outs, or null when storage could not be read (then nothing is written over it). */
   async function readCache() {
     try {
       return cacheOf(await sg.storage.get({ key: CACHE_KEY }));
     } catch {
-      return {}; // the cache is a convenience: without it every picture is cut
+      return null;
     }
   }
 
@@ -183,37 +225,66 @@ export function createCutOuts({ sg, now = () => Date.now() }) {
     }
   }
 
-  async function cutOutOf(source, cache, replaced) {
-    const kept = cache[source];
-    if (kept && (await stillThere(kept.handle))) {
-      cache[source] = { handle: kept.handle, at: now() };
-      return kept.handle;
+  /**
+   * The model file went missing after it was installed: the state says not installed
+   * (so the next Run starts the download) and the next read asks SimpliGen again.
+   */
+  function modelWentMissing() {
+    if (asked === 'refused' || disposed) return;
+    asked = 'unread';
+    if (state.installed) {
+      state = Object.freeze({ ...state, installed: false });
+      notify();
     }
-    if (kept) replaced.push(kept.handle);
+  }
+
+  async function cutOutOf(source, cache) {
+    const identity = await identityOf(source);
+    const kept = cache[source];
+    if (kept) {
+      if (identity && kept.identity === identity) {
+        if (await stillThere(kept.handle)) {
+          cache[source] = { handle: kept.handle, at: now(), identity };
+          return kept.handle;
+        }
+        // Gone: nothing to give back.
+      } else if (await stillThere(kept.handle)) {
+        // The source changed (or the entry predates identities): its cut-out ages out.
+        cache[`${RETIRED}${kept.handle}`] = { handle: kept.handle, at: kept.at, identity: null };
+      }
+      delete cache[source];
+    }
     let held;
     try {
       held = await sg.media.removeBackground({ handle: source });
     } catch (err) {
+      if (err?.code === 'model_missing') modelWentMissing();
       // busy too: a cut is never asked again in a loop, the run just does not start.
       throw cutFailed(err);
     }
     if (typeof held?.handle !== 'string' || !held.handle) throw cutFailed();
-    cache[source] = { handle: held.handle, at: now() };
+    cache[source] = { handle: held.handle, at: now(), identity };
     return held.handle;
   }
 
-  /** The cuts of one run. What was cut is kept even when a later picture fails. */
+  /**
+   * The cuts of one run. What was cut is kept even when a later picture fails. When the
+   * cache could not be read, nothing is written or given back: writing would lose every
+   * entry and leave their files in the plugin's storage with nothing to find them.
+   */
   async function cutAll(handles) {
-    const cache = await readCache();
-    const replaced = [];
+    const read = await readCache();
+    const cache = read ?? {};
     const out = [];
     try {
-      for (const source of handles) out.push(await cutOutOf(source, cache, replaced));
+      for (const source of handles) out.push(await cutOutOf(source, cache));
     } finally {
-      const dropped = trimCache(cache);
-      await writeCache(cache);
-      // After the cuts, never between them: a delete running makes a cut answer busy.
-      await giveBack([...replaced, ...dropped]);
+      if (read) {
+        const dropped = trimCache(cache);
+        await writeCache(cache);
+        // After the cuts, never between them: a delete running makes a cut answer busy.
+        await giveBack(dropped);
+      }
     }
     return out;
   }

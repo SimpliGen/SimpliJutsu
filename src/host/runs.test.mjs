@@ -467,7 +467,7 @@ test('a run with removeBackground sends the cut-outs as references, in order', a
   assert.deepEqual(submit.inputs.references, [{ handle: 'p1-bg', label: 'Picture 1' }, { handle: 'p2-bg', label: 'Picture 2' }]);
   assert.equal('removeBackground' in submit.inputs, false);
   assert.deepEqual(submit.inputs.switches, { greenScreen: true }, 'the switch is the host\'s, never the preset\'s');
-  const order = sg.calls.slice(before).map((c) => c.method).filter((m) => !['media.probe', 'storage.get', 'storage.set'].includes(m));
+  const order = sg.calls.slice(before).map((c) => c.method).filter((m) => !['media.probe', 'files.info', 'storage.get', 'storage.set'].includes(m));
   assert.deepEqual(order, ['media.removeBackground', 'media.removeBackground', 'media.trim', 'queue.submit', 'queue.watch']);
   assert.equal(sg.callsOf('media.installRemoveBackgroundModel').length, 0, 'an installed model is not downloaded again');
 });

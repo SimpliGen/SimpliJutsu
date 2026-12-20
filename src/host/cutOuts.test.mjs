@@ -1,13 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { createCutOuts, CACHE_KEY, CACHE_LIMIT } from './cutOuts.mjs';
 import { fakeSg, settle, toolkitError } from './fakeSg.fixture.mjs';
 
 const MODEL_BYTES = 972666916;
 const model = (over = {}) => ({ installed: false, bytes: MODEL_BYTES, downloading: false, progress: null, ...over });
 
-/** A fake whose storage keeps what is set, and whose cut-out of `p` is `p-bg`. */
-function setup(answers = {}, { stored = null } = {}) {
+/** The identity cutOuts keeps for a picture holding `text`. */
+const sha = (text) => `sha256:${createHash('sha256').update(text).digest('hex')}`;
+
+/**
+ * A fake whose storage keeps what is set, and whose cut-out of `p` is `p-bg`. A picture's
+ * content is `contents[handle]`, else its handle; `readFile` reads it by its url.
+ */
+function setup(answers = {}, { stored = null, contents = {}, readFile } = {}) {
   const memory = new Map(stored ? [[CACHE_KEY, stored]] : []);
   let clock = 1000;
   const sg = fakeSg({
@@ -20,7 +27,8 @@ function setup(answers = {}, { stored = null } = {}) {
     'media.delete': true,
     ...answers,
   });
-  const cutOuts = createCutOuts({ sg, now: () => { clock += 1; return clock; } });
+  const read = readFile ?? (async (url) => new TextEncoder().encode(contents[url.split('/').pop()] ?? url.split('/').pop()));
+  const cutOuts = createCutOuts({ sg, now: () => { clock += 1; return clock; }, readFile: read });
   return { sg, cutOuts, cache: () => memory.get(CACHE_KEY) ?? null };
 }
 
@@ -87,19 +95,77 @@ test('prepare cuts once and reuses the cut-out', async () => {
   assert.equal(cache().p1.handle, 'p1-bg');
   assert.equal(typeof cache().p1.at, 'number');
 
+  assert.equal(cache().p1.identity, sha('p1'));
+
+  const before = sg.callsOf('files.info').length;
   assert.deepEqual(await cutOuts.prepare(['p2', 'p1']), ['p2-bg', 'p1-bg']);
   assert.equal(sg.callsOf('media.removeBackground').length, 2, 'nothing is cut again');
-  assert.deepEqual(sg.callsOf('files.info'), [{ handle: 'p2-bg' }, { handle: 'p1-bg' }]);
+  assert.deepEqual(sg.callsOf('files.info').slice(before), [{ handle: 'p2' }, { handle: 'p2-bg' }, { handle: 'p1' }, { handle: 'p1-bg' }]);
+});
+
+test('a changed picture under the same handle is cut again, and its old cut-out ages out', async () => {
+  const contents = { p1: 'look A' };
+  let n = 0;
+  const { sg, cutOuts, cache } = setup({
+    'media.removeBackground': ({ handle }) => { n += 1; return { handle: `${handle}-bg${n}`, name: 'cutout.png', kind: 'image', url: 'u' }; },
+  }, { contents });
+  assert.deepEqual(await cutOuts.prepare(['p1']), ['p1-bg1']);
+  contents.p1 = 'look B'; // a character's sheet redrawn in place: same handle, new picture
+  assert.deepEqual(await cutOuts.prepare(['p1']), ['p1-bg2']);
+  assert.deepEqual(sg.callsOf('media.removeBackground'), [{ handle: 'p1' }, { handle: 'p1' }]);
+  assert.equal(cache().p1.identity, sha('look B'));
+  assert.equal(cache()['retired:p1-bg1'].handle, 'p1-bg1', 'kept, a queued job may still name it');
+  assert.equal(sg.callsOf('media.delete').length, 0);
+  assert.deepEqual(await cutOuts.prepare(['p1']), ['p1-bg2']);
+  assert.equal(n, 2);
+});
+
+test('a kept cut-out without an identity is cut again', async () => {
+  const { sg, cutOuts, cache } = setup({}, { stored: { p1: { handle: 'old-bg', at: 5 } } });
+  assert.deepEqual(await cutOuts.prepare(['p1']), ['p1-bg']);
+  assert.deepEqual(sg.callsOf('media.removeBackground'), [{ handle: 'p1' }]);
+  assert.equal(cache()['retired:old-bg'].handle, 'old-bg');
+});
+
+test('a picture whose content cannot be read is known by its size', async () => {
+  let bytes = 100;
+  const { sg, cutOuts, cache } = setup({
+    'files.info': ({ handle }) => ({ name: 'x.png', kind: 'image', bytes, url: `sg-plugin://simplijutsu/@file/${handle}` }),
+  }, { readFile: async () => { throw new Error('no fetch'); } });
+  await cutOuts.prepare(['p1']);
+  assert.equal(cache().p1.identity, 'bytes:100');
+  await cutOuts.prepare(['p1']);
+  assert.equal(sg.callsOf('media.removeBackground').length, 1);
+  bytes = 120;
+  await cutOuts.prepare(['p1']);
+  assert.equal(sg.callsOf('media.removeBackground').length, 2);
 });
 
 test('a cut-out that is gone is cut again', async () => {
   const { sg, cutOuts, cache } = setup({
-    'files.info': () => { throw toolkitError('not_found'); },
-  }, { stored: { p1: { handle: 'old-bg', at: 5 } } });
+    'files.info': ({ handle }) => {
+      if (handle === 'old-bg') throw toolkitError('not_found');
+      return { name: 'p.png', kind: 'image', bytes: 1, url: `sg-plugin://simplijutsu/@file/${handle}` };
+    },
+  }, { stored: { p1: { handle: 'old-bg', at: 5, identity: sha('p1') } } });
   assert.deepEqual(await cutOuts.prepare(['p1']), ['p1-bg']);
-  assert.deepEqual(sg.callsOf('files.info'), [{ handle: 'old-bg' }]);
+  assert.deepEqual(sg.callsOf('files.info'), [{ handle: 'p1' }, { handle: 'old-bg' }]);
   assert.deepEqual(sg.callsOf('media.removeBackground'), [{ handle: 'p1' }]);
+  assert.deepEqual(Object.keys(cache()), ['p1']);
   assert.equal(cache().p1.handle, 'p1-bg');
+  assert.equal(sg.callsOf('media.delete').length, 0, 'a file that is gone is not given back');
+});
+
+test('a kept cut-out SimpliGen could not look up is used, not cut again or deleted', async () => {
+  const { sg, cutOuts } = setup({
+    'files.info': ({ handle }) => {
+      if (handle === 'old-bg') throw toolkitError('internal');
+      return { name: 'p.png', kind: 'image', bytes: 1, url: `sg-plugin://simplijutsu/@file/${handle}` };
+    },
+  }, { stored: { p1: { handle: 'old-bg', at: 5, identity: sha('p1') } } });
+  assert.deepEqual(await cutOuts.prepare(['p1']), ['old-bg']);
+  assert.equal(sg.callsOf('media.removeBackground').length, 0);
+  assert.equal(sg.callsOf('media.delete').length, 0);
 });
 
 test('the cache keeps 50 and gives the rest back', async () => {
@@ -135,12 +201,34 @@ test('a cut that fails rejects bg_failed, busy included, and the cut-outs made a
   }
 });
 
-test('a cache that cannot be read or written does not stop the cuts', async () => {
-  const { cutOuts } = setup({
-    'storage.get': () => { throw toolkitError('internal'); },
-    'storage.set': () => { throw toolkitError('storage_full'); },
-  });
+test('a cache that cannot be written does not stop the cuts', async () => {
+  const { cutOuts } = setup({ 'storage.set': () => { throw toolkitError('storage_full'); } });
   assert.deepEqual(await cutOuts.prepare(['p1']), ['p1-bg']);
+});
+
+test('a cache that cannot be read is not written over, and nothing is given back', async () => {
+  const { sg, cutOuts } = setup({ 'storage.get': () => { throw toolkitError('internal'); } });
+  assert.deepEqual(await cutOuts.prepare(['p1']), ['p1-bg']);
+  assert.equal(sg.callsOf('storage.set').length, 0, 'the kept entries stay as they are');
+  assert.equal(sg.callsOf('media.delete').length, 0);
+});
+
+test('a model file gone missing reads not installed, is asked about again, and the next run downloads it', async () => {
+  const { sg, cutOuts } = setup({ 'media.removeBackground': () => { throw toolkitError('model_missing'); } });
+  assert.equal((await known(cutOuts)).installed, true);
+  await assert.rejects(cutOuts.prepare(['p1']), (err) => err.code === 'bg_failed');
+  assert.equal(cutOuts.getState().installed, false);
+  await settle();
+  assert.equal(sg.callsOf('media.removeBackgroundModel').length, 2, 'the next read asks SimpliGen again');
+  // The fake still says installed; a run started before that answer lands downloads.
+  const { sg: sg2, cutOuts: c2 } = setup({
+    'media.removeBackground': () => { throw toolkitError('model_missing'); },
+    'media.removeBackgroundModel': model({ installed: true }),
+  });
+  await known(c2);
+  await assert.rejects(c2.prepare(['p1']));
+  c2.startInstallIfNeeded();
+  assert.equal(sg2.callsOf('media.installRemoveBackgroundModel').length, 1);
 });
 
 test('install starts before anything is awaited and resolves on the installed event', async () => {
