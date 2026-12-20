@@ -10,7 +10,7 @@
     "test": "node --test \"tests/*.test.mjs\" \"src/**/*.test.mjs\""
   },
   "dependencies": {
-    "@simpligen/plugin-toolkit": "^1.0.0",
+    "@simpligen/plugin-toolkit": "^1.2.0",
     "@simpligen/workflow-core": "^0.1.2",
     "lucide-react": "^1.21.0",
     "react": "^18.3.1",
