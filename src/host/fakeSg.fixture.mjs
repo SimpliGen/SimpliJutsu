@@ -1,7 +1,7 @@
 // A stand-in for the toolkit's `simpligen` object, for the host's tests. Every call is
 // recorded as { method, args } in `calls`; an answer comes from `answers[method]`
 // (a value, or a function of the args; a function may throw or reject). `emit` fires
-// what `on` subscribed.
+// what `on` subscribed (`media.backgroundModel` included: `emit` it with the model's state).
 
 const METHODS = {
   app: ['info', 'ready'],
@@ -11,7 +11,7 @@ const METHODS = {
   gallery: ['save', 'delete'],
   presets: ['list', 'readiness', 'install', 'pause', 'resume', 'estimate', 'watch', 'unwatch'],
   queue: ['submit', 'watch', 'status', 'cancel'],
-  media: ['probe', 'trim', 'cuts', 'filmstrip', 'delete'],
+  media: ['probe', 'trim', 'cuts', 'filmstrip', 'delete', 'removeBackground', 'removeBackgroundModel', 'installRemoveBackgroundModel'],
   characters: ['list', 'pick', 'sheet'],
 };
 

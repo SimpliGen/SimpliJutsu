@@ -89,3 +89,33 @@ test('dispose stops listening for SimpliGen events', async () => {
   host.dispose();
   assert.equal(sg.listenerCount('queue.progress'), 0);
 });
+
+test('the host offers background removal and its runs send the cut-outs', async () => {
+  const pending = {
+    jobId: 'j1', status: 'pending', backend: 'local', mediaType: 'video', presetId: 'simplijutsu-pack:simplijutsu-people',
+    projectId: null, createdAt: null, completedAt: null, localEngine: null, loop: null, error: null, results: [],
+  };
+  const { host, sg } = make({}, {
+    'media.probe': { seconds: 5, width: 1920, height: 1080, hasAudio: true, fps: 25 },
+    'media.removeBackgroundModel': { installed: true, bytes: 972666916, downloading: false, progress: null },
+    'media.removeBackground': ({ handle }) => ({ handle: `${handle}-bg`, name: 'cutout.png', kind: 'image', url: 'u' }),
+    'queue.submit': pending,
+    'queue.watch': pending,
+  });
+  assert.equal(typeof host.useBackgroundRemoval, 'function');
+  assert.equal(sg.calls.length, 0, 'nothing is asked until the state is read');
+  const run = {
+    mode: 'people', recipeId: 'simplijutsu-people', removeBackground: true,
+    clip: { path: 'h1', start: 0, seconds: 5, width: 1920, height: 1080, hasAudio: true },
+    pictures: [{ path: 'p1', characterId: 'c1' }], sentence: 'a knight', switches: {}, size: 0, quality: null, seed: null,
+  };
+  // The first read asks SimpliGen; until it answers the run goes as it is.
+  await host.startRun(run, 'local');
+  assert.equal(sg.callsOf('media.removeBackgroundModel').length, 1);
+  assert.equal(sg.callsOf('queue.submit')[0].inputs.references[0].handle, 'p1');
+  await host.startRun(run, 'local');
+  assert.equal(sg.callsOf('queue.submit')[1].inputs.references[0].handle, 'p1-bg');
+  assert.equal(sg.listenerCount('media.backgroundModel'), 1);
+  host.dispose();
+  assert.equal(sg.listenerCount('media.backgroundModel'), 0);
+});

@@ -4,6 +4,7 @@ import pack from '../../packs/simplijutsu-pack.json' with { type: 'json' };
 import { jobToRunState, partsOf, createRunStore, createRunActions } from './runs.mjs';
 import { recipesFromPack } from './recipes.mjs';
 import { createFileCache } from './clips.mjs';
+import { createCutOuts } from './cutOuts.mjs';
 import { fakeSg, settle, toolkitError } from './fakeSg.fixture.mjs';
 
 const job = (over = {}) => ({
@@ -87,6 +88,8 @@ function setup(answers = {}, { recipes = recipesFromPack(pack), log = () => {} }
     'media.trim': ({ handle }) => ({ handle: `${handle}-cut`, name: 'cut.mp4', kind: 'video', url: `sg-plugin://simplijutsu/@file/${handle}-cut` }),
     'queue.submit': job({ status: 'pending' }),
     'queue.watch': job({ status: 'pending' }),
+    'media.removeBackgroundModel': { installed: true, bytes: 972666916, downloading: false, progress: null },
+    'media.removeBackground': ({ handle }) => ({ handle: `${handle}-bg`, name: 'cutout.png', kind: 'image', url: `sg-plugin://simplijutsu/@file/${handle}-bg` }),
     ...answers,
   });
   const files = createFileCache({ baseHref: null });
@@ -95,8 +98,9 @@ function setup(answers = {}, { recipes = recipesFromPack(pack), log = () => {} }
   const wait = (ms) => { waits.push(ms); return Promise.resolve(); };
   const runs = createRunStore({ sg, files, log, now: () => clock, setInterval: timers.setInterval, clearInterval: timers.clearInterval, wait });
   const t = (key, fallback) => `${key}|${fallback}`;
-  const actions = createRunActions({ sg, recipes, runs, files, t });
-  return { sg, files, runs, actions, timers, waits, tick: (ms) => { clock += ms; timers.fire(); } };
+  const cutOuts = createCutOuts({ sg });
+  const actions = createRunActions({ sg, recipes, runs, files, t, cutOuts });
+  return { sg, files, runs, cutOuts, actions, timers, waits, tick: (ms) => { clock += ms; timers.fire(); } };
 }
 
 const input = (over = {}) => ({
@@ -443,6 +447,81 @@ test('a cut whose submit fails is deleted, and the start rejects', async () => {
   await assert.rejects(actions.startRun(input(), 'local'), (err) => err.code === 'invalid_input');
   await settle();
   assert.deepEqual(sg.callsOf('media.delete'), [{ handle: 'h-clip-cut' }]);
+});
+
+// ---- cut-outs before a run ----
+
+/** Read the model state the way the switch does, before Run is clicked. */
+async function offered(cutOuts) {
+  cutOuts.getState();
+  await settle();
+}
+
+test('a run with removeBackground sends the cut-outs as references, in order', async () => {
+  const { sg, cutOuts, actions } = setup();
+  await offered(cutOuts);
+  const before = sg.calls.length;
+  await actions.startRun(input({ removeBackground: true }), 'local');
+  assert.deepEqual(sg.callsOf('media.removeBackground'), [{ handle: 'p1' }, { handle: 'p2' }]);
+  const [submit] = sg.callsOf('queue.submit');
+  assert.deepEqual(submit.inputs.references, [{ handle: 'p1-bg', label: 'Picture 1' }, { handle: 'p2-bg', label: 'Picture 2' }]);
+  assert.equal('removeBackground' in submit.inputs, false);
+  assert.deepEqual(submit.inputs.switches, { greenScreen: true }, 'the switch is the host\'s, never the preset\'s');
+  const order = sg.calls.slice(before).map((c) => c.method).filter((m) => !['media.probe', 'storage.get', 'storage.set'].includes(m));
+  assert.deepEqual(order, ['media.removeBackground', 'media.removeBackground', 'media.trim', 'queue.submit', 'queue.watch']);
+  assert.equal(sg.callsOf('media.installRemoveBackgroundModel').length, 0, 'an installed model is not downloaded again');
+});
+
+test('a run whose model is not downloaded starts the download first, then cuts', async () => {
+  const { sg, cutOuts, actions } = setup({ 'media.removeBackgroundModel': { installed: false, bytes: 972666916, downloading: false, progress: null } });
+  await offered(cutOuts);
+  const before = sg.calls.length;
+  const started = actions.startRun(input({ removeBackground: true }), 'local');
+  assert.deepEqual(sg.calls.slice(before).map((c) => c.method), ['media.installRemoveBackgroundModel'], 'the first call, while the click still counts');
+  await settle();
+  assert.equal(sg.callsOf('media.removeBackground').length, 0, 'nothing is cut before the model is there');
+  sg.emit('media.backgroundModel', { installed: true, bytes: 972666916, downloading: false, progress: null });
+  assert.deepEqual(await started, { takeId: 'j1' });
+  assert.deepEqual(sg.callsOf('queue.submit')[0].inputs.references.map((r) => r.handle), ['p1-bg', 'p2-bg']);
+});
+
+test('a run without it sends the pictures as they are', async () => {
+  const off = setup();
+  await offered(off.cutOuts);
+  await off.actions.startRun(input({ removeBackground: false }), 'local');
+  await off.actions.startRun(input(), 'local');
+  assert.equal(off.sg.callsOf('media.removeBackground').length, 0);
+  for (const submit of off.sg.callsOf('queue.submit')) {
+    assert.deepEqual(submit.inputs.references.map((r) => r.handle), ['p1', 'p2']);
+  }
+
+  // An older SimpliGen offers no background removal: the switch's value is not acted on.
+  const older = setup({ 'media.removeBackgroundModel': () => { throw toolkitError('unknown_method'); } });
+  await offered(older.cutOuts);
+  await older.actions.startRun(input({ removeBackground: true }), 'local');
+  assert.equal(older.sg.callsOf('media.removeBackground').length, 0);
+  assert.equal(older.sg.callsOf('media.installRemoveBackgroundModel').length, 0);
+  assert.deepEqual(older.sg.callsOf('queue.submit')[0].inputs.references.map((r) => r.handle), ['p1', 'p2']);
+});
+
+test('a cut failure starts no job and rejects bg_failed', async () => {
+  const { sg, cutOuts, actions } = setup({ 'media.removeBackground': () => { throw toolkitError('busy'); } });
+  await offered(cutOuts);
+  await assert.rejects(actions.startRun(input({ removeBackground: true }), 'local'), (err) => err.code === 'bg_failed');
+  assert.equal(sg.callsOf('media.removeBackground').length, 1);
+  assert.equal(sg.callsOf('media.trim').length, 0);
+  assert.equal(sg.callsOf('queue.submit').length, 0);
+});
+
+test('a download that stops starts no job and rejects bg_download_failed', async () => {
+  const { sg, cutOuts, actions } = setup({ 'media.removeBackgroundModel': { installed: false, bytes: 972666916, downloading: false, progress: null } });
+  await offered(cutOuts);
+  const started = actions.startRun(input({ removeBackground: true }), 'local');
+  await settle();
+  sg.emit('media.backgroundModel', { installed: false, bytes: 972666916, downloading: false, progress: null });
+  await assert.rejects(started, (err) => err.code === 'bg_download_failed');
+  assert.equal(sg.callsOf('media.removeBackground').length, 0);
+  assert.equal(sg.callsOf('queue.submit').length, 0);
 });
 
 // ---- final fix wave ----
