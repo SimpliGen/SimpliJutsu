@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import functools
 import math
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -11,7 +12,7 @@ from typing import Optional
 import av
 from aiohttp import web
 
-from . import catalog, clips
+from . import catalog, clips, run_media
 from .installer import Installer
 from .paths import Refused, Roots, handle_of, resolve_handle
 
@@ -55,6 +56,20 @@ async def _blocking(fn, *args):
         raise web.HTTPNotFound(text='no such file')
     except (ValueError, av.error.FFmpegError) as e:
         raise web.HTTPBadRequest(text=str(e) or 'unreadable clip')
+
+
+# What the page's scene-chain driver may ask for, by RunMedia method: how many arguments, and which of them is a file
+# (or, for join, a list of files). Every op but probe writes a file into `dir`.
+_MEDIA_OPS = {
+    'probe': (1, run_media.probe),
+    'cutWindow': (3, run_media.cut_window),
+    'cutSound': (3, run_media.cut_sound),
+    'lastFrames': (3, run_media.last_frames),
+    'lastPicture': (2, run_media.last_picture),
+    'join': (3, run_media.join),
+}
+_RUN_DIR = re.compile(r'input/simplijutsu/runs/(?:take-[a-z0-9-]{6,64})/?')
+_TAKE_DIR = re.compile(r'output/simplijutsu/(?:take-[a-z0-9-]{6,64})/?')
 
 
 @dataclass
@@ -187,6 +202,48 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
         except Refused as e:
             raise web.HTTPBadRequest(text=str(e))
         return web.json_response({'deleted': deleted})
+
+    def media_dir(value, op: str) -> Path:
+        """A run's working folder under input, or (for join, whose result is the take's output) the take's folder
+        under output. Nothing else is a place the media steps write."""
+        ok = isinstance(value, str) and (_RUN_DIR.fullmatch(value) or (op == 'join' and _TAKE_DIR.fullmatch(value)))
+        if not ok:
+            raise web.HTTPBadRequest(text='dir must be a run folder')
+        try:
+            return resolve_handle(f'{value.rstrip("/")}/_', deps.roots, write=True).parent
+        except Refused as e:
+            raise web.HTTPBadRequest(text=str(e))
+
+    def media_file(value) -> Path:
+        try:
+            return resolve_handle(value, deps.roots)
+        except Refused as e:
+            raise web.HTTPBadRequest(text=str(e))
+
+    @routes.post('/simplijutsu/api/media/{op}')
+    @require_page_header
+    async def media(request):
+        op = request.match_info['op']
+        if op not in _MEDIA_OPS:
+            raise web.HTTPNotFound(text='unknown media step')
+        arity, fn = _MEDIA_OPS[op]
+        body = await _body(request)
+        args = body.get('args')
+        if not isinstance(args, list) or len(args) != arity:
+            raise web.HTTPBadRequest(text=f'args must be a list of {arity}')
+        if op == 'join':
+            if not isinstance(args[0], list) or not 1 <= len(args[0]) <= run_media.MAX_SCENES:
+                raise web.HTTPBadRequest(text='scenes must be a list of handles')
+            files = [media_file(h) for h in args[0]]
+        else:
+            files = media_file(args[0])
+        call = [files, *args[1:]]
+        if op != 'probe':
+            call.append(media_dir(body.get('dir'), op))
+        result = await _blocking(fn, *call)
+        if op == 'probe':
+            return web.json_response({'result': result})
+        return web.json_response({'result': None if result is None else handle_of(result, deps.roots)})
 
     @routes.get('/simplijutsu/{file}')
     async def asset(request):
