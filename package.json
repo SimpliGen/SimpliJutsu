@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@simpligen/plugin-toolkit": "^1.2.0",
-    "@simpligen/workflow-core": "^0.2.0",
+    "@simpligen/workflow-core": "^0.3.0",
     "lucide-react": "^1.21.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
