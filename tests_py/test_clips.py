@@ -8,7 +8,8 @@ from simplijutsu_comfy import clips
 from simplijutsu_comfy.paths import Refused
 from simplijutsu_comfy.routes import GUARD_HEADER, Deps, add_routes
 
-from media_fixtures import FPS, frame_means, level, make_clip
+from media_fixtures import (FPS, corner_of_marker, frame_means, frame_times, level, make_clip, make_vfr_clip,
+                             set_rotation, stream_seconds)
 
 
 @pytest.fixture(scope='module')
@@ -85,7 +86,7 @@ def test_trim_cache_follows_the_source(sample, tmp_path):
     assert clips.trim(src, 0, 1, tmp_path / 'c') != a
 
 
-@pytest.mark.parametrize('start,seconds', [(-1, 1), (0, 0), (float('nan'), 1)])
+@pytest.mark.parametrize('start,seconds', [(0, 0), (0, -1), (float('nan'), 1), (0, float('inf')), (5, 1)])
 def test_trim_refuses_bad_window(sample, tmp_path, start, seconds):
     with pytest.raises(ValueError):
         clips.trim(sample, start, seconds, tmp_path)
@@ -126,6 +127,118 @@ def test_delete_take_only_that_folder(roots):
 def test_delete_take_refuses_bad_ids(roots, bad):
     with pytest.raises(Refused):
         clips.delete_take(bad, roots)
+
+
+def test_trim_clamps_negative_start_and_overlong_window(sample, tmp_path):
+    assert len(frame_means(clips.trim(sample, -4, 1, tmp_path))) == 30
+    out = clips.trim(sample, 2, 99, tmp_path)
+    assert len(frame_means(out)) == 30
+    assert clips.trim(sample, 2, 1, tmp_path) == out
+
+
+def test_sound_never_exceeds_the_window(sample, tmp_path):
+    out = clips.trim(sample, 1, 0.5, tmp_path)
+    with av.open(str(out)) as c:
+        n = sum(f.samples for f in c.decode(c.streams.audio[0]))
+    assert n <= round(0.5 * 44100) + 1024  # the encoder pads its last block, never more
+
+
+def test_strip_clamps_count_and_total_width(sample, tmp_path):
+    s = clips.strip(sample, 500, 512, tmp_path)
+    assert s['count'] == 16384 // s['tileWidth'] and s['count'] * s['tileWidth'] <= 16384
+    with av.open(str(s['path'])) as c:
+        assert c.streams.video[0].codec_context.width == s['count'] * s['tileWidth']
+    assert clips.strip(sample, 500, 36, tmp_path)['count'] == 64
+    assert clips.strip(sample, 0, 4, tmp_path)['tileHeight'] == 16
+    with pytest.raises(ValueError):
+        clips.strip(sample, float('inf'), 36, tmp_path)
+
+
+def test_strip_keyframe_path(sample, tmp_path, monkeypatch):
+    monkeypatch.setattr(clips, '_STRIP_FULL_DECODE_SECONDS', 0)
+    s = clips.strip(sample, 5, 36, tmp_path)
+    with av.open(str(s['path'])) as c:
+        img = next(c.decode(c.streams.video[0])).to_ndarray(format='gray')
+    assert img.shape == (36, 320)
+    assert img[:, 0:64].mean() < img[:, 256:320].mean()
+
+
+# A variable-rate source: 30 fps for 1.5 s, then 10 fps for 1.5 s, sound for all 3 s.
+@pytest.fixture(scope='module')
+def vfr(tmp_path_factory):
+    return make_vfr_clip(tmp_path_factory.mktemp('vfr') / 'vfr.mp4')
+
+
+@pytest.mark.parametrize('start', [0.5, 2.0])
+def test_trim_keeps_source_timing_of_a_variable_rate_clip(vfr, tmp_path, start):
+    out = clips.trim(vfr, start, 1, tmp_path)
+    times = frame_times(out)
+    gaps = [b - a for a, b in zip(times, times[1:])]
+    expected = [b - a for a, b in zip(frame_times(vfr), frame_times(vfr)[1:])]
+    assert min(gaps) > 0 and times[0] == 0
+    # In the sparse part the gap stays 0.1 s, not the average 0.05 s.
+    if start == 2.0:
+        assert all(abs(g - 0.1) < 0.002 for g in gaps) and len(times) == 10
+    video = times[-1] + gaps[-1]
+    sound = stream_seconds(out, 'audio')
+    one_frame = max(expected)
+    assert abs(video - sound) <= one_frame
+    assert abs(video - 1) <= one_frame
+    assert abs(sound - 1) <= one_frame
+
+
+# A portrait phone clip: stored 320x180 with the marker top left and a 90 degree turn in the track header.
+@pytest.fixture(scope='module')
+def portrait(tmp_path_factory):
+    d = tmp_path_factory.mktemp('rot')
+    return set_rotation(make_clip(d / 'p.mp4', marker=True), 90)
+
+
+def first_gray(path):
+    with av.open(str(path)) as c:
+        return next(c.decode(c.streams.video[0])).to_ndarray(format='gray')
+
+
+def test_probe_reports_displayed_size(portrait):
+    p = clips.probe(portrait)
+    assert (p['width'], p['height']) == (180, 320)
+    assert p['frameCount'] == 90
+
+
+def test_trim_is_upright_and_carries_no_rotation(portrait, tmp_path):
+    out = clips.trim(portrait, 1, 1, tmp_path)
+    p = clips.probe(out)
+    assert (p['width'], p['height']) == (180, 320)
+    gray = first_gray(out)
+    assert gray.shape == (320, 180)
+    # ffmpeg shows this clip with the marker at the top right.
+    assert corner_of_marker(gray) == 'tr'
+    with av.open(str(out)) as c:
+        assert (c.streams.video[0].codec_context.width, c.streams.video[0].codec_context.height) == (180, 320)
+        assert 'DISPLAYMATRIX' not in {getattr(k, 'name', '') for k in next(c.decode(c.streams.video[0])).side_data}
+
+
+def test_strip_is_upright(portrait, tmp_path):
+    s = clips.strip(portrait, 4, 64, tmp_path)
+    assert (s['tileWidth'], s['tileHeight']) == (36, 64)
+    gray = first_gray(s['path'])
+    assert gray.shape == (64, 4 * 36)
+    assert corner_of_marker(gray[:, 0:36]) == 'tr'
+
+
+def test_half_turn(tmp_path):
+    p = set_rotation(make_clip(tmp_path / 'h.mp4', audio=False, marker=True), 180)
+    assert corner_of_marker(first_gray(clips.trim(p, 0, 1, tmp_path / 'c'))) == 'br'
+    assert (clips.probe(p)['width'], clips.probe(p)['height']) == (320, 180)
+
+
+def test_extreme_shape_is_refused(tmp_path):
+    wide = make_clip(tmp_path / 'wide.mp4', audio=False, width=640, height=40)
+    for call in (lambda: clips.probe(wide), lambda: clips.trim(wide, 0, 1, tmp_path), lambda: clips.strip(wide, 3, 36, tmp_path)):
+        with pytest.raises(ValueError):
+            call()
+    ok = make_clip(tmp_path / 'ok.mp4', audio=False, width=640, height=80)
+    assert clips.probe(ok)['width'] == 640
 
 
 HDR = {GUARD_HEADER: '1'}
@@ -210,4 +323,22 @@ async def test_route_take_delete(client, roots):
     res = await client.post('/simplijutsu/api/take/delete', json={'takeId': 'take-abc123'}, headers=HDR)
     assert res.status == 200 and (await res.json()) == {'deleted': 1}
     res = await client.post('/simplijutsu/api/take/delete', json={'takeId': '../x'}, headers=HDR)
+    assert res.status == 400
+
+
+async def test_route_refuses_non_finite_numbers(client, placed):
+    for body in ('{"handle": "%s", "start": Infinity, "seconds": 1}', '{"handle": "%s", "start": 0, "seconds": NaN}'):
+        res = await client.post('/simplijutsu/api/clip/trim', data=body % placed,
+                                headers={**HDR, 'Content-Type': 'application/json'})
+        assert res.status == 400
+    res = await client.post('/simplijutsu/api/clip/strip', data='{"handle": "%s", "count": 5, "height": Infinity}' % placed,
+                            headers={**HDR, 'Content-Type': 'application/json'})
+    assert res.status == 400
+
+
+async def test_route_extreme_shape_is_400(client, roots, tmp_path):
+    dest = roots.input_dir / 'simplijutsu' / 'wide.mp4'
+    dest.parent.mkdir(parents=True)
+    dest.write_bytes(make_clip(tmp_path / 'w.mp4', audio=False, width=640, height=40).read_bytes())
+    res = await client.post('/simplijutsu/api/clip/probe', json={'handle': 'input/simplijutsu/wide.mp4'}, headers=HDR)
     assert res.status == 400

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import functools
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -41,8 +42,8 @@ async def _body(request) -> dict:
 
 def _number(body: dict, name: str) -> float:
     v = body.get(name)
-    if isinstance(v, bool) or not isinstance(v, (int, float)):
-        raise web.HTTPBadRequest(text=f'{name} must be a number')
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+        raise web.HTTPBadRequest(text=f'{name} must be a finite number')
     return float(v)
 
 

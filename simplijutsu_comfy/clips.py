@@ -29,6 +29,10 @@ _X264_OPTIONS = {'crf': '16', 'preset': 'veryfast'}
 _STRIP_FULL_DECODE_SECONDS = 180
 _TAKE_ID = re.compile(r'^take-[a-z0-9-]{6,64}$')
 CACHE_HANDLE_DIR = 'input/simplijutsu/cache'
+# A fine output time base keeps a variable-frame-rate source's own timing, so the picture stays in step with the sound.
+_OUT_TB = Fraction(1, 90000)
+_MAX_ASPECT = 8
+_STRIP_MAX_COUNT, _STRIP_MAX_WIDTH = 64, 16384
 
 
 def cache_dir(roots: Roots) -> Path:
@@ -45,6 +49,49 @@ def _open(path):
 def _frame_seconds(frame, fallback_tb) -> float:
     tb = frame.time_base or fallback_tb
     return float(frame.pts * tb) if frame.pts is not None else math.nan
+
+
+def _display_turns(frame, stream) -> int:
+    """Quarter turns (counterclockwise) that make a decoded frame upright, from the display matrix the decoder
+    attaches to the frame, else the old `rotate` tag. ffmpeg autorotates the same way, so SimpliGen's tools agree."""
+    try:
+        for key in frame.side_data:
+            if getattr(key, 'name', '') == 'DISPLAYMATRIX':
+                m = np.frombuffer(bytes(frame.side_data[key]), dtype='<i4')
+                if len(m) >= 9:
+                    s0, s1 = math.hypot(m[0], m[3]), math.hypot(m[1], m[4])
+                    if s0 and s1:
+                        ccw = -math.degrees(math.atan2(m[1] / s1, m[0] / s0))
+                        return round(ccw / 90) % 4
+                return 0
+    except (AttributeError, TypeError, ValueError):
+        pass
+    try:
+        return (-round(float(stream.metadata.get('rotate', 0)) / 90)) % 4
+    except (AttributeError, TypeError, ValueError):
+        return 0
+
+
+def _upright(frame, turns: int):
+    if not turns:
+        return frame
+    arr = np.ascontiguousarray(np.rot90(frame.to_ndarray(format='rgb24'), turns))
+    return av.VideoFrame.from_ndarray(arr, format='rgb24')
+
+
+def _shape(c, v):
+    """(displayed width, displayed height, quarter turns), read from the first frame. Refuses an empty or extreme
+    shape, then rewinds the container."""
+    w, h, turns = v.codec_context.width, v.codec_context.height, 0
+    for fr in c.decode(v):
+        w, h, turns = fr.width, fr.height, _display_turns(fr, v)
+        break
+    c.seek(0)
+    if turns % 2:
+        w, h = h, w
+    if w <= 0 or h <= 0 or max(w, h) > _MAX_ASPECT * min(w, h):
+        raise ValueError('the clip is empty or has an extreme shape')
+    return w, h, turns
 
 
 def _key(path: Path, *parts) -> str:
@@ -66,11 +113,12 @@ def probe(path) -> dict:
         if not seconds and v.duration and v.time_base:
             seconds = float(v.duration * v.time_base)
         rate = v.average_rate or v.guessed_rate
+        width, height, _ = _shape(c, v)
         count = sum(1 for _ in c.decode(v))
         return {
             'seconds': seconds,
-            'width': v.codec_context.width,
-            'height': v.codec_context.height,
+            'width': width,
+            'height': height,
             'hasAudio': any(s.type == 'audio' for s in c.streams),
             'fps': float(rate) if rate else 0.0,
             'frameCount': count,
@@ -81,19 +129,26 @@ def _cut_audio(frame, state, resampler, out_stream, out, lo_s, hi_s):
     """Pass on the part of one decoded sound frame that lies inside [lo_s, hi_s) samples, padding any gap with silence."""
     rate = out_stream.codec_context.sample_rate
     t = _frame_seconds(frame, Fraction(1, rate))
-    start = state['next'] if math.isnan(t) else round(t * rate)
+    state['next'] = state['next'] if math.isnan(t) else round(t * rate)
     for f in resampler.resample(frame):
-        n = f.samples
-        lo, hi = max(start, lo_s), min(start + n, hi_s)
-        if hi > lo:
-            arr = f.to_ndarray()
-            piece = arr[:, lo - start:hi - start]
-            gap = lo - (lo_s + state['written'])
-            if gap > 0:
-                piece = np.concatenate([np.zeros((arr.shape[0], gap), dtype=arr.dtype), piece], axis=1)
-            _emit_audio(piece, f, state, out_stream, out)
-        start += n
-        state['next'] = start
+        _take_audio(f, state, out_stream, out, lo_s, hi_s)
+
+
+def _take_audio(f, state, out_stream, out, lo_s, hi_s):
+    n = f.samples
+    start = state['next']
+    state['next'] = start + n
+    lo, hi = max(start, lo_s), min(start + n, hi_s)
+    room = (hi_s - lo_s) - state['written']
+    if hi <= lo or room <= 0:
+        return
+    arr = f.to_ndarray()
+    piece = arr[:, lo - start:hi - start]
+    gap = min(max(0, lo - (lo_s + state['written'])), room)
+    if gap:
+        piece = np.concatenate([np.zeros((arr.shape[0], gap), dtype=arr.dtype), piece], axis=1)
+    # Never write more sound than the window holds, whatever the timestamps say.
+    _emit_audio(piece[:, :room], f, state, out_stream, out)
 
 
 def _emit_audio(piece, like, state, out_stream, out):
@@ -114,36 +169,47 @@ def _trim_to(src: Path, start: float, seconds: float, dest: Path) -> None:
         if v is None:
             raise ValueError('no video stream')
         a = next((s for s in c.streams if s.type == 'audio'), None)
-        fps = v.average_rate or v.guessed_rate or Fraction(30)
-        half = 0.5 / float(fps)
-        width, height = v.codec_context.width & ~1, v.codec_context.height & ~1
-        ov = out.add_stream('libx264', rate=fps)
+        width, height, turns = _shape(c, v)
+        width, height = width & ~1, height & ~1
+        rate = v.average_rate or v.guessed_rate
+        # A guessed rate such as 1000/1 (webm) would wreck the encoder's rate control; the timing comes from pts anyway.
+        rate = rate if rate and 1 <= rate <= 240 else Fraction(30)
+        half = 0.5 / float(rate)
+        ov = out.add_stream('libx264', rate=rate)
         ov.width, ov.height, ov.pix_fmt = width, height, 'yuv420p'
         ov.options = dict(_X264_OPTIONS)
+        ov.codec_context.time_base = _OUT_TB
         oa = resampler = None
+        srate = 1
         if a is not None:
-            rate = a.codec_context.sample_rate or 44100
-            oa = out.add_stream('aac', rate=rate)
+            srate = a.codec_context.sample_rate or 44100
+            oa = out.add_stream('aac', rate=srate)
             oa.layout = 'stereo'
-            resampler = av.AudioResampler(format='fltp', layout='stereo', rate=rate)
-        lo_s, hi_s = round(start * (oa.codec_context.sample_rate if oa else 1)), round(end * (oa.codec_context.sample_rate if oa else 1))
+            resampler = av.AudioResampler(format='fltp', layout='stereo', rate=srate)
+        lo_s, hi_s = round(start * srate), round(end * srate)
         astate = {'written': 0, 'next': lo_s}
         if start > 0:
             # Backward to the keyframe at or before start; the frames before start are dropped below.
             c.seek(int(start * av.time_base), backward=True, any_frame=False)
-        count, v_done, a_done = 0, False, a is None
+        count, first_t, last_pts, v_done, a_done = 0, None, -1, False, a is None
         streams = [v] + ([a] if a is not None else [])
         for packet in c.demux(*streams):
             for frame in packet.decode():
                 if packet.stream is v:
                     t = _frame_seconds(frame, v.time_base)
+                    if math.isnan(t) or t < start - half:
+                        continue
                     if t >= end - half:
                         v_done = True
                         continue
-                    if t < start - half:
+                    # The source's own timing, relative to the first kept frame: a variable-rate clip keeps its pace.
+                    first_t = t if first_t is None else first_t
+                    pts = round((t - first_t) / float(_OUT_TB))
+                    if pts <= last_pts:
                         continue
-                    nf = frame.reformat(width=width, height=height, format='yuv420p')
-                    nf.pts, nf.time_base = count, Fraction(1, 1) / fps
+                    last_pts = pts
+                    nf = _upright(frame, _display_turns(frame, v)).reformat(width=width, height=height, format='yuv420p')
+                    nf.pts, nf.time_base = pts, _OUT_TB
                     count += 1
                     for p in ov.encode(nf):
                         out.mux(p)
@@ -157,7 +223,7 @@ def _trim_to(src: Path, start: float, seconds: float, dest: Path) -> None:
                 break
         if oa is not None:
             for f in resampler.resample(None):
-                _cut_audio_tail(f, astate, oa, out, lo_s, hi_s)
+                _take_audio(f, astate, oa, out, lo_s, hi_s)
             for p in oa.encode(None):
                 out.mux(p)
         for p in ov.encode(None):
@@ -166,21 +232,19 @@ def _trim_to(src: Path, start: float, seconds: float, dest: Path) -> None:
             raise ValueError('the window holds no frames')
 
 
-def _cut_audio_tail(f, state, out_stream, out, lo_s, hi_s):
-    n = f.samples
-    start = state['next']
-    lo, hi = max(start, lo_s), min(start + n, hi_s)
-    if hi > lo:
-        _emit_audio(f.to_ndarray()[:, lo - start:hi - start], f, state, out_stream, out)
-
-
 def trim(path, start, seconds, out_dir) -> Path:
     start, seconds = float(start), float(seconds)
-    if not math.isfinite(start) or start < 0:
-        raise ValueError('start must be 0 or more')
-    if not math.isfinite(seconds) or seconds <= 0:
-        raise ValueError('seconds must be above 0')
+    if not math.isfinite(start) or not math.isfinite(seconds) or seconds <= 0:
+        raise ValueError('start and seconds must be finite, seconds above 0')
+    start = max(0.0, start)
     src, out_dir = Path(path), Path(out_dir)
+    with _open(src) as c:
+        duration = float(c.duration) / av.time_base if c.duration else 0.0
+    if duration:
+        # The window never reaches past the clip, so the same ask on any overlong window is one cache entry.
+        if start >= duration:
+            raise ValueError('start is past the end of the clip')
+        seconds = min(seconds, duration - start)
     out_dir.mkdir(parents=True, exist_ok=True)
     final = out_dir / f'trim-{_key(src, "trim", start, seconds)}.mp4'
     if final.is_file() and final.stat().st_size > 0:
@@ -208,15 +272,19 @@ def _png_bytes(rgb: np.ndarray) -> bytes:
 
 def strip(path, count, height, out_dir) -> dict:
     src, out_dir = Path(path), Path(out_dir)
-    n = max(1, min(240, round(count)))
+    if not math.isfinite(count) or not math.isfinite(height):
+        raise ValueError('count and height must be finite')
+    n = max(1, min(_STRIP_MAX_COUNT, round(count)))
     h = max(16, min(512, round(height / 2) * 2))
     out_dir.mkdir(parents=True, exist_ok=True)
-    final = out_dir / f'strip-{_key(src, "strip", n, h)}.png'
     with _open(src) as c:
         v = next((s for s in c.streams if s.type == 'video'), None)
         if v is None:
             raise ValueError('no video stream')
-        tile_w = 2 * math.ceil(h * v.codec_context.width / v.codec_context.height / 2)
+        width, height, turns = _shape(c, v)
+        tile_w = 2 * math.ceil(h * width / height / 2)
+        n = max(1, min(n, _STRIP_MAX_WIDTH // tile_w))
+        final = out_dir / f'strip-{_key(src, "strip", n, h)}.png'
         result = {'path': final, 'count': n, 'tileWidth': tile_w, 'tileHeight': h}
         if final.is_file() and final.stat().st_size > 0:
             return result
@@ -231,14 +299,14 @@ def strip(path, count, height, out_dir) -> dict:
                 continue
             last = frame
             while i < n and t >= targets[i]:
-                tiles.append(_tile(frame, tile_w, h))
+                tiles.append(_tile(frame, turns, tile_w, h))
                 i += 1
             if i >= n:
                 break
         if last is None:
             raise ValueError('the clip holds no frames')
         while len(tiles) < n:
-            tiles.append(_tile(last, tile_w, h))
+            tiles.append(_tile(last, turns, tile_w, h))
     tmp = _tmp_name(final)
     try:
         tmp.write_bytes(_png_bytes(np.concatenate(tiles, axis=1)))
@@ -248,8 +316,8 @@ def strip(path, count, height, out_dir) -> dict:
     return result
 
 
-def _tile(frame, w: int, h: int) -> np.ndarray:
-    return frame.reformat(width=w, height=h, format='rgb24').to_ndarray()
+def _tile(frame, turns: int, w: int, h: int) -> np.ndarray:
+    return _upright(frame, turns).reformat(width=w, height=h, format='rgb24').to_ndarray()
 
 
 def copy_to_input(path, dir) -> Path:
