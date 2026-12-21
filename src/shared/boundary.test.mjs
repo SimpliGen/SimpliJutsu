@@ -59,5 +59,6 @@ test('src/shared imports neither the toolkit, src/host nor src/comfy', () => {
 });
 
 test('src/comfy imports neither the toolkit nor src/host', () => {
+  assert.ok(sourcesIn(join(SRC, 'comfy')).length > 0, 'src/comfy holds modules');
   assert.deepEqual(offenders(join(SRC, 'comfy'), ['host']), []);
 });
