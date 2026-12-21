@@ -6,22 +6,21 @@ import { parseWorkflowTemplate } from '@simpligen/workflow-core';
 export const NODE_PACKS = Object.freeze({
   'Power Lora Loader (rgthree)': 'rgthree-comfy',
   GetImageSizeAndCount: 'ComfyUI-KJNodes',
-  VRAM_Debug: 'ComfyUI-KJNodes',
 });
 
 /**
- * The node classes a recipe's run needs: every class in its workflow template, plus
- * VRAM_Debug when the preset asks to free VRAM, since that node is added at render time.
- * @param {object} video  the preset's `video` block
+ * The node classes a recipe's run needs: every class in its workflow template. VRAM_Debug
+ * is not one: the run preparation adds it only when ComfyUI has the node, so a preset
+ * that asks to free VRAM still runs without ComfyUI-KJNodes.
+ * @param {object} video  the preset's `video` block (unused today, kept for the callers' shape)
  * @param {string} workflowText  the template as the pack ships it (not valid JSON until parsed)
  * @returns {string[]}
  */
-export function requiredClasses(video, workflowText) {
+export function requiredClasses(_video, workflowText) {
   const graph = parseWorkflowTemplate(workflowText);
   const classes = new Set();
   for (const node of Object.values(graph ?? {})) {
     if (node && typeof node.class_type === 'string') classes.add(node.class_type);
   }
-  if (video?.reclaimVramBeforeSampling || video?.reclaimVramBeforeDecode) classes.add('VRAM_Debug');
   return [...classes];
 }

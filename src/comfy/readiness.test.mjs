@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import pack from '../../packs/simplijutsu-pack.json' with { type: 'json' };
 import { requiredClasses } from './nodePacks.mjs';
 import { readinessOf } from './readiness.mjs';
+import { workflowNameOf } from './prepare.mjs';
 
 const people = pack.presets.find((p) => p.id === 'simplijutsu-people').video;
 const workflowText = readFileSync(new URL('../../workflows/video_simplijutsu_people.json', import.meta.url), 'utf8');
@@ -29,11 +30,15 @@ test('a node pack that is not installed is named with its link', () => {
   assert.deepEqual(r.missingClasses, []);
 });
 
-test('two classes of one pack name the pack once', () => {
-  const objectInfo = new Set(everything);
+test('motion needs nothing from KJNodes, so without that pack it is ready', () => {
+  const motion = pack.presets.find((p) => p.id === 'simplijutsu-motion').video;
+  const text = readFileSync(new URL(`../../workflows/${workflowNameOf(motion)}`, import.meta.url), 'utf8');
+  const all = new Set(requiredClasses(motion, text));
+  const objectInfo = new Set(all);
   objectInfo.delete('GetImageSizeAndCount');
-  objectInfo.delete('VRAM_Debug');
-  assert.equal(run({ objectInfo }).missingPacks.length, 1);
+  const r = readinessOf({ video: motion, workflowText: text, objectInfo, comfyVersion: '0.45.0', models: modelsReady });
+  assert.equal(r.ready, true);
+  assert.deepEqual(r.missingPacks, []);
 });
 
 test('a missing class no pack provides means ComfyUI needs an update', () => {
