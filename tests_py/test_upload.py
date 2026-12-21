@@ -1,0 +1,143 @@
+import pytest
+from aiohttp import web
+
+from simplijutsu_comfy.paths import Refused, safe_file_name
+from simplijutsu_comfy.routes import GUARD_HEADER, Deps, add_routes
+from simplijutsu_comfy.uploads import MAX_UPLOAD_BYTES
+
+HDR = {GUARD_HEADER: '1'}
+CAP = 64
+
+
+@pytest.fixture
+async def client(aiohttp_client, repo, roots, tmp_path):
+    table = web.RouteTableDef()
+    add_routes(table, Deps(repo=repo, roots=roots, web_dir=tmp_path, upload_cap=CAP))
+    # ComfyUI's own cap on a read body is far below a phone clip; the route must never hit it.
+    app = web.Application(client_max_size=16)
+    app.add_routes(table)
+    return await aiohttp_client(app)
+
+
+def uploads_dir(roots):
+    return roots.input_dir / 'simplijutsu' / 'uploads'
+
+
+async def post(client, name, data, headers=HDR):
+    return await client.post('/simplijutsu/api/upload', params={'name': name}, data=data, headers=headers)
+
+
+async def chunked(data, size=8):
+    for i in range(0, len(data), size):
+        yield data[i:i + size]
+
+
+def test_the_default_cap_is_8_gb():
+    assert MAX_UPLOAD_BYTES == 8 * 1024 ** 3
+
+
+async def test_upload_streams_past_the_servers_body_cap_and_keeps_the_name(client, roots):
+    res = await post(client, 'My clip ü.mp4', b'v' * 40)
+    assert res.status == 200
+    body = await res.json()
+    assert body == {'handle': 'input/simplijutsu/uploads/My clip ü.mp4'}
+    assert (uploads_dir(roots) / 'My clip ü.mp4').read_bytes() == b'v' * 40
+    assert [p.name for p in uploads_dir(roots).iterdir()] == ['My clip ü.mp4']
+
+
+async def test_a_chunked_body_is_received_whole(client, roots):
+    res = await post(client, 'a.mp4', chunked(b'0123456789' * 5))
+    assert res.status == 200
+    assert (uploads_dir(roots) / 'a.mp4').read_bytes() == b'0123456789' * 5
+
+
+async def test_a_second_upload_of_the_same_name_gets_a_numbered_name(client, roots):
+    first = await (await post(client, 'a.mp4', b'one')).json()
+    second = await (await post(client, 'a.mp4', b'two')).json()
+    third = await (await post(client, 'a.mp4', b'three')).json()
+    assert first['handle'] == 'input/simplijutsu/uploads/a.mp4'
+    assert second['handle'] == 'input/simplijutsu/uploads/a (1).mp4'
+    assert third['handle'] == 'input/simplijutsu/uploads/a (2).mp4'
+    assert (uploads_dir(roots) / 'a.mp4').read_bytes() == b'one'
+    assert (uploads_dir(roots) / 'a (1).mp4').read_bytes() == b'two'
+
+
+async def test_a_name_left_by_a_cut_off_upload_is_not_reused(client, roots):
+    uploads_dir(roots).mkdir(parents=True)
+    (uploads_dir(roots) / 'a.mp4.part').write_bytes(b'half')
+    body = await (await post(client, 'a.mp4', b'whole')).json()
+    assert body['handle'] == 'input/simplijutsu/uploads/a (1).mp4'
+    assert (uploads_dir(roots) / 'a.mp4.part').read_bytes() == b'half'
+
+
+async def test_without_the_header_is_403_and_nothing_written(client, roots):
+    res = await post(client, 'a.mp4', b'x', headers={})
+    assert res.status == 403
+    assert (await res.json())['code'] == 'forbidden'
+    assert not uploads_dir(roots).exists()
+
+
+async def test_over_the_cap_by_length_is_413_and_nothing_left(client, roots):
+    res = await post(client, 'big.mp4', b'x' * (CAP + 1))
+    assert res.status == 413
+    assert (await res.json())['code'] == 'too_large'
+    assert not uploads_dir(roots).exists() or list(uploads_dir(roots).iterdir()) == []
+
+
+async def test_over_the_cap_while_streaming_is_413_and_the_part_is_removed(client, roots):
+    res = await post(client, 'big.mp4', chunked(b'x' * (CAP * 2)))
+    assert res.status == 413
+    body = await res.json()
+    assert body['code'] == 'too_large' and body['message']
+    assert list(uploads_dir(roots).iterdir()) == []
+
+
+async def test_exactly_the_cap_is_taken(client, roots):
+    res = await post(client, 'edge.mp4', chunked(b'x' * CAP))
+    assert res.status == 200
+
+
+async def test_an_empty_body_is_refused(client, roots):
+    res = await post(client, 'a.mp4', b'')
+    assert res.status == 400
+    assert (await res.json())['code'] == 'bad_request'
+    assert list(uploads_dir(roots).iterdir()) == []
+
+
+async def test_a_missing_name_is_refused(client):
+    res = await client.post('/simplijutsu/api/upload', data=b'x', headers=HDR)
+    assert res.status == 400
+    assert (await res.json())['code'] == 'bad_request'
+
+
+@pytest.mark.parametrize('name, expected', [
+    ('../../evil.mp4', 'evil.mp4'),
+    ('C:\\Users\\me\\clip.mp4', 'clip.mp4'),
+    ('a:b?.mp4', 'a_b_.mp4'),
+    ('clip.mp4. ', 'clip.mp4'),
+    ('CON.mp4', '_CON.mp4'),
+    ('nul', '_nul'),
+    ('..', 'upload'),
+    ('', 'upload'),
+    ('tab\there.mp4', 'tab_here.mp4'),
+    ('Ünïcode clip 漢字.mov', 'Ünïcode clip 漢字.mov'),
+])
+def test_safe_file_name(name, expected):
+    assert safe_file_name(name) == expected
+
+
+def test_safe_file_name_keeps_a_long_name_short_with_its_extension():
+    out = safe_file_name('a' * 400 + '.mp4')
+    assert out.endswith('.mp4') and len(out) <= 180
+
+
+def test_safe_file_name_refuses_what_is_not_text():
+    with pytest.raises(Refused):
+        safe_file_name(None)
+
+
+async def test_a_path_in_the_name_lands_in_uploads_only(client, roots, tmp_path):
+    res = await post(client, '../../../escape.mp4', b'x')
+    assert res.status == 200
+    assert (await res.json())['handle'] == 'input/simplijutsu/uploads/escape.mp4'
+    assert not (tmp_path / 'escape.mp4').exists()

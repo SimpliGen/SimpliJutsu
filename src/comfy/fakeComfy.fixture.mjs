@@ -18,6 +18,7 @@
 //   comfy.texts['/simplijutsu/api/workflow/x.json'] = 'text'   answers that GET with plain text (a workflow template)
 //   comfy.refusePrompt = { error, node_errors }      the next POST /prompt answers 400 with it
 //   comfy.renameUploads = true                       /upload/image answers a collision-renamed name
+//   comfy.uploads    every POST /simplijutsu/api/upload as { name, body } (answered input/simplijutsu/uploads/<name>)
 //
 // Socket
 //   comfy.emit({ type, data })   a JSON frame to the live socket (lost if none is open, as in life)
@@ -34,7 +35,7 @@ export function fakeComfy() {
   const comfy = {
     requests: [], queued: [], interrupted: [], deleted: [], sockets: [],
     history: {}, texts: {}, stats: { system: { comfyui_version: '0.42.0' } }, objects: {}, queueState: { queue_running: [], queue_pending: [] },
-    scripted: new Map(), refusePrompt: null, renameUploads: false, socket: null,
+    scripted: new Map(), refusePrompt: null, renameUploads: false, socket: null, uploads: [],
   };
   let promptCount = 0;
 
@@ -107,6 +108,11 @@ export function fakeComfy() {
       const file = body.get('image');
       const name = comfy.renameUploads ? file.name.replace(/(\.[^.]*)?$/, ' (1)$1') : file.name;
       return json({ name, subfolder: body.get('subfolder'), type: body.get('type') });
+    }
+    if (method === 'POST' && route === '/simplijutsu/api/upload') {
+      const name = new URLSearchParams(path.split('?')[1] ?? '').get('name');
+      comfy.uploads.push({ name, body });
+      return json({ handle: `input/simplijutsu/uploads/${name}` });
     }
     if (method === 'POST' && route === '/interrupt') { comfy.interrupted.push(body.prompt_id); return json({}); }
     if (method === 'POST' && route === '/queue') { comfy.deleted.push(...(body.delete ?? [])); return json({}); }

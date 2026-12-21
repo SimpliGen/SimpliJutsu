@@ -46,6 +46,29 @@ def _check_segment(seg: str) -> None:
         raise Refused('reserved device name')
 
 
+MAX_NAME = 180
+
+
+def safe_file_name(name, fallback: str = 'upload') -> str:
+    """A name a user gave a file, made into one segment `_check_segment` takes. A path in it is dropped (only the
+    last part is kept), a character Windows refuses becomes '_', trailing dots and spaces go, a device name gets a
+    leading '_' and a long name is shortened keeping its extension. Spaces and unicode stay as the user wrote them."""
+    if not isinstance(name, str):
+        raise Refused('a file name must be text')
+    name = name.replace('\\', '/').split('/')[-1]
+    name = ''.join('_' if c in _BAD_CHARS or ord(c) < 0x20 else c for c in name).rstrip(' .')
+    if not name:
+        return fallback
+    if name.split('.', 1)[0].rstrip(' .').upper() in _RESERVED:
+        name = f'_{name}'
+    if len(name) > MAX_NAME:
+        stem, dot, ext = name.rpartition('.')
+        ext = f'.{ext}' if dot and stem and len(ext) <= 16 else ''
+        name = (name[:len(name) - len(ext)] if ext else name)[:MAX_NAME - len(ext)].rstrip(' .') + ext
+    _check_segment(name)
+    return name
+
+
 def _base(kind: str, roots: Roots) -> Path:
     # Only the root is resolved: a link at <root>/simplijutsu that leaves the root must not move the base with it.
     return (roots.input_dir if kind == 'input' else roots.output_dir).resolve() / ROOT_FOLDER

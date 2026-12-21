@@ -71,6 +71,21 @@ export function createComfyApi({ fetch = globalThis.fetch, base = '', WebSocket 
       return handleFromComfy({ filename: answer.name, subfolder: answer.subfolder, type: answer.type });
     },
 
+    /**
+     * Upload a clip or picture through our own route, which streams the body to
+     * input/simplijutsu/uploads (ComfyUI's /upload/image refuses a body past 100 MB, most
+     * phone clips). The File is the raw body; the handle comes from the answer, which
+     * names the file anew on a collision.
+     */
+    async uploadFile(file) {
+      const answer = await readJson(await call(`/simplijutsu/api/upload?name=${encodeURIComponent(file.name)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/octet-stream', 'X-SimpliJutsu': '1' },
+        body: file,
+      }), '/simplijutsu/api/upload');
+      return answer.handle;
+    },
+
     async queuePrompt(graph, clientId) {
       const res = await call('/prompt', {
         method: 'POST',

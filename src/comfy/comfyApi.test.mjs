@@ -49,6 +49,24 @@ test('upload trusts the answer, not the name it sent, when ComfyUI renames on a 
   assert.equal(await api.upload(new File(['x'], 'a.mp4'), 'simplijutsu/x'), 'input/simplijutsu/x/a (1).mp4');
 });
 
+test('uploadFile streams the File as the raw body to our upload route, with its name and the guard header', async () => {
+  const { comfy, api } = make();
+  const file = new File(['clip'], 'My clip #1.mp4', { type: 'video/mp4' });
+  assert.equal(await api.uploadFile(file), 'input/simplijutsu/uploads/My clip #1.mp4');
+  const sent = comfy.requests.at(-1);
+  assert.equal(sent.method, 'POST');
+  assert.equal(sent.path, `/simplijutsu/api/upload?name=${encodeURIComponent('My clip #1.mp4')}`);
+  assert.equal(sent.body, file, 'the File itself, not a form');
+  assert.equal(sent.headers['X-SimpliJutsu'], '1');
+  assert.equal(sent.headers['Content-Type'], 'application/octet-stream');
+});
+
+test('uploadFile rejects with the route\'s own code when it refuses', async () => {
+  const { comfy, api } = make();
+  comfy.script('POST /simplijutsu/api/upload', { status: 413, body: { code: 'too_large', message: 'the file is larger than 8 GB' } });
+  await assert.rejects(api.uploadFile(new File(['x'], 'a.mp4')), (e) => e.code === 'too_large' && /larger/.test(e.message));
+});
+
 test('api posts JSON with the guard header and answers the body', async () => {
   const { comfy, api } = make();
   comfy.script('POST /simplijutsu/api/thing', (body) => ({ echoed: body }));

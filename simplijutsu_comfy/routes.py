@@ -13,20 +13,25 @@ from typing import Optional
 import av
 from aiohttp import web
 
-from . import catalog, clips, run_media
+from . import catalog, clips, run_media, uploads
 from .installer import Installer
-from .paths import Refused, Roots, handle_of, resolve_handle
+from .paths import Refused, Roots, handle_of, resolve_handle, safe_file_name
 
 
 GUARD_HEADER = 'X-SimpliJutsu'
 
-_STATUS = {400: web.HTTPBadRequest, 403: web.HTTPForbidden, 404: web.HTTPNotFound}
+class _TooLarge(web.HTTPClientError):
+    # aiohttp's own 413 wants the sizes as arguments and writes its own text; ours carries the JSON body.
+    status_code = 413
+
+
+_STATUS = {400: web.HTTPBadRequest, 403: web.HTTPForbidden, 404: web.HTTPNotFound, 413: _TooLarge}
 
 
 def refuse(status: int, code: str, message: str) -> web.HTTPException:
     """Every error of our routes is JSON {code, message}, so the page reads one shape. Use as `raise refuse(...)`.
     Codes: bad_request (malformed body or numbers), refused (a handle or path), bad_clip (unreadable media),
-    not_found, forbidden (the header guard)."""
+    not_found, forbidden (the header guard), too_large (an upload past its cap)."""
     return _STATUS[status](text=json.dumps({'code': code, 'message': message}), content_type='application/json')
 
 
@@ -88,6 +93,7 @@ class Deps:
     roots: Roots
     web_dir: Optional[Path] = None
     installer: Optional[Installer] = None
+    upload_cap: int = uploads.MAX_UPLOAD_BYTES
 
     def __post_init__(self):
         self.repo = Path(self.repo)
@@ -202,6 +208,29 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
         except Refused as e:
             raise refuse(400, 'refused', str(e))
         out = await _blocking(clips.copy_to_input, src, dest_dir)
+        return web.json_response({'handle': handle_of(out, deps.roots)})
+
+    @routes.post('/simplijutsu/api/upload')
+    @require_page_header
+    async def upload(request):
+        """The raw body is the file, `?name=` its name. Read as it arrives (never read() or post(), which hold
+        ComfyUI's body cap), so a clip of a few GB goes through; the answer is its handle."""
+        name = request.query.get('name')
+        if not name:
+            raise refuse(400, 'bad_request', 'name is required')
+        too_large = f'the file is larger than {deps.upload_cap} bytes'
+        if request.content_length is not None and request.content_length > deps.upload_cap:
+            raise refuse(413, 'too_large', too_large)
+        try:
+            dest_dir = resolve_handle(f'{uploads.UPLOADS_HANDLE_DIR}/_', deps.roots, write=True).parent
+            safe = safe_file_name(name)
+            out = await uploads.receive(request.content.iter_chunked(uploads.CHUNK_BYTES), dest_dir, safe, deps.upload_cap)
+        except Refused as e:
+            raise refuse(400, 'refused', str(e))
+        except uploads.TooLarge:
+            raise refuse(413, 'too_large', too_large)
+        except uploads.Empty:
+            raise refuse(400, 'bad_request', 'the file is empty')
         return web.json_response({'handle': handle_of(out, deps.roots)})
 
     @routes.post('/simplijutsu/api/take/delete')
