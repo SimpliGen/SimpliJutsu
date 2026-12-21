@@ -131,3 +131,39 @@ def corner_of_marker(gray) -> str:
     q = {'tl': gray[:h // 4, :w // 4], 'tr': gray[:h // 4, -(w // 4):],
          'bl': gray[-(h // 4):, :w // 4], 'br': gray[-(h // 4):, -(w // 4):]}
     return max(q, key=lambda k: q[k].mean())
+
+
+TS_OFFSET = 600
+
+
+def make_ts_clip(path, offset: int = TS_OFFSET) -> Path:
+    """An MPEG-TS clip whose timestamps start `offset` seconds in, as a cut from a broadcast or a camera stream does.
+    The picture is grey by frame index (as make_clip); the sound is a 440 Hz tone whose loudness steps up each
+    second (0.1, 0.2, 0.3), so a span of it tells where it was read from."""
+    path = Path(path)
+    with av.open(str(path), 'w', format='mpegts') as out:
+        v = out.add_stream('libx264', rate=FPS)
+        v.width, v.height, v.pix_fmt = WIDTH, HEIGHT, 'yuv420p'
+        v.options = {'crf': '8', 'g': '15'}
+        a = out.add_stream('aac', rate=RATE)
+        a.layout = 'stereo'
+        for i in range(SECONDS * FPS):
+            img = np.full((HEIGHT, WIDTH, 3), level(i), dtype=np.uint8)
+            f = av.VideoFrame.from_ndarray(img, format='rgb24').reformat(format='yuv420p')
+            f.pts, f.time_base = i + offset * FPS, Fraction(1, FPS)
+            for p in v.encode(f):
+                out.mux(p)
+        for p in v.encode(None):
+            out.mux(p)
+        n = SECONDS * RATE
+        t = np.arange(n)
+        tone = ((0.1 + 0.1 * (t // RATE)) * np.sin(2 * np.pi * 440 * t / RATE)).astype(np.float32)
+        for s in range(0, n, 1024):
+            chunk = tone[s:s + 1024]
+            f = av.AudioFrame.from_ndarray(np.stack([chunk, chunk]), format='fltp', layout='stereo')
+            f.sample_rate, f.pts, f.time_base = RATE, s + offset * RATE, Fraction(1, RATE)
+            for p in a.encode(f):
+                out.mux(p)
+        for p in a.encode(None):
+            out.mux(p)
+    return path

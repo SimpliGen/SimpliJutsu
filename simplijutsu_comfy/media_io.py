@@ -29,9 +29,46 @@ def open_clip(path):
     return av.open(str(path))
 
 
-def frame_seconds(frame, fallback_tb) -> float:
+def time_origin(c) -> float:
+    """Where the clip's own time starts, in seconds of its timestamps. An MPEG-TS cut from a broadcast or a camera can
+    start hundreds of seconds in; every window is measured from here, as ffmpeg's -ss is. The container's start time,
+    else the first video frame's time (the container is rewound after), else 0."""
+    if c.start_time is not None:
+        return c.start_time / av.time_base
+    v = next((s for s in c.streams if s.type == 'video'), None)
+    t = math.nan
+    if v is not None:
+        for frame in c.decode(v):
+            t = frame_seconds(frame, v.time_base)
+            break
+        c.seek(0)
+    return t if math.isfinite(t) else 0.0
+
+
+def seek_before(c, stream, seconds: float, origin: float) -> None:
+    """Seek so that decoding `stream` starts at or before `seconds` into the clip (measured from `origin`). In an mp4 a
+    seek lands on the keyframe at or before its target, but in an MPEG-TS it goes by the stream clock and can land
+    after it, losing the frames between. So the landing is checked on the first decoded frame, and the seek goes
+    further back (1 s, 2 s, 4 s, ...) until it lands in time, or rewinds to the start."""
+    lead = 0.0
+    while seconds - lead > 0:
+        target = int((origin + seconds - lead) * av.time_base)
+        c.seek(target, backward=True, any_frame=False)
+        first = math.nan
+        for frame in c.decode(stream):
+            first = frame_seconds(frame, stream.time_base, origin)
+            break
+        if first <= seconds:
+            c.seek(target, backward=True, any_frame=False)
+            return
+        lead = 1.0 if lead == 0 else lead * 2
+    c.seek(0)
+
+
+def frame_seconds(frame, fallback_tb, origin: float = 0.0) -> float:
+    """The frame's time in seconds from `origin` (time_origin of its container), NaN when it carries none."""
     tb = frame.time_base or fallback_tb
-    return float(frame.pts * tb) if frame.pts is not None else math.nan
+    return float(frame.pts * tb) - origin if frame.pts is not None else math.nan
 
 
 def display_turns(frame, stream) -> int:

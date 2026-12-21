@@ -19,7 +19,7 @@ import numpy as np
 
 from . import clips
 from .media_io import (OUT_TB, X264_OPTIONS, atomic_write, frame_seconds, open_clip, png_bytes,
-                       shape, upright)
+                       seek_before, shape, time_origin, upright)
 
 NAME = re.compile(r'[a-z][a-z0-9_]{0,40}')
 MAX_FPS = 240
@@ -117,15 +117,17 @@ def _audio_rate(path) -> int:
 
 def read_sound(path, start: float, seconds: float, rate: int, channels: int = 2):
     """The span [start, start + seconds) of a clip's sound as float samples shaped (channels, n), resampled to
-    `rate` and mixed to `channels`. None when the clip has no sound. A span past the end is shorter, never padded."""
+    `rate` and mixed to `channels`. None when the clip has no sound. A span past the end is shorter, never padded.
+    The span is measured from the clip's own start."""
     with open_clip(path) as c:
         a = next((s for s in c.streams if s.type == 'audio'), None)
         if a is None:
             return None
+        origin = time_origin(c)
         lo, hi = round(start * rate), round((start + seconds) * rate)
         if start > 1.0:
             # A little lead lets the sound decoder settle before the span starts.
-            c.seek(int((start - 0.5) * av.time_base), backward=True, any_frame=False)
+            seek_before(c, a, start - 0.5, origin)
         resampler = av.AudioResampler(format='fltp', layout=_LAYOUTS[channels], rate=rate)
         pieces, at = [], None
 
@@ -139,7 +141,7 @@ def read_sound(path, start: float, seconds: float, rate: int, channels: int = 2)
 
         for frame in c.decode(a):
             if at is None:
-                t = frame_seconds(frame, Fraction(1, rate))
+                t = frame_seconds(frame, Fraction(1, rate), origin)
                 at = lo if math.isnan(t) else round(t * rate)
             for f in resampler.resample(frame):
                 take(f)
@@ -269,8 +271,10 @@ def last_frames(src, tail, name, dir) -> Path:
     times = []
     with open_clip(src) as c:
         v = _video_stream(c)
+        # Measured from the clip's start, as read_sound measures the span it is handed.
+        origin = time_origin(c)
         for f in c.decode(v):
-            times.append(frame_seconds(f, v.time_base))
+            times.append(frame_seconds(f, v.time_base, origin))
     if not times:
         raise ValueError('the clip holds no frames')
     first = max(0, len(times) - frames)

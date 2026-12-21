@@ -8,8 +8,8 @@ from simplijutsu_comfy import clips
 from simplijutsu_comfy.paths import Refused
 from simplijutsu_comfy.routes import GUARD_HEADER, Deps, add_routes
 
-from media_fixtures import (FPS, corner_of_marker, frame_means, frame_times, level, make_clip, make_vfr_clip,
-                             set_rotation, stream_seconds)
+from media_fixtures import (FPS, corner_of_marker, frame_means, frame_times, level, make_clip, make_ts_clip,
+                             make_vfr_clip, set_rotation, stream_seconds)
 
 
 @pytest.fixture(scope='module')
@@ -31,7 +31,6 @@ def test_probe_with_sound(sample):
     p = clips.probe(sample)
     assert abs(p['seconds'] - 3) < 0.05
     assert p['fps'] == 30
-    assert p['frameCount'] == 90
     assert p['hasAudio'] is True
     assert (p['width'], p['height']) == (320, 180)
 
@@ -202,7 +201,6 @@ def first_gray(path):
 def test_probe_reports_displayed_size(portrait):
     p = clips.probe(portrait)
     assert (p['width'], p['height']) == (180, 320)
-    assert p['frameCount'] == 90
 
 
 def test_trim_is_upright_and_carries_no_rotation(portrait, tmp_path):
@@ -241,6 +239,37 @@ def test_extreme_shape_is_refused(tmp_path):
     assert clips.probe(ok)['width'] == 640
 
 
+@pytest.fixture(scope='module')
+def late_start(tmp_path_factory):
+    return make_ts_clip(tmp_path_factory.mktemp('clips') / 'late.ts')
+
+
+def test_trim_measures_the_window_from_the_clip_start_not_from_zero(late_start, tmp_path):
+    # The clip's timestamps start 600 s in; a window of 1 s from 1 s is its frames 30 to 59.
+    out = clips.trim(late_start, 1, 1, tmp_path)
+    means = frame_means(out)
+    assert len(means) == 30
+    assert approx_level(means[0], 30)
+    assert approx_level(means[-1], 59)
+    assert clips.probe(out)['hasAudio'] is True
+
+
+def test_strip_of_a_late_start_clip_walks_through_the_clip(late_start, tmp_path):
+    s = clips.strip(late_start, 5, 36, tmp_path)
+    with av.open(str(s['path'])) as c:
+        img = next(c.decode(c.streams.video[0])).to_ndarray(format='gray')
+    w = s['tileWidth']
+    tiles = [img[:, i * w:(i + 1) * w].mean() for i in range(5)]
+    # Tile i shows the frame near (i + 0.5) / 5 of the 3 s clip: frames 9, 27, 45, 63, 81.
+    for i, frame in enumerate((9, 27, 45, 63, 81)):
+        assert abs(tiles[i] - level(frame)) < 8, (i, tiles)
+
+
+def test_probe_reads_no_frame_count(sample):
+    # The page never reads one, and counting meant decoding the whole clip on every pick.
+    assert 'frameCount' not in clips.probe(sample)
+
+
 HDR = {GUARD_HEADER: '1'}
 
 
@@ -265,7 +294,7 @@ async def test_route_probe(client, placed):
     res = await client.post('/simplijutsu/api/clip/probe', json={'handle': placed}, headers=HDR)
     assert res.status == 200
     body = await res.json()
-    assert body['frameCount'] == 90 and body['cuts'] == []
+    assert body['cuts'] == [] and body['width'] == 320 and 'frameCount' not in body
 
 
 async def test_route_probe_outside_roots_is_400(client):

@@ -19,7 +19,7 @@ import numpy as np
 
 from .media_io import (OUT_TB as _OUT_TB, atomic_write, X264_OPTIONS as _X264_OPTIONS, display_turns as _display_turns,
                        frame_seconds as _frame_seconds, open_clip as _open, png_bytes as _png_bytes,
-                       shape as _shape, upright as _upright)
+                       seek_before as _seek_before, shape as _shape, time_origin as _time_origin, upright as _upright)
 from .paths import ROOT_FOLDER, Refused, Roots, resolve_handle
 
 # Past this length the strip reads keyframes only: quick on a long clip, exact frames on a short one.
@@ -49,21 +49,21 @@ def probe(path) -> dict:
             seconds = float(v.duration * v.time_base)
         rate = v.average_rate or v.guessed_rate
         width, height, _ = _shape(c, v)
-        count = sum(1 for _ in c.decode(v))
+        # No frame count: nobody reads one from here, and counting decodes the whole clip on every pick.
+        # run_media.probe counts for the scene chain, which needs it.
         return {
             'seconds': seconds,
             'width': width,
             'height': height,
             'hasAudio': any(s.type == 'audio' for s in c.streams),
             'fps': float(rate) if rate else 0.0,
-            'frameCount': count,
         }
 
 
 def _cut_audio(frame, state, resampler, out_stream, out, lo_s, hi_s):
     """Pass on the part of one decoded sound frame that lies inside [lo_s, hi_s) samples, padding any gap with silence."""
     rate = out_stream.codec_context.sample_rate
-    t = _frame_seconds(frame, Fraction(1, rate))
+    t = _frame_seconds(frame, Fraction(1, rate), state['origin'])
     state['next'] = state['next'] if math.isnan(t) else round(t * rate)
     for f in resampler.resample(frame):
         _take_audio(f, state, out_stream, out, lo_s, hi_s)
@@ -101,13 +101,14 @@ def cut_to(src: Path, start: float, seconds: float, dest: Path, fps=None) -> Non
     """Write the window [start, start + seconds) of `src` to `dest`, decoded to the exact start frame, with its own
     sound when it has any. `fps` brings the picture to that constant rate (each tick takes the nearest source
     frame, so frames are dropped or repeated and the real-time length stays); None keeps the source's frames and
-    timing. A window that runs past the end gives what is there."""
+    timing. A window that runs past the end gives what is there. Times are measured from the clip's own start."""
     end = start + seconds
     with _open(src) as c, av.open(str(dest), 'w', format='mp4') as out:
         v = next((s for s in c.streams if s.type == 'video'), None)
         if v is None:
             raise ValueError('no video stream')
         a = next((s for s in c.streams if s.type == 'audio'), None)
+        origin = _time_origin(c)
         width, height, turns = _shape(c, v)
         width, height = width & ~1, height & ~1
         rate = v.average_rate or v.guessed_rate
@@ -130,10 +131,10 @@ def cut_to(src: Path, start: float, seconds: float, dest: Path, fps=None) -> Non
             oa.layout = 'stereo'
             resampler = av.AudioResampler(format='fltp', layout='stereo', rate=srate)
         lo_s, hi_s = round(start * srate), round(end * srate)
-        astate = {'written': 0, 'next': lo_s}
+        astate = {'written': 0, 'next': lo_s, 'origin': origin}
         if start > 0:
             # Backward to the keyframe at or before start; the frames before start are dropped below.
-            c.seek(int(start * av.time_base), backward=True, any_frame=False)
+            _seek_before(c, v, start - half, origin)
         count, first_t, last_pts, v_done, a_done = 0, None, -1, False, a is None
 
         def emit(held, k):
@@ -154,7 +155,7 @@ def cut_to(src: Path, start: float, seconds: float, dest: Path, fps=None) -> Non
         for packet in c.demux(*streams):
             for frame in packet.decode():
                 if packet.stream is v:
-                    t = _frame_seconds(frame, v.time_base)
+                    t = _frame_seconds(frame, v.time_base, origin)
                     if math.isnan(t) or t < start - half:
                         continue
                     if t >= end - half:
@@ -182,7 +183,7 @@ def cut_to(src: Path, start: float, seconds: float, dest: Path, fps=None) -> Non
                     for p in ov.encode(nf):
                         out.mux(p)
                 elif oa is not None and not a_done:
-                    t = _frame_seconds(frame, a.time_base)
+                    t = _frame_seconds(frame, a.time_base, origin)
                     if not math.isnan(t) and t >= end:
                         a_done = True
                         continue
@@ -237,6 +238,7 @@ def strip(path, count, height, out_dir) -> dict:
         v = next((s for s in c.streams if s.type == 'video'), None)
         if v is None:
             raise ValueError('no video stream')
+        origin = _time_origin(c)
         width, height, turns = _shape(c, v)
         tile_w = 2 * math.ceil(h * width / height / 2)
         n = max(1, min(n, _STRIP_MAX_WIDTH // tile_w))
@@ -250,7 +252,7 @@ def strip(path, count, height, out_dir) -> dict:
         targets = [(i + 0.5) * seconds / n for i in range(n)]
         tiles, last, i = [], None, 0
         for frame in c.decode(v):
-            t = _frame_seconds(frame, v.time_base)
+            t = _frame_seconds(frame, v.time_base, origin)
             if math.isnan(t):
                 continue
             last = frame

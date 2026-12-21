@@ -28,7 +28,7 @@ function fakeDocument() {
 
 function make() {
   const comfy = fakeComfy();
-  comfy.script('POST /simplijutsu/api/clip/probe', { seconds: 12.5, width: 1080, height: 1920, hasAudio: true, fps: 30, frameCount: 375, cuts: [] });
+  comfy.script('POST /simplijutsu/api/clip/probe', { seconds: 12.5, width: 1080, height: 1920, hasAudio: true, fps: 30, cuts: [] });
   comfy.script('POST /simplijutsu/api/clip/strip', { handle: 'input/simplijutsu/cache/strip 1.jpg', count: 24, tileWidth: 63, tileHeight: 112 });
   const api = createComfyApi({ fetch: comfy.fetch, WebSocket: comfy.WebSocket });
   const document = fakeDocument();

@@ -9,7 +9,7 @@ from aiohttp import web
 from simplijutsu_comfy import run_media
 from simplijutsu_comfy.routes import GUARD_HEADER, Deps, add_routes
 
-from media_fixtures import RATE, frame_means, level, make_clip, set_rotation, MATRICES  # noqa: F401
+from media_fixtures import RATE, frame_means, level, make_clip, make_ts_clip, set_rotation, MATRICES  # noqa: F401
 
 
 @pytest.fixture(scope='module')
@@ -69,6 +69,37 @@ def has_audio(path):
 def test_probe(sample, silent):
     assert run_media.probe(sample) == {'fps': 30.0, 'frameCount': 90, 'hasAudio': True}
     assert run_media.probe(silent)['hasAudio'] is False
+
+
+# A clip whose timestamps start well above 0 (MPEG-TS from a broadcast or a camera): every window is measured from
+# the clip's own start, as ffmpeg's -ss is.
+
+@pytest.fixture(scope='module')
+def late_start(tmp_path_factory):
+    return make_ts_clip(tmp_path_factory.mktemp('rm') / 'late.ts')
+
+
+def test_read_sound_of_a_late_start_clip_reads_the_asked_second(late_start):
+    x = run_media.read_sound(late_start, 1.0, 1.0, RATE)
+    assert abs(x.shape[1] - RATE) < RATE // 40
+    # Second 1 of the tone is at 0.2: its rms is 0.2 / sqrt(2).
+    assert abs(rms(x) - 0.2 / math.sqrt(2)) < 0.015
+
+
+def test_cut_window_of_a_late_start_clip(late_start, tmp_path):
+    out = run_media.cut_window(late_start, {'startSeconds': 1, 'durationSeconds': 1, 'fps': None}, 'win', tmp_path)
+    means = frame_means(out)
+    assert len(means) == 30
+    assert abs(means[0] - level(30)) < 6
+    sound, _ = audio_of(out)
+    assert abs(rms(sound) - 0.2 / math.sqrt(2)) < 0.02
+
+
+def test_last_frames_of_a_late_start_clip_carries_the_sound_of_its_span(late_start, tmp_path):
+    out = run_media.last_frames(late_start, {'frames': 15, 'fps': 30}, 'tail', tmp_path)
+    assert frames_of(out) == 15
+    sound, _ = audio_of(out)
+    assert abs(rms(sound) - 0.3 / math.sqrt(2)) < 0.03
 
 
 # cut_window
