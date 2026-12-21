@@ -1,16 +1,18 @@
 """The page and the small same-origin JSON API. Handlers only translate HTTP; the logic lives in the modules they call."""
 from __future__ import annotations
 
+import asyncio
 import functools
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+import av
 from aiohttp import web
 
-from . import catalog
+from . import catalog, clips
 from .installer import Installer
-from .paths import Refused, Roots
+from .paths import Refused, Roots, handle_of, resolve_handle
 
 
 GUARD_HEADER = 'X-SimpliJutsu'
@@ -25,6 +27,33 @@ def require_page_header(handler):
             raise web.HTTPForbidden(text=f'missing {GUARD_HEADER} header')
         return await handler(request)
     return guarded
+
+
+async def _body(request) -> dict:
+    try:
+        body = await request.json()
+    except ValueError:
+        raise web.HTTPBadRequest(text='body must be JSON')
+    if not isinstance(body, dict):
+        raise web.HTTPBadRequest(text='body must be a JSON object')
+    return body
+
+
+def _number(body: dict, name: str) -> float:
+    v = body.get(name)
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise web.HTTPBadRequest(text=f'{name} must be a number')
+    return float(v)
+
+
+async def _blocking(fn, *args):
+    """PyAV work runs off the event loop so ComfyUI's server keeps answering. Bad input is 400, a missing file 404."""
+    try:
+        return await asyncio.to_thread(fn, *args)
+    except FileNotFoundError:
+        raise web.HTTPNotFound(text='no such file')
+    except (ValueError, av.error.FFmpegError) as e:
+        raise web.HTTPBadRequest(text=str(e) or 'unreadable clip')
 
 
 @dataclass
@@ -99,6 +128,64 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
     async def install_cancel(_request):
         deps.installer.cancel()
         return web.json_response(deps.installer.state())
+
+    def handle_path(body: dict, key: str = 'handle'):
+        try:
+            return resolve_handle(body.get(key), deps.roots)
+        except Refused as e:
+            raise web.HTTPBadRequest(text=str(e))
+
+    @routes.post('/simplijutsu/api/clip/probe')
+    @require_page_header
+    async def clip_probe(request):
+        path = handle_path(await _body(request))
+        return web.json_response({**await _blocking(clips.probe, path), 'cuts': []})
+
+    @routes.post('/simplijutsu/api/clip/trim')
+    @require_page_header
+    async def clip_trim(request):
+        body = await _body(request)
+        path = handle_path(body)
+        start, seconds = _number(body, 'start'), _number(body, 'seconds')
+        out = await _blocking(clips.trim, path, start, seconds, clips.cache_dir(deps.roots))
+        return web.json_response({'handle': handle_of(out, deps.roots)})
+
+    @routes.post('/simplijutsu/api/clip/strip')
+    @require_page_header
+    async def clip_strip(request):
+        body = await _body(request)
+        path = handle_path(body)
+        count, height = _number(body, 'count'), _number(body, 'height')
+        r = await _blocking(clips.strip, path, count, height, clips.cache_dir(deps.roots))
+        return web.json_response({'handle': handle_of(r['path'], deps.roots), 'count': r['count'],
+                                  'tileWidth': r['tileWidth'], 'tileHeight': r['tileHeight']})
+
+    @routes.post('/simplijutsu/api/file/to-input')
+    @require_page_header
+    async def file_to_input(request):
+        body = await _body(request)
+        src = handle_path(body)
+        if not body['handle'].startswith('output/'):
+            raise web.HTTPBadRequest(text='source must be an output handle')
+        dir_handle = body.get('dir')
+        if not isinstance(dir_handle, str) or not dir_handle.startswith('input/'):
+            raise web.HTTPBadRequest(text='dir must be an input handle')
+        try:
+            dest_dir = resolve_handle(f'{dir_handle.rstrip("/")}/_', deps.roots, write=True).parent
+        except Refused as e:
+            raise web.HTTPBadRequest(text=str(e))
+        out = await _blocking(clips.copy_to_input, src, dest_dir)
+        return web.json_response({'handle': handle_of(out, deps.roots)})
+
+    @routes.post('/simplijutsu/api/take/delete')
+    @require_page_header
+    async def take_delete(request):
+        body = await _body(request)
+        try:
+            deleted = await asyncio.to_thread(clips.delete_take, body.get('takeId'), deps.roots)
+        except Refused as e:
+            raise web.HTTPBadRequest(text=str(e))
+        return web.json_response({'deleted': deleted})
 
     @routes.get('/simplijutsu/{file}')
     async def asset(request):
