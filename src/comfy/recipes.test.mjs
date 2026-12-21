@@ -71,6 +71,25 @@ test('an old ComfyUI and a missing pack each keep every recipe that needs them f
   assert.equal(noKj.store.readinessOf('simplijutsu-people').missingPacks[0].name, 'ComfyUI-KJNodes');
 });
 
+test('a recipe blocked only by a node pack or an old ComfyUI is marked setup, one missing files is not', async () => {
+  const noKj = setup({ without: ['GetImageSizeAndCount'] });
+  noKj.store.subscribe(() => {});
+  await settle();
+  const byId = (store) => Object.fromEntries(store.getSnapshot().recipes.map((r) => [r.id, r.blocker ?? null]));
+  assert.equal(byId(noKj.store)['simplijutsu-people'], 'setup');
+  assert.equal(byId(noKj.store)['simplijutsu-motion'], null);
+
+  const old = setup({ version: '0.41.0' });
+  old.store.subscribe(() => {});
+  await settle();
+  assert.equal(byId(old.store)['simplijutsu-people'], 'setup');
+
+  const noFiles = setup({ missing: ['simplijutsu-things'] });
+  noFiles.store.subscribe(() => {});
+  await settle();
+  assert.equal(byId(noFiles.store)['simplijutsu-things'], null);
+});
+
 test('readinessOf is null while a recipe is checking', () => {
   const { store } = setup();
   assert.equal(store.readinessOf('simplijutsu-people'), null);

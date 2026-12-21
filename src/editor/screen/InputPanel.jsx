@@ -126,7 +126,7 @@ export default function InputPanel({
   // The estimate line: no clip yet, models not on this PC, or the real estimate.
   let estimateLine = null;
   if (!state.clip) estimateLine = <RunEstimate variant="empty" t={t} />;
-  else if (recipe && recipe.ready === false && recipe.checking !== true) estimateLine = <RunEstimate variant="install" t={t} />;
+  else if (recipe && recipe.ready === false && recipe.checking !== true) estimateLine = <RunEstimate variant={recipe.blocker === 'setup' ? 'setup' : 'install'} t={t} />;
   else if (estimate && input) {
     estimateLine = (
       <RunEstimate minutes={estimate.minutes} passes={passes} partSeconds={partSeconds(input.clip.seconds, passes)} gpuLabel={estimate.gpuLabel} t={t} />

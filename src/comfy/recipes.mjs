@@ -19,6 +19,7 @@ export function createComfyRecipesStore({ api, pack }) {
   const presets = studioPresetsOf(pack);
   const answers = new Map();
   const readyById = {};
+  const blockerById = {};
   const workflows = new Map();
   const asks = new Map();
   const listeners = new Set();
@@ -26,7 +27,7 @@ export function createComfyRecipesStore({ api, pack }) {
   let started = false;
 
   const publish = () => {
-    snapshot = { status: 'ready', recipes: recipesFromPack(pack, readyById) };
+    snapshot = { status: 'ready', recipes: recipesFromPack(pack, readyById, blockerById) };
     for (const fn of [...listeners]) fn();
   };
 
@@ -62,6 +63,10 @@ export function createComfyRecipesStore({ api, pack }) {
     if (asks.get(preset.id) !== ask) return;
     answers.set(preset.id, answer);
     readyById[preset.id] = answer.ready;
+    // Files missing keep the install line; only a pack, a node or an old ComfyUI is "setup".
+    const setupOnly = !answer.ready && !answer.checkFailed && answer.missingFiles.length === 0;
+    if (setupOnly) blockerById[preset.id] = 'setup';
+    else delete blockerById[preset.id];
     publish();
   }
 
@@ -90,6 +95,7 @@ export function createComfyRecipesStore({ api, pack }) {
         started = true;
         answers.clear();
         for (const k of Object.keys(readyById)) delete readyById[k];
+        for (const k of Object.keys(blockerById)) delete blockerById[k];
         snapshot = { status: 'ready', recipes: recipesFromPack(pack, {}) };
         run(presets);
       }

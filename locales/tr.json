@@ -343,6 +343,7 @@
     "comfyOld": "SimpliJutsu needs ComfyUI {{min}} or later. You have {{version}}. Update ComfyUI, then restart it."
   },
   "comfy": {
+    "estimateSetup": "Add what is missing, listed below, to run on this PC.",
     "updateOld": "Update ComfyUI to {{min}} or later, then restart it.",
     "updateMissing": "This ComfyUI does not have these nodes: {{classes}}. Update ComfyUI, then restart it.",
     "packNeeded": "Node pack needed:",

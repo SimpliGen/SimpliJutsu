@@ -52,6 +52,8 @@ export const HOST_CODES = Object.freeze({
  * @property {boolean} cloud  Cloud runs this recipe (the host's cloud offer); the editor
  *   offers a Cloud way out only when this is true and the host has a cloud slot
  * @property {boolean} ready  the local models are ready, so "Run again" may start at once
+ * @property {'setup'} [blocker]  set when the models are here and only ComfyUI's own setup (a
+ *   node pack, a newer version) keeps the mode from running; absent for a missing model file
  * @property {boolean} [checking]  the host is still finding out whether they are; the
  *   mode waits (no run, no install) until it knows. Optional: absent means it knows
  */

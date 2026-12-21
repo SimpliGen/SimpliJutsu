@@ -41,7 +41,7 @@ export function passesFor(video, seconds) {
  * @param {boolean|undefined} ready undefined while SimpliGen has not answered (`checking`)
  * @returns {import('../editor/hostContract.mjs').Recipe & {sizes: Array<{index: number, label: string, aspects: string[]}>}}
  */
-function recipeFromPreset(preset, ready) {
+function recipeFromPreset(preset, ready, blocker) {
   const { video } = preset;
   const studio = studioOf(video);
   const options = Array.isArray(video.resolutionOptions) ? video.resolutionOptions : [];
@@ -63,6 +63,7 @@ function recipeFromPreset(preset, ready) {
     // SimpliGen checks a plugin's model files by their content the first time it sees
     // them, which can take minutes for large files: until it answers, the mode waits.
     checking: ready === undefined,
+    ...(blocker === 'setup' ? { blocker } : {}),
   };
 }
 
@@ -79,9 +80,10 @@ export function studioPresetsOf(pack) {
  * local models are ready; a preset it does not name has no answer yet (checking, not ready).
  * @param {object} pack
  * @param {Record<string, boolean>} [readyById]
+ * @param {Record<string, 'setup'>} [blockerById] presets held back only by ComfyUI's setup
  */
-export function recipesFromPack(pack, readyById = {}) {
-  return studioPresetsOf(pack).map((p) => recipeFromPreset(p, typeof readyById[p.id] === 'boolean' ? readyById[p.id] : undefined));
+export function recipesFromPack(pack, readyById = {}, blockerById = {}) {
+  return studioPresetsOf(pack).map((p) => recipeFromPreset(p, typeof readyById[p.id] === 'boolean' ? readyById[p.id] : undefined, blockerById[p.id]));
 }
 
 /**

@@ -8,6 +8,7 @@ const t = (key, fallback, vars) => `${key}|${(fallback ?? '').replace(/\{\{(\w+)
 test('no clip and no models have their own lines', () => {
   assert.match(estimateText({ variant: 'empty' }, t), /^estimate\.empty\|/);
   assert.match(estimateText({ variant: 'install' }, t), /^estimate\.install\|/);
+  assert.match(estimateText({ variant: 'setup' }, t), /^comfy\.estimateSetup\|/);
 });
 
 test('with a card name, the line names the card', () => {

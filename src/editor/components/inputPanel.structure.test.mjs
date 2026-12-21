@@ -90,6 +90,11 @@ test('the estimate is told the real length of a part, never the 5 s default', ()
   assert.doesNotMatch(read('./RunEstimate.jsx'), /partSeconds = 5/);
 });
 
+test('a recipe held back only by setup gets the setup line, not the install line', () => {
+  const panel = read('../screen/InputPanel.jsx');
+  assert.match(panel, /recipe\.blocker === 'setup' \? 'setup' : 'install'/);
+});
+
 // A host styles bare elements (SimpliGen: every button gets 12px 20px padding and
 // `transition: all`, every input `width: 100%`). That padding turned the 22 px
 // remove button into an empty oval and the transition made the trim handles lag.
