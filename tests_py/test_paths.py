@@ -79,3 +79,33 @@ def test_model_target_refuses_a_bad_name(name, roots):
 def test_model_target_lands_in_the_first_model_dir(roots, model_root):
     p = model_target('vae', 'x.safetensors', roots, {'vae'})
     assert p == (model_root / 'vae' / 'x.safetensors').resolve()
+
+
+def _link_dir(link, target):
+    import os
+    import sys
+    if sys.platform == 'win32':
+        import _winapi
+        _winapi.CreateJunction(str(target), str(link))
+    else:
+        os.symlink(target, link)
+
+
+def test_model_target_refuses_a_link_that_leaves_the_folder(roots, model_root, tmp_path):
+    outside = tmp_path / 'elsewhere'
+    outside.mkdir()
+    (model_root / 'vae').mkdir(parents=True)
+    _link_dir(model_root / 'vae' / 'x.safetensors', outside)
+    with pytest.raises(Refused):
+        model_target('vae', 'x.safetensors', roots, {'vae'})
+
+
+def test_model_target_refuses_a_dangling_link(roots, model_root, tmp_path):
+    import os
+    import sys
+    if sys.platform == 'win32':
+        pytest.skip('a dangling file symlink needs privileges on Windows; the junction test covers the rule')
+    (model_root / 'vae').mkdir(parents=True)
+    os.symlink(tmp_path / 'nowhere' / 'y.safetensors', model_root / 'vae' / 'y.safetensors')
+    with pytest.raises(Refused):
+        model_target('vae', 'y.safetensors', roots, {'vae'})

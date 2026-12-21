@@ -8,6 +8,7 @@ from typing import Optional
 from aiohttp import web
 
 from . import catalog
+from .installer import Installer
 from .paths import Refused, Roots
 
 
@@ -16,10 +17,13 @@ class Deps:
     repo: Path
     roots: Roots
     web_dir: Optional[Path] = None
+    installer: Optional[Installer] = None
 
     def __post_init__(self):
         self.repo = Path(self.repo)
         self.web_dir = Path(self.web_dir) if self.web_dir else self.repo / 'web'
+        if self.installer is None:
+            self.installer = Installer(self.roots, catalog.allowed_folders(catalog.load_pack(self.repo)))
 
 
 def _present(roots: Roots, f: catalog.ModelFile) -> bool:
@@ -60,6 +64,24 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
         rows = [{'folder': f.folder, 'filename': f.filename, 'bytes': f.bytes, 'present': _present(deps.roots, f)}
                 for f in files]
         return web.json_response({'files': rows, 'ready': all(r['present'] for r in rows)})
+
+    # The install input is the preset id alone: folder, filename and URL always come from the pack.
+    @routes.post('/simplijutsu/api/models/{preset_id}/install')
+    async def install(request):
+        files = catalog.preset_files(catalog.load_pack(deps.repo), request.match_info['preset_id'])
+        if files is None:
+            raise web.HTTPNotFound()
+        deps.installer.start(files)
+        return web.json_response(deps.installer.state())
+
+    @routes.get('/simplijutsu/api/install')
+    async def install_state(_request):
+        return web.json_response(deps.installer.state())
+
+    @routes.post('/simplijutsu/api/install/cancel')
+    async def install_cancel(_request):
+        deps.installer.cancel()
+        return web.json_response(deps.installer.state())
 
     @routes.get('/simplijutsu/{file}')
     async def asset(request):

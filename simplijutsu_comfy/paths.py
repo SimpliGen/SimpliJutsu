@@ -87,4 +87,10 @@ def model_target(folder: str, filename: str, roots: Roots, allowed_folders: set)
     dirs = roots.model_dirs(folder)
     if not dirs:
         raise Refused('ComfyUI has no such model folder')
-    return (Path(dirs[0]) / filename).resolve()
+    # Only the folder is resolved. The filename is joined as given, and the result must still sit in that folder
+    # once any link at the name is followed, so a symlink or junction named like a model cannot send a write out.
+    folder_path = Path(dirs[0]).resolve()
+    target = folder_path / filename
+    if target.resolve().parent != folder_path:
+        raise Refused('model file leaves its folder')
+    return target

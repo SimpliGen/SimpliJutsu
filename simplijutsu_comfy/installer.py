@@ -1,0 +1,221 @@
+"""Downloads a preset's missing model files, one at a time, in a worker thread.
+
+Each file goes to "<name>.part" beside its final place and is renamed only after its size and sha256 (when the pack
+gives them) match. A cut download leaves the ".part" so the next install resumes from it. A file already present
+under its name, in any of the folder's paths, is skipped and never touched, whatever its size.
+Standard library only; the HTTP call is injectable so tests never touch a network.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import threading
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Callable, Iterable, Optional
+
+from .catalog import ModelFile
+from .paths import Refused, Roots, model_target
+
+CHUNK = 1024 * 1024
+_NETWORK_ERRORS = (urllib.error.URLError, ConnectionError, TimeoutError)
+
+
+class _Fail(Exception):
+    def __init__(self, code: str, message: str):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+def urllib_fetch(url: str, start_byte: int):
+    """Open url, asking from start_byte when resuming. Returns (stream, total size or None).
+
+    urllib follows redirects (HuggingFace sends the file from a CDN), and the Range header is re-sent on the final
+    request. A server that ignores it answers 200 and the installer sees that on stream.status.
+    """
+    headers = {'User-Agent': 'SimpliJutsu'}
+    if start_byte:
+        headers['Range'] = f'bytes={start_byte}-'
+    resp = urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60)
+    length = resp.headers.get('Content-Length')
+    total = None
+    if resp.status == 206:
+        span = (resp.headers.get('Content-Range') or '').rsplit('/', 1)[-1]
+        if span.isdigit():
+            total = int(span)
+        elif length and length.isdigit():
+            total = start_byte + int(length)
+    elif length and length.isdigit():
+        total = int(length)
+    return resp, total
+
+
+def _chunks(stream) -> Iterable[bytes]:
+    if hasattr(stream, 'read'):
+        while True:
+            block = stream.read(CHUNK)
+            if not block:
+                return
+            yield block
+    else:
+        yield from stream
+
+
+class Installer:
+    def __init__(self, roots: Roots, allowed_folders: set, fetch: Callable = urllib_fetch):
+        self._roots = roots
+        self._allowed = set(allowed_folders)
+        self._fetch = fetch
+        self._lock = threading.Lock()
+        self._queue: list = []
+        self._thread: Optional[threading.Thread] = None
+        self._cancel = threading.Event()
+        self._file = None
+        self._received = 0
+        self._total = None
+        self._done = 0
+        self._count = 0
+        self._error = None
+
+    # The routes only call these three, so the event loop never waits on the worker.
+    def start(self, files: list) -> None:
+        with self._lock:
+            idle = self._thread is None or not self._thread.is_alive()
+            if idle:
+                self._queue, self._done, self._count, self._error = [], 0, 0, None
+                self._cancel.clear()
+            queued = {(f.folder, f.filename) for f in self._queue}
+            if self._file:
+                queued.add((self._file['folder'], self._file['filename']))
+            for f in files:
+                key = (f.folder, f.filename)
+                if f.url and key not in queued and f.folder in self._allowed and not self._present(f):
+                    self._queue.append(f)
+                    queued.add(key)
+                    self._count += 1
+            if idle and self._queue:
+                self._thread = threading.Thread(target=self._work, name='simplijutsu-install', daemon=True)
+                self._thread.start()
+
+    def state(self) -> dict:
+        with self._lock:
+            active = self._thread is not None and self._thread.is_alive()
+            return {'active': active, 'file': dict(self._file) if self._file else None, 'received': self._received,
+                    'total': self._total, 'done': self._done, 'count': self._count,
+                    'error': dict(self._error) if self._error else None}
+
+    def cancel(self) -> None:
+        self._cancel.set()
+
+    def wait(self, timeout: Optional[float] = None) -> None:
+        thread = self._thread
+        if thread is not None:
+            thread.join(timeout)
+
+    def _present(self, f: ModelFile) -> bool:
+        try:
+            return any((Path(d) / f.filename).is_file() for d in self._roots.model_dirs(f.folder))
+        except (Refused, OSError):
+            return False
+
+    def _work(self) -> None:
+        try:
+            while not self._cancel.is_set():
+                with self._lock:
+                    if not self._queue:
+                        break
+                    f = self._queue.pop(0)
+                    self._file = {'folder': f.folder, 'filename': f.filename}
+                    self._received, self._total = 0, f.bytes
+                if not self._present(f):
+                    self._install(f)
+                with self._lock:
+                    self._done += 1
+        except _Fail as e:
+            with self._lock:
+                self._error = {'code': e.code, 'message': e.message}
+        finally:
+            with self._lock:
+                self._file = None
+                self._queue = []
+
+    def _install(self, f: ModelFile) -> None:
+        try:
+            target = model_target(f.folder, f.filename, self._roots, self._allowed)
+        except Refused as e:
+            raise _Fail('disk', str(e))
+        part = target.with_name(target.name + '.part')
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if part.is_symlink() or (part.exists() and not part.is_file()):
+                raise _Fail('disk', f'the partial file for {f.filename} is a link')
+            have = part.stat().st_size if part.exists() else 0
+            if f.bytes is not None and have > f.bytes:
+                part.unlink()  # longer than the real file, so it cannot be a prefix of it
+                have = 0
+            digest = hashlib.sha256()
+            if have:
+                with open(part, 'rb') as fh:
+                    for block in iter(lambda: fh.read(CHUNK), b''):
+                        digest.update(block)
+            if f.bytes is None or have < f.bytes:
+                have, digest, stopped = self._download(f, part, have, digest)
+                if stopped:
+                    return
+            self._finish(f, target, part, have, digest)
+        except OSError as e:
+            raise _Fail('disk', f'cannot write {f.filename}: {e}')
+
+    def _download(self, f: ModelFile, part: Path, have: int, digest):
+        try:
+            stream, total = self._fetch(f.url, have)
+        except urllib.error.HTTPError as e:
+            if e.code == 416 and have:
+                return have, digest, False  # the .part already holds the whole file; verification decides
+            raise _Fail('network', f'the server refused {f.filename}: HTTP {e.code}')
+        except _NETWORK_ERRORS as e:
+            raise _Fail('network', f'cannot reach the download for {f.filename}: {e}')
+        if have and getattr(stream, 'status', 206) == 200:
+            # The server ignored Range and sends the whole file: start over from byte 0.
+            have, digest = 0, hashlib.sha256()
+        with self._lock:
+            self._total = f.bytes if f.bytes is not None else total
+            self._received = have
+        try:
+            with open(part, 'ab' if have else 'wb') as out:
+                chunks = iter(_chunks(stream))
+                while True:
+                    try:
+                        block = next(chunks)
+                    except StopIteration:
+                        break
+                    except Exception as e:
+                        raise _Fail('network', f'the download of {f.filename} was cut: {e}')
+                    out.write(block)
+                    digest.update(block)
+                    have += len(block)
+                    with self._lock:
+                        self._received = have
+                    if self._cancel.is_set():
+                        return have, digest, True
+        finally:
+            close = getattr(stream, 'close', None)
+            if close:
+                close()
+        return have, digest, False
+
+    def _finish(self, f: ModelFile, target: Path, part: Path, have: int, digest) -> None:
+        if f.bytes is not None and have != f.bytes:
+            if have > f.bytes:
+                part.unlink()
+            # A short file stays: it is a valid prefix and the next install resumes from it.
+            raise _Fail('size_mismatch', f'{f.filename} is {have} bytes, expected {f.bytes}')
+        if f.sha256 and digest.hexdigest() != f.sha256.lower():
+            part.unlink()  # a resume would only repeat the bad bytes
+            raise _Fail('checksum_mismatch', f'{f.filename} does not match its checksum')
+        if target.exists():
+            part.unlink()  # a file appeared under the name meanwhile: it is never replaced
+            return
+        os.replace(part, target)
