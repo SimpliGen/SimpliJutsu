@@ -190,3 +190,26 @@ test('an install that ended asks the recipes again for its preset', async () => 
   assert.ok(comfy.requests.slice(before).some((r) => r.path === '/simplijutsu/api/models/simplijutsu-people' && r.method === 'GET'));
   host.dispose();
 });
+
+test('a browser that blocks site data still gets a working host, with nothing kept', () => {
+  // With site data blocked, merely reading localStorage or sessionStorage throws a SecurityError.
+  const names = ['localStorage', 'sessionStorage'];
+  const before = Object.fromEntries(names.map((n) => [n, Object.getOwnPropertyDescriptor(globalThis, n)]));
+  for (const n of names) {
+    Object.defineProperty(globalThis, n, { configurable: true, get() { throw new Error('SecurityError: access is denied'); } });
+  }
+  try {
+    const comfy = fakeComfy();
+    const api = createComfyApi({ fetch: comfy.fetch, WebSocket: comfy.WebSocket });
+    const host = createComfyHost({ api, pack, translator: createTranslator({ bundles: BUNDLES, language: 'en' }), document: null });
+    assert.deepEqual(assertHost(host), []);
+    assert.equal(host.session.load(), null);
+    host.session.save({ mode: 'people' });
+    host.dispose();
+  } finally {
+    for (const n of names) {
+      if (before[n]) Object.defineProperty(globalThis, n, before[n]);
+      else delete globalThis[n];
+    }
+  }
+});

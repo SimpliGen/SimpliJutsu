@@ -20,6 +20,12 @@ function describeRefusal(body) {
   return lines.join('\n') || 'ComfyUI refused the prompt';
 }
 
+/**
+ * The largest file our upload route takes (8 GiB). The Python side's cap is
+ * uploads.MAX_UPLOAD_BYTES; a test keeps the two the same.
+ */
+export const MAX_UPLOAD_BYTES = 8 * 1024 ** 3;
+
 const parse = (text) => {
   try { return JSON.parse(text); } catch { return undefined; }
 };
@@ -78,6 +84,10 @@ export function createComfyApi({ fetch = globalThis.fetch, base = '', WebSocket 
      * names the file anew on a collision.
      */
     async uploadFile(file) {
+      // Refused here, before gigabytes go over the wire only for the route to refuse them.
+      if (Number(file?.size) > MAX_UPLOAD_BYTES) {
+        throw comfyError('too_large', `the file is larger than ${MAX_UPLOAD_BYTES} bytes`);
+      }
       const answer = await readJson(await call(`/simplijutsu/api/upload?name=${encodeURIComponent(file.name)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/octet-stream', 'X-SimpliJutsu': '1' },

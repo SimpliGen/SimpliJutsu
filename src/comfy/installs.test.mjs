@@ -66,3 +66,23 @@ test('a second start while one runs does not start another', async () => {
   await first;
   assert.equal(comfy.requests.filter((r) => r.method === 'POST' && r.path.endsWith('/install')).length, 1);
 });
+
+const failed = { status: 500, body: { code: 'write_failed', message: 'ComfyUI is busy' } };
+
+test('a few failed polls in a row are tolerated: the install goes on and ends as the server says', async () => {
+  const { installs, done } = setup([running(0), failed, failed, failed, failed, running(1), failed, failed, failed, failed, idle]);
+  const seen = [];
+  installs.subscribe(() => seen.push(installs.getState()));
+  await installs.start('simplijutsu-people');
+  assert.equal(installs.getState().error, null);
+  assert.deepEqual(done, ['simplijutsu-people']);
+  assert.ok(seen.every((s) => s.active || s === seen[seen.length - 1]), 'nothing reads stopped before the end');
+});
+
+test('five failed polls in a row stop the polling with the last error', async () => {
+  const { installs, done } = setup([running(0), failed, failed, failed, failed, failed, running(1)]);
+  await installs.start('simplijutsu-people');
+  assert.equal(installs.getState().active, false);
+  assert.equal(installs.getState().error.code, 'write_failed');
+  assert.deepEqual(done, []);
+});

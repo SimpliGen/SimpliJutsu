@@ -4,6 +4,8 @@
 // convenience, never the truth: ComfyUI's history and queue are, so a storage that
 // cannot be read or written reads as no records and never throws.
 
+import { browserStorage } from './storage.mjs';
+
 export const RUNS_KEY = 'simplijutsu.runs';
 
 /**
@@ -17,7 +19,7 @@ export const RUNS_KEY = 'simplijutsu.runs';
  */
 
 /** @param {{storage?: {getItem: Function, setItem: Function}|null}} [deps]  default: localStorage */
-export function createRunRecords({ storage = globalThis.localStorage ?? null } = {}) {
+export function createRunRecords({ storage = browserStorage('localStorage') } = {}) {
   function readAll() {
     try {
       const parsed = JSON.parse(storage?.getItem(RUNS_KEY) ?? 'null');

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { createComfyApi } from './comfyApi.mjs';
+import { createComfyApi, MAX_UPLOAD_BYTES } from './comfyApi.mjs';
 import { fakeComfy } from './fakeComfy.fixture.mjs';
 
 const make = (base = '') => {
@@ -161,4 +162,20 @@ test('nodeInputs lists a node\'s required and optional inputs, or null for a nod
   assert.deepEqual([...await api.nodeInputs('RemoveBackground')].sort(), ['image', 'resolution']);
   assert.deepEqual([...await api.nodeInputs('LoadImage')], []);
   assert.equal(await api.nodeInputs('Nope'), null);
+});
+
+test('uploadFile refuses a file past the upload cap before sending anything', async () => {
+  const { comfy, api } = make();
+  const big = { name: 'huge.mp4', size: MAX_UPLOAD_BYTES + 1 };
+  await assert.rejects(api.uploadFile(big), (e) => e.code === 'too_large' && /larger/.test(e.message));
+  assert.equal(comfy.requests.length, 0);
+  // A file at the cap goes.
+  assert.equal(await api.uploadFile(new File(['x'], 'ok.mp4')), 'input/simplijutsu/uploads/ok.mp4');
+});
+
+test('the page\'s upload cap is the Python side\'s', () => {
+  const py = readFileSync(new URL('../../simplijutsu_comfy/uploads.py', import.meta.url), 'utf8');
+  const m = /^MAX_UPLOAD_BYTES = (\d+) \* 1024 \*\* 3$/m.exec(py);
+  assert.ok(m, 'uploads.py writes MAX_UPLOAD_BYTES as <n> * 1024 ** 3');
+  assert.equal(MAX_UPLOAD_BYTES, Number(m[1]) * 1024 ** 3);
 });

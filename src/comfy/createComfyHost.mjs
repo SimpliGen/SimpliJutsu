@@ -10,6 +10,7 @@ import { HOST_CONTRACT_VERSION } from '../editor/hostContract.mjs';
 import { recipesFromPack, studioPresetsOf } from '../shared/recipes.mjs';
 import { createSession } from '../shared/session.mjs';
 import { pageClientId } from './clientId.mjs';
+import { browserStorage } from './storage.mjs';
 import { createComfyClips } from './clips.mjs';
 import { createComfyCutOuts } from './cutOuts.mjs';
 import { createInstalls } from './installs.mjs';
@@ -53,8 +54,8 @@ export function createComfyHost({
   translator,
   guides = {},
   openGuidePanel = () => {},
-  storage = globalThis.localStorage ?? null,
-  clientId = pageClientId(globalThis.sessionStorage ?? null),
+  storage = browserStorage('localStorage'),
+  clientId = pageClientId(browserStorage('sessionStorage')),
   document = globalThis.document,
 }) {
   const t = (key, fallback, vars) => translator.t(key, fallback, vars);

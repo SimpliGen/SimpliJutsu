@@ -4,6 +4,11 @@
 // ComfyUI what is present again.
 
 const POLL_MS = 1000;
+/**
+ * Failed polls in a row before the page gives up on an install. One failed answer (ComfyUI
+ * busy, a hiccup on the network) must not read as stopped while the download goes on.
+ */
+export const MAX_POLL_FAILURES = 5;
 
 const IDLE = Object.freeze({ active: false, file: null, done: 0, count: 0, received: 0, total: 0, error: null });
 
@@ -31,12 +36,16 @@ export function createInstalls({ api, onDone, wait = sleep }) {
 
   async function poll() {
     // The ask that started it has already said it is active.
+    let failures = 0;
     while (state.active) {
       await wait(POLL_MS);
       try {
         publish(await api.get('/simplijutsu/api/install'));
+        failures = 0;
       } catch (e) {
-        publish({ ...IDLE, error: errorOf(e) });
+        failures += 1;
+        // The state shown stays the last one read until the failures run out.
+        if (failures >= MAX_POLL_FAILURES) publish({ ...IDLE, error: errorOf(e) });
       }
     }
   }
