@@ -1,8 +1,8 @@
 ---
 family: simplijutsu-things
 name: Swap a thing in a video
-version: 1
-updated: 2026-11-28
+version: 2
+updated: 2026-12-21
 ---
 
 # Swap a thing prompting guide
@@ -11,25 +11,22 @@ How to change one thing in a clip, a product, an outfit, a car, a place or a pet
 
 ## In short
 
-- Write one sentence that says what to change in the clip and what it becomes: `Replace the white coffee mug with the drink can from <Picture 1>`.
-- Name the thing in the clip by how it looks (colour, what it is, where it is), so the model finds the right one.
-- Call the new thing `<Picture 1>` (and `<Picture 2>` if you add a second view of it).
+- Name the thing in the clip that should change: `the white coffee mug on the desk`. The card writes the rest of the instruction.
+- Name it by how it looks (colour, what it is, where it is), so the model finds the right one.
+- Your picture is the new thing. Add a second view of it if it turns in the clip.
 - Change one thing at a time. For a person, use Swap a Person instead.
-- You do not need to ask it to keep the rest: the card adds that for you.
 
-## How this model reads a prompt
+## How this card works
 
-The Swap a Thing card runs on MiniMax H3. It sends your sentence followed by its own: "Keep everything else in <Video 1> exactly the same: the camera, the movement, the people, the background and the lighting." Your clip is `<Video 1>` and your picture is `<Picture 1>`, so your sentence can point at both.
+The Swap a Thing card runs on MiniMax H3. It puts your words into its own sentence: "Replace only the (your words) in <Video 1> with the thing in <Picture 1>. Keep everything else in <Video 1> exactly the same: the camera, the movement, the people, the background and the lighting." If you start with "Replace the" or end with "with my picture", the card leaves those words out, so nothing is said twice.
 
-## Good sentences
+## Good words
 
-These come from the cases this card was chosen on:
-
-- `Replace only the white coffee mug in <Video 1> with the teal drink can from <Picture 1>`
-- `The woman in <Video 1> wears the long red floral summer dress from <Picture 1> instead of her black dress`
-- `Replace only the white car in <Video 1> with the mint green vintage coupe from <Picture 1>`
-- `The man in <Video 1> walks exactly as he does, but the place around him is the snowy village from <Picture 1>`
-- `Replace only the cat in <Video 1> with the cartoon corgi from <Picture 1>, doing the same movements`
+- `the white coffee mug next to the phone`
+- `the woman's long black dress`
+- `the white car`
+- `the street behind the man`
+- `the cat on the sofa`
 
 ## What stays the same
 

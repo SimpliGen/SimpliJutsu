@@ -154,12 +154,12 @@
       "stepSentence": "Who to replace"
     },
     "things": {
-      "example": "Replace the white coffee mug next to the phone with the teal drink can from Picture 1",
-      "help": "Say what changes, and into what.",
+      "example": "the white coffee mug next to the phone",
+      "help": "Describe it by how it looks and where it is.",
       "label": "Swap a Thing",
       "missingPicture": "Add a picture of the new thing",
-      "missingSentence": "Say what changes, and into what",
-      "placeholder": "For example: the mug on the desk becomes this blue mug",
+      "missingSentence": "Say which thing to replace, by how it looks",
+      "placeholder": "For example: the white mug on the desk",
       "slotHint": "One clear picture, on a plain background.",
       "slots": {
         "second": {
@@ -170,7 +170,7 @@
         }
       },
       "stepPictures": "New thing",
-      "stepSentence": "What changes"
+      "stepSentence": "What to replace"
     }
   },
   "notice": {

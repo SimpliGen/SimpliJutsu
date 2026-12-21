@@ -70,11 +70,11 @@ export const MODES = Object.freeze({
   things: mode('things', {
     fallbacks: {
       stepPictures: "New thing",
-      stepSentence: "What changes",
+      stepSentence: "What to replace",
       slotHint: "One clear picture, on a plain background.",
-      placeholder: "For example: the mug on the desk becomes this blue mug",
-      example: "Replace the white coffee mug next to the phone with the teal drink can from Picture 1",
-      help: "Say what changes, and into what.",
+      placeholder: "For example: the white mug on the desk",
+      example: "the white coffee mug next to the phone",
+      help: "Describe it by how it looks and where it is.",
     },
     fallbackLabel: 'Swap a Thing',
     sound: 'kept',

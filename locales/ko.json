@@ -154,12 +154,12 @@
       "stepSentence": "누구를 대체할지"
     },
     "things": {
-      "example": "전화 옆의 흰색 커피 머그를 사진 1의 청록색 음료 캔으로 교체",
-      "help": "무엇이 어떻게 변하는지 말하세요.",
+      "example": "전화 옆의 흰색 커피 머그",
+      "help": "생김새와 위치로 설명하세요.",
       "label": "사물 교체",
       "missingPicture": "새 물건의 사진을 추가하세요",
-      "missingSentence": "무엇이 어떻게 변하는지 말하세요",
-      "placeholder": "예: 책상 위의 머그가 이 파란색 머그로 변합니다",
+      "missingSentence": "바꿀 물건을 생김새로 말하세요",
+      "placeholder": "예: 책상 위의 흰색 머그",
       "slotHint": "한 장의 선명한 사진, 평탄한 배경에.",
       "slots": {
         "second": {
@@ -170,7 +170,7 @@
         }
       },
       "stepPictures": "새 아이템",
-      "stepSentence": "무엇이 바뀌는가"
+      "stepSentence": "바꿀 대상"
     }
   },
   "notice": {

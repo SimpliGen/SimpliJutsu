@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  checkPack, parseWorkflowTemplate, injectReferenceSlots, undeclaredModelFiles, workflowFileProblems, checkPluginWorkflow, PLUGIN_NODE_CLASSES, stepsForQuality,
+  assemblePrompt, checkPack, parseWorkflowTemplate, injectReferenceSlots, undeclaredModelFiles, workflowFileProblems, checkPluginWorkflow, PLUGIN_NODE_CLASSES, stepsForQuality,
 } from '@simpligen/workflow-core';
 
 const packDir = fileURLToPath(new URL('../packs/', import.meta.url));
@@ -120,3 +120,26 @@ for (const mode of ['people', 'things']) {
     }
   });
 }
+
+// The card writes the instruction; a person only names what they mean (Raynold, 2026-12-21:
+// "the whole point is that our app HELPS the user"). Things went out with the person's words
+// as the whole instruction, so "the red car" asked the model for nothing and the car stayed.
+const KEEP_REST = ' Keep everything else in <Video 1> exactly the same: the camera, the movement, the people, the background and the lighting.';
+const thingsPrompt = (words) => {
+  const preset = pack.presets.find((p) => p.id === 'simplijutsu-things');
+  return assemblePrompt({ userPrompt: words, presetConfig: { ...preset.video, template: preset.template }, mediaType: 'video' });
+};
+
+test('things: a few words naming the thing become the whole swap instruction', () => {
+  assert.equal(thingsPrompt('the red car'), `Replace only the red car in <Video 1> with the thing in <Picture 1>.${KEEP_REST}`);
+  assert.equal(thingsPrompt('red car'), `Replace only the red car in <Video 1> with the thing in <Picture 1>.${KEEP_REST}`);
+  assert.equal(thingsPrompt("the woman's black dress."), `Replace only the woman's black dress in <Video 1> with the thing in <Picture 1>.${KEEP_REST}`);
+});
+
+test('things: the start or end of the instruction typed by the person is not said twice', () => {
+  const want = `Replace only the white mug in <Video 1> with the thing in <Picture 1>.${KEEP_REST}`;
+  assert.equal(thingsPrompt('Replace the white mug'), want);
+  assert.equal(thingsPrompt('replace only the white mug with the thing'), want);
+  assert.equal(thingsPrompt('swap the white mug for my picture'), want);
+  assert.equal(thingsPrompt('the white mug in the video'), want);
+});

@@ -154,12 +154,12 @@
       "stepSentence": "交換する人物"
     },
     "things": {
-      "example": "電話の横の白いコーヒーマグを画像1の青い飲料缶に交換",
-      "help": "何が変わるか、そして何に変わるかを説明してください。",
+      "example": "電話の横の白いコーヒーマグ",
+      "help": "見た目と場所で説明してください。",
       "label": "物を交換",
       "missingPicture": "新しい物の画像を追加",
-      "missingSentence": "何が変わるか、そして何に変わるかを説明してください",
-      "placeholder": "例：机の上のマグがこの青いマグに変わる",
+      "missingSentence": "置き換えるものを見た目で説明してください",
+      "placeholder": "例：机の上の白いマグ",
       "slotHint": "背景がシンプルな写真1枚",
       "slots": {
         "second": {
@@ -170,7 +170,7 @@
         }
       },
       "stepPictures": "新しいもの",
-      "stepSentence": "変わる部分"
+      "stepSentence": "置き換えるもの"
     }
   },
   "notice": {

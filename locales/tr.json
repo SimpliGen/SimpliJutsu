@@ -154,12 +154,12 @@
       "stepSentence": "Kimi değiştirmek gerekir"
     },
     "things": {
-      "example": "Telefonun yanındaki beyaz kahve fincanını 1. Resimden alınan camgöbeği içecek kutusuna değiştirin",
-      "help": "Ne değiştiğini ve neye dönüştüğünü söyleyin.",
+      "example": "telefonun yanındaki beyaz kahve fincanı",
+      "help": "Neye benzediğiyle ve nerede olduğuyla anlatın.",
       "label": "Nesne değiştir",
       "missingPicture": "Yeni şeyin bir resmini ekleyin",
-      "missingSentence": "Ne değiştiğini ve neye dönüştüğünü söyleyin",
-      "placeholder": "Örneğin: masanın üstündeki kupa bu mavi kupaya dönüşüyor",
+      "missingSentence": "Hangi nesnenin değişeceğini görünüşüyle söyleyin",
+      "placeholder": "Örneğin: masanın üstündeki beyaz kupa",
       "slotHint": "Bir net resim, düz bir arka plandan.",
       "slots": {
         "second": {
@@ -170,7 +170,7 @@
         }
       },
       "stepPictures": "Yeni şey",
-      "stepSentence": "Ne değişiyor"
+      "stepSentence": "Neyin değişeceği"
     }
   },
   "notice": {

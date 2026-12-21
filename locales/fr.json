@@ -154,12 +154,12 @@
       "stepSentence": "Qui remplacer"
     },
     "things": {
-      "example": "Remplacez la tasse à café blanche à côté du téléphone par la boîte de boisson couleur sarcelle de l'Image 1",
-      "help": "Dites ce qui change, et en quoi.",
+      "example": "la tasse à café blanche à côté du téléphone",
+      "help": "Décrivez-le par son apparence et sa place.",
       "label": "Objet",
       "missingPicture": "Ajoutez une image de la nouvelle chose",
-      "missingSentence": "Dites ce qui change, et en quoi",
-      "placeholder": "Par exemple : la tasse sur le bureau devient cette tasse bleue",
+      "missingSentence": "Dites quel objet remplacer, par son apparence",
+      "placeholder": "Par exemple : la tasse blanche sur le bureau",
       "slotHint": "Une image claire, sur un fond uni.",
       "slots": {
         "second": {
@@ -170,7 +170,7 @@
         }
       },
       "stepPictures": "Nouvel objet",
-      "stepSentence": "Ce qui change"
+      "stepSentence": "Ce qu'il faut remplacer"
     }
   },
   "notice": {

@@ -154,12 +154,12 @@
       "stepSentence": "A quién reemplazar"
     },
     "things": {
-      "example": "Reemplaza la taza de café blanca junto al teléfono con la lata de bebida azul verdoso de la Imagen 1",
-      "help": "Di qué cambia y en qué.",
+      "example": "la taza de café blanca junto al teléfono",
+      "help": "Descríbelo por su aspecto y dónde está.",
       "label": "Objeto",
       "missingPicture": "Añade una imagen de la nueva cosa",
-      "missingSentence": "Di qué cambia y en qué",
-      "placeholder": "Por ejemplo: la taza sobre el escritorio se convierte en esta taza azul",
+      "missingSentence": "Di qué cosa reemplazar, por su aspecto",
+      "placeholder": "Por ejemplo: la taza blanca sobre el escritorio",
       "slotHint": "Una imagen clara, sobre un fondo liso.",
       "slots": {
         "second": {
@@ -170,7 +170,7 @@
         }
       },
       "stepPictures": "Cosa nueva",
-      "stepSentence": "Qué cambia"
+      "stepSentence": "Qué reemplazar"
     }
   },
   "notice": {

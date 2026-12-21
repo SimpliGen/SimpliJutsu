@@ -154,12 +154,12 @@
       "stepSentence": "Wer soll ersetzt werden"
     },
     "things": {
-      "example": "Ersetze die weiße Kaffeetasse neben dem Telefon durch die Teal-Getränkedose aus Bild 1",
-      "help": "Sage, was sich ändert und in was.",
+      "example": "die weiße Kaffeetasse neben dem Telefon",
+      "help": "Beschreibe es danach, wie es aussieht und wo es ist.",
       "label": "Objekttausch",
       "missingPicture": "Füge ein Bild des neuen Objekts hinzu",
-      "missingSentence": "Sage, was sich ändert und in was",
-      "placeholder": "Zum Beispiel: die Tasse auf dem Schreibtisch wird diese blaue Tasse",
+      "missingSentence": "Sage, welches Ding ersetzt wird, danach, wie es aussieht",
+      "placeholder": "Zum Beispiel: die weiße Tasse auf dem Schreibtisch",
       "slotHint": "Ein klares Bild auf neutralem Hintergrund.",
       "slots": {
         "second": {
@@ -170,7 +170,7 @@
         }
       },
       "stepPictures": "Neues Objekt",
-      "stepSentence": "Was sich ändert"
+      "stepSentence": "Was ersetzt wird"
     }
   },
   "notice": {

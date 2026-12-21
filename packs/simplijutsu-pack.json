@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "simplijutsu-pack",
   "name": "SimpliJutsu",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "addedAt": "2026-11-28",
   "author": "SimpliGen",
   "description": "Change what is in a video and keep how it moves: swap a person, swap a thing, or rebuild the whole scene around the same motion.",
@@ -701,7 +701,30 @@
             "description": "MiniMax H3 Ref2V turbo distill, 4 steps (MiniMax H3 Community License)"
           }
         ],
-        "promptSuffix": ". Keep everything else in <Video 1> exactly the same: the camera, the movement, the people, the background and the lighting.",
+        "promptPrefix": "Replace only the ",
+        "promptSuffix": " in <Video 1> with the thing in <Picture 1>. Keep everything else in <Video 1> exactly the same: the camera, the movement, the people, the background and the lighting.",
+        "promptDropLeading": [
+          "replace only the",
+          "replace only",
+          "replace the",
+          "replace",
+          "swap the",
+          "swap",
+          "change the",
+          "change"
+        ],
+        "promptDropTrailing": [
+          "with the thing",
+          "with my thing",
+          "with the picture",
+          "with my picture",
+          "for the thing",
+          "for my thing",
+          "for the picture",
+          "for my picture",
+          "in the video",
+          "in the clip"
+        ],
         "acceptsReferenceImages": {
           "min": 1,
           "max": 2,

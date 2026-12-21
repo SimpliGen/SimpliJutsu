@@ -154,12 +154,12 @@
       "stepSentence": "要替换的人"
     },
     "things": {
-      "example": "将电话旁的白色咖啡杯替换为图片 1 中的青色饮料罐",
-      "help": "说出什么改变了，改变成什么。",
+      "example": "电话旁的白色咖啡杯",
+      "help": "按它的样子和位置来描述。",
       "label": "替换一个东西",
       "missingPicture": "添加新东西的图片",
-      "missingSentence": "说出什么改变了，改变成什么",
-      "placeholder": "例如：桌上的杯子变成这个蓝色杯子",
+      "missingSentence": "按样子说出要替换的东西",
+      "placeholder": "例如：桌上的白色杯子",
       "slotHint": "一张清晰的图片，放在纯色背景上。",
       "slots": {
         "second": {
@@ -170,7 +170,7 @@
         }
       },
       "stepPictures": "新物体",
-      "stepSentence": "发生了什么变化"
+      "stepSentence": "要替换的东西"
     }
   },
   "notice": {

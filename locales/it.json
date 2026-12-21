@@ -154,12 +154,12 @@
       "stepSentence": "Chi sostituire"
     },
     "things": {
-      "example": "Sostituisci la tazza di caffè bianca accanto al telefono con la lattina di bibita teal dall'Immagine 1",
-      "help": "Specifica cosa cambia e in cosa.",
+      "example": "la tazza di caffè bianca accanto al telefono",
+      "help": "Descrivilo per com'è e dove si trova.",
       "label": "Oggetto",
       "missingPicture": "Aggiungi un'immagine della nuova cosa",
-      "missingSentence": "Specifica cosa cambia e in cosa",
-      "placeholder": "Ad esempio: la tazza sulla scrivania diventa questa tazza blu",
+      "missingSentence": "Specifica quale cosa sostituire, da come appare",
+      "placeholder": "Ad esempio: la tazza bianca sulla scrivania",
       "slotHint": "Una foto nitida, su uno sfondo semplice.",
       "slots": {
         "second": {
@@ -170,7 +170,7 @@
         }
       },
       "stepPictures": "Nuovo oggetto",
-      "stepSentence": "Cosa cambia"
+      "stepSentence": "Cosa sostituire"
     }
   },
   "notice": {

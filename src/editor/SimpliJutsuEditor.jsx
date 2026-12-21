@@ -28,7 +28,7 @@ function reasonText(key, t) {
     case 'modes.things.missingPicture': return t(key, 'Add a picture of the new thing');
     case 'modes.motion.missingPicture': return t(key, 'Add a picture of the new look');
     case 'modes.people.missingSentence': return t(key, 'Say which person to replace, by how they look');
-    case 'modes.things.missingSentence': return t(key, 'Say what changes, and into what');
+    case 'modes.things.missingSentence': return t(key, 'Say which thing to replace, by how it looks');
     case 'modes.motion.missingSentence': return t(key, 'Describe the finished scene');
     default: return null;
   }
