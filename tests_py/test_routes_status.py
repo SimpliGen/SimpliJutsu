@@ -1,8 +1,14 @@
+import errno
+import importlib.util
+import logging
+import sys
+
 import pytest
 from aiohttp import web
 
+from simplijutsu_comfy import clips
 from simplijutsu_comfy.catalog import BACKGROUND_REMOVAL, files_of, load_pack
-from simplijutsu_comfy.routes import Deps, add_routes
+from simplijutsu_comfy.routes import GUARD_HEADER, Deps, add_routes
 
 
 @pytest.fixture
@@ -91,3 +97,48 @@ async def test_assets_are_served_from_web_only(client, web_dir):
     assert (await client.get('/simplijutsu/app.js')).status == 200
     assert (await client.get('/simplijutsu/missing.js')).status == 404
     assert (await client.get('/simplijutsu/..%2Fpackage.json')).status in (400, 404)
+
+
+async def test_page_with_a_trailing_slash_redirects_to_the_page(client, web_dir):
+    (web_dir / 'index.html').write_text('<h1>hi</h1>', encoding='utf8')
+    res = await client.get('/simplijutsu/', allow_redirects=False)
+    assert res.status == 302
+    assert res.headers['Location'] == '/simplijutsu'
+
+
+@pytest.mark.parametrize('error,status,code', [
+    (OSError(errno.ENOSPC, 'No space left on device'), 500, 'write_failed'),
+    (PermissionError(errno.EACCES, 'Permission denied'), 500, 'write_failed'),
+    (OSError(errno.ENAMETOOLONG, 'File name too long'), 400, 'refused'),
+])
+async def test_a_disk_error_in_media_work_answers_json(client, roots, monkeypatch, error, status, code):
+    src = roots.input_dir / 'simplijutsu' / 'a.mp4'
+    src.parent.mkdir(parents=True)
+    src.write_bytes(b'x')
+
+    def fail(*_args):
+        raise error
+    monkeypatch.setattr(clips, 'trim', fail)
+    res = await client.post('/simplijutsu/api/clip/trim', json={'handle': 'input/simplijutsu/a.mp4', 'start': 0, 'seconds': 1},
+                            headers={GUARD_HEADER: '1'})
+    assert res.status == status
+    assert (await res.json())['code'] == code
+
+
+def test_a_registration_failure_is_logged_with_its_traceback(repo, caplog):
+    # Outside ComfyUI the bindings cannot import folder_paths, so registering fails; ComfyUI must still start, and
+    # the log must carry the traceback (an import error deep in a module says nothing without it).
+    spec = importlib.util.spec_from_file_location('simplijutsu_root_under_test', repo / '__init__.py',
+                                                  submodule_search_locations=[str(repo)])
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    try:
+        with caplog.at_level(logging.WARNING):
+            spec.loader.exec_module(module)
+    finally:
+        for name in [n for n in sys.modules if n.startswith(spec.name)]:
+            del sys.modules[name]
+    assert module.NODE_CLASS_MAPPINGS == {}
+    records = [r for r in caplog.records if 'SimpliJutsu could not register its routes' in r.getMessage()]
+    assert len(records) == 1
+    assert records[0].levelno == logging.ERROR and records[0].exc_info is not None

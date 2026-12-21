@@ -128,9 +128,12 @@ def model_target(folder: str, filename: str, roots: Roots, allowed_folders: set)
     dirs = roots.model_dirs(folder)
     if not dirs:
         raise Refused('ComfyUI has no such model folder')
+    # ComfyUI lists some folders under a legacy name first (diffusion_models starts with models/unet), so the path
+    # named like the folder key wins; else the first one, ComfyUI's default.
+    chosen = next((d for d in dirs if Path(d).name == folder), dirs[0])
     # Only the folder is resolved. The filename is joined as given, and the result must still sit in that folder
     # once any link at the name is followed, so a symlink or junction named like a model cannot send a write out.
-    folder_path = Path(dirs[0]).resolve()
+    folder_path = Path(chosen).resolve()
     target = folder_path / filename
     if target.resolve().parent != folder_path:
         raise Refused('model file leaves its folder')

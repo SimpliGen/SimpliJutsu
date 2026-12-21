@@ -430,8 +430,9 @@ def test_start_between_the_stop_and_the_worker_check_loses_nothing(roots, model_
     st = inst.state()
     assert (model_root / 'vae' / 'a.safetensors').read_bytes() == DATA
     assert (model_root / 'vae' / 'b.safetensors').read_bytes() == other
-    # The file in flight is queued again by start() (it may have finished), so count is 3 and the copy counts as done.
-    assert st['active'] is False and st['error'] is None and st['done'] == st['count']
+    # start() leaves the file in flight to the worker, which puts it back at the front after the stop: each file
+    # is counted once and done once.
+    assert st['active'] is False and st['error'] is None and st['done'] == st['count'] == 2
 
 
 def test_a_thread_that_fails_to_start_leaves_the_installer_idle(roots, monkeypatch):

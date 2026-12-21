@@ -10,5 +10,6 @@ try:
     from .simplijutsu_comfy import comfy_bindings
 
     comfy_bindings.register()
-except Exception as error:  # a failure here must never stop ComfyUI from starting
-    logging.getLogger(__name__).warning('SimpliJutsu could not register its routes: %s', error)
+except Exception:  # a failure here must never stop ComfyUI from starting
+    # With its traceback: an import error deep in a module says nothing on its own.
+    logging.getLogger(__name__).exception('SimpliJutsu could not register its routes')

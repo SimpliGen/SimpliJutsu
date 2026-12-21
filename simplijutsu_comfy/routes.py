@@ -67,13 +67,23 @@ def _number(body: dict, name: str) -> float:
 
 
 async def _blocking(fn, *args):
-    """PyAV work runs off the event loop so ComfyUI's server keeps answering. Bad input is 400, a missing file 404."""
+    """PyAV work runs off the event loop so ComfyUI's server keeps answering. Bad input is 400, a missing file 404,
+    and a disk that refuses a write is JSON too (as the upload route answers it), never aiohttp's plain 500."""
     try:
         return await asyncio.to_thread(fn, *args)
     except FileNotFoundError:
         raise refuse(404, 'not_found', 'no such file')
     except (ValueError, av.error.FFmpegError) as e:
         raise refuse(400, 'bad_clip', str(e) or 'unreadable clip')
+    except OSError as e:
+        raise _disk_error(e)
+
+
+def _disk_error(e: OSError) -> web.HTTPException:
+    # A name the filesystem will not take is the request's fault; a full or failing disk is not.
+    if e.errno in _NAME_ERRNOS:
+        return refuse(400, 'refused', f'the file name cannot be used here: {e.strerror or e}')
+    return refuse(500, 'write_failed', f'the file could not be written: {e.strerror or e}')
 
 
 # What the page's scene-chain driver may ask for, by RunMedia method: how many arguments, and which of them is a file
@@ -123,6 +133,11 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
     @routes.get('/simplijutsu')
     async def page(_request):
         return serve_web_file('index.html')
+
+    @routes.get('/simplijutsu/')
+    async def page_with_slash(_request):
+        # The page loads its files from /simplijutsu/..., so it lives at the one address without the slash.
+        raise web.HTTPFound('/simplijutsu')
 
     @routes.get('/simplijutsu/api/pack')
     async def pack(_request):
@@ -236,10 +251,7 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
         except uploads.Empty:
             raise refuse(400, 'bad_request', 'the file is empty')
         except OSError as e:
-            # A name the filesystem still will not take is the request's fault; a full or failing disk is not.
-            if e.errno in _NAME_ERRNOS:
-                raise refuse(400, 'refused', f'the file name cannot be used here: {e.strerror or e}')
-            raise refuse(500, 'write_failed', f'the file could not be written: {e.strerror or e}')
+            raise _disk_error(e)
         return web.json_response({'handle': handle_of(out, deps.roots)})
 
     @routes.post('/simplijutsu/api/take/delete')

@@ -81,6 +81,22 @@ def test_model_target_lands_in_the_first_model_dir(roots, model_root):
     assert p == (model_root / 'vae' / 'x.safetensors').resolve()
 
 
+def test_model_target_prefers_the_folder_named_like_its_key(tmp_path):
+    # ComfyUI lists models/unet first for diffusion_models (its legacy name); a new file goes to models/diffusion_models.
+    from simplijutsu_comfy.paths import Roots
+    models = tmp_path / 'models'
+    dirs = {
+        'diffusion_models': [str(models / 'unet'), str(models / 'diffusion_models')],
+        'text_encoders': [str(models / 'text_encoders'), str(models / 'clip')],
+        'odd': [str(models / 'first'), str(models / 'second')],
+    }
+    roots = Roots(input_dir=tmp_path / 'in', output_dir=tmp_path / 'out', model_dirs=lambda f: dirs[f])
+    allowed = set(dirs)
+    assert model_target('diffusion_models', 'x.safetensors', roots, allowed) == (models / 'diffusion_models' / 'x.safetensors').resolve()
+    assert model_target('text_encoders', 'x.safetensors', roots, allowed) == (models / 'text_encoders' / 'x.safetensors').resolve()
+    assert model_target('odd', 'x.safetensors', roots, allowed) == (models / 'first' / 'x.safetensors').resolve()
+
+
 def _link_dir(link, target):
     import os
     import sys
