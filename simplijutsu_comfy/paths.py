@@ -27,14 +27,28 @@ class Roots:
         object.__setattr__(self, 'output_dir', Path(self.output_dir))
 
 
+_RESERVED = {'CON', 'PRN', 'AUX', 'NUL', 'CONIN$', 'CONOUT$'}
+_RESERVED.update(f'COM{i}' for i in range(10))
+_RESERVED.update(f'LPT{i}' for i in range(10))
+_RESERVED.update(f'{p}{d}' for p in ('COM', 'LPT') for d in '\u00b9\u00b2\u00b3')
+_BAD_CHARS = set('<>:"|?*')
+
+
 def _check_segment(seg: str) -> None:
-    # Windows opens "a.mp4." as "a.mp4" and "a:b" as a stream, so both are refused with the dot segments.
-    if seg in ('', '.', '..') or ':' in seg or seg != seg.rstrip(' .'):
+    # Windows opens "a.mp4." as "a.mp4", reads "a:b" as a stream and treats device names (NUL, CON, COM1...)
+    # as devices even with an extension, so all of them are refused. Other names stay as the user wrote them.
+    if seg in ('', '.', '..') or seg != seg.rstrip(' .'):
         raise Refused('bad path segment')
+    if any(c in _BAD_CHARS or ord(c) < 0x20 for c in seg):
+        raise Refused('bad character in path segment')
+    stem = seg.split('.', 1)[0].rstrip(' .')
+    if stem.upper() in _RESERVED:
+        raise Refused('reserved device name')
 
 
 def _base(kind: str, roots: Roots) -> Path:
-    return (roots.input_dir if kind == 'input' else roots.output_dir) / ROOT_FOLDER
+    # Only the root is resolved: a link at <root>/simplijutsu that leaves the root must not move the base with it.
+    return (roots.input_dir if kind == 'input' else roots.output_dir).resolve() / ROOT_FOLDER
 
 
 def resolve_handle(handle: str, roots: Roots, *, write: bool = False) -> Path:
@@ -45,7 +59,7 @@ def resolve_handle(handle: str, roots: Roots, *, write: bool = False) -> Path:
         raise Refused('handle must be input/simplijutsu/... or output/simplijutsu/...')
     for seg in parts[2:]:
         _check_segment(seg)
-    base = _base(parts[0], roots).resolve()
+    base = _base(parts[0], roots)
     target = base.joinpath(*parts[2:]).resolve()
     if base != target and base not in target.parents:
         raise Refused('handle leaves its root')
@@ -57,7 +71,7 @@ def resolve_handle(handle: str, roots: Roots, *, write: bool = False) -> Path:
 def handle_of(path: Path, roots: Roots) -> str:
     resolved = Path(path).resolve()
     for kind in ('input', 'output'):
-        base = _base(kind, roots).resolve()
+        base = _base(kind, roots)
         if base in resolved.parents:
             return '/'.join([kind, ROOT_FOLDER, *resolved.relative_to(base).parts])
     raise Refused('path is not under a SimpliJutsu folder')

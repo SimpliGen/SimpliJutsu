@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 
 from simplijutsu_comfy.paths import Refused, handle_of, model_target, resolve_handle
@@ -6,10 +8,17 @@ from simplijutsu_comfy.paths import Refused, handle_of, model_target, resolve_ha
 @pytest.mark.parametrize('bad', ['', '/etc/passwd', 'C:/x', 'input\\simplijutsu\\a.mp4', 'input/simplijutsu/../a.mp4',
     'input/other/a.mp4', 'output/a.mp4', 'models/vae/x', 'input/simplijutsu/./a', 'input/simplijutsu/a\x00.mp4',
     'input/simplijutsu', 'input/simplijutsu/', 'input/simplijutsu//a.mp4', 'input/simplijutsu/a:b.mp4',
-    'input/simplijutsu/a.mp4.'])
+    'input/simplijutsu/a.mp4.', 'output/simplijutsu/NUL', 'output/simplijutsu/con.mp4',
+    'input/simplijutsu/COM1', 'input/simplijutsu/a|b.mp4', 'input/simplijutsu/a?.mp4', 'input/simplijutsu/lpt\u00b2.txt',
+    'input/simplijutsu/nul .x', 'input/simplijutsu/a\x01.mp4', 'input/simplijutsu/CONIN$'])
 def test_resolve_refuses(bad, roots):
     with pytest.raises(Refused):
         resolve_handle(bad, roots)
+
+
+def test_resolve_accepts_a_users_own_file_name(roots):
+    p = resolve_handle('input/simplijutsu/uploads/my clip (1) \u00e9.mp4', roots)
+    assert p.name == 'my clip (1) \u00e9.mp4'
 
 
 def test_resolve_refuses_a_non_string(roots):
@@ -27,16 +36,23 @@ def test_resolve_write_makes_the_folder(roots):
     assert p.parent.is_dir()
 
 
+def _link_dir(link, target):
+    """A directory link that needs no privilege: a junction on Windows, a symlink elsewhere."""
+    if sys.platform == 'win32':
+        import _winapi
+        _winapi.CreateJunction(str(target), str(link))
+    else:
+        link.symlink_to(target, target_is_directory=True)
+
+
 def test_resolve_refuses_a_link_that_leaves_the_root(roots, tmp_path):
     outside = tmp_path / 'elsewhere'
     outside.mkdir()
-    link = roots.input_dir / 'simplijutsu'
-    try:
-        link.symlink_to(outside, target_is_directory=True)
-    except (OSError, NotImplementedError):
-        pytest.skip('symlinks not available')
+    _link_dir(roots.input_dir / 'simplijutsu', outside)
     with pytest.raises(Refused):
         resolve_handle('input/simplijutsu/a.mp4', roots)
+    with pytest.raises(Refused):
+        handle_of(outside / 'a.mp4', roots)
 
 
 def test_handle_of_round_trips(roots):
@@ -54,7 +70,7 @@ def test_model_target_refuses_an_unnamed_folder(roots):
         model_target('custom_nodes', 'x.py', roots, {'vae'})
 
 
-@pytest.mark.parametrize('name', ['', '../x.safetensors', 'a/b.safetensors', 'a\\b.safetensors', '.', '..', 'x\x00'])
+@pytest.mark.parametrize('name', ['', '../x.safetensors', 'a/b.safetensors', 'a\\b.safetensors', '.', '..', 'x\x00', 'NUL', 'con.safetensors', 'a|b'])
 def test_model_target_refuses_a_bad_name(name, roots):
     with pytest.raises(Refused):
         model_target('vae', name, roots, {'vae'})
