@@ -1,6 +1,7 @@
 """The page and the small same-origin JSON API. Handlers only translate HTTP; the logic lives in the modules they call."""
 from __future__ import annotations
 
+import functools
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -10,6 +11,20 @@ from aiohttp import web
 from . import catalog
 from .installer import Installer
 from .paths import Refused, Roots
+
+
+GUARD_HEADER = 'X-SimpliJutsu'
+
+
+def require_page_header(handler):
+    """Every state-changing route wears this. A browser page on another origin cannot add a custom header without
+    a CORS preflight that ComfyUI does not grant, so a request without it is refused before anything starts."""
+    @functools.wraps(handler)
+    async def guarded(request):
+        if request.headers.get(GUARD_HEADER) != '1':
+            raise web.HTTPForbidden(text=f'missing {GUARD_HEADER} header')
+        return await handler(request)
+    return guarded
 
 
 @dataclass
@@ -67,6 +82,7 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
 
     # The install input is the preset id alone: folder, filename and URL always come from the pack.
     @routes.post('/simplijutsu/api/models/{preset_id}/install')
+    @require_page_header
     async def install(request):
         files = catalog.preset_files(catalog.load_pack(deps.repo), request.match_info['preset_id'])
         if files is None:
@@ -79,6 +95,7 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
         return web.json_response(deps.installer.state())
 
     @routes.post('/simplijutsu/api/install/cancel')
+    @require_page_header
     async def install_cancel(_request):
         deps.installer.cancel()
         return web.json_response(deps.installer.state())

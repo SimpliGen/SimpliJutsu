@@ -8,6 +8,8 @@ Standard library only; the HTTP call is injectable so tests never touch a networ
 from __future__ import annotations
 
 import hashlib
+import http.client
+import logging
 import os
 import threading
 import urllib.error
@@ -19,7 +21,8 @@ from .catalog import ModelFile
 from .paths import Refused, Roots, model_target
 
 CHUNK = 1024 * 1024
-_NETWORK_ERRORS = (urllib.error.URLError, ConnectionError, TimeoutError)
+_NETWORK_ERRORS = (urllib.error.URLError, ConnectionError, TimeoutError, http.client.HTTPException, ValueError)
+log = logging.getLogger('simplijutsu.installer')
 
 
 class _Fail(Exception):
@@ -71,6 +74,7 @@ class Installer:
         self._lock = threading.Lock()
         self._queue: list = []
         self._thread: Optional[threading.Thread] = None
+        self._running = False  # changed only under the lock, so start() never races the worker's exit
         self._cancel = threading.Event()
         self._file = None
         self._received = 0
@@ -82,9 +86,12 @@ class Installer:
     # The routes only call these three, so the event loop never waits on the worker.
     def start(self, files: list) -> None:
         with self._lock:
-            idle = self._thread is None or not self._thread.is_alive()
+            idle = not self._running
             if idle:
                 self._queue, self._done, self._count, self._error = [], 0, 0, None
+                self._cancel.clear()
+            elif self._cancel.is_set():
+                # An Install click during a pending cancel wins: the worker carries on with the new files.
                 self._cancel.clear()
             queued = {(f.folder, f.filename) for f in self._queue}
             if self._file:
@@ -96,13 +103,13 @@ class Installer:
                     queued.add(key)
                     self._count += 1
             if idle and self._queue:
+                self._running = True
                 self._thread = threading.Thread(target=self._work, name='simplijutsu-install', daemon=True)
                 self._thread.start()
 
     def state(self) -> dict:
         with self._lock:
-            active = self._thread is not None and self._thread.is_alive()
-            return {'active': active, 'file': dict(self._file) if self._file else None, 'received': self._received,
+            return {'active': self._running, 'file': dict(self._file) if self._file else None, 'received': self._received,
                     'total': self._total, 'done': self._done, 'count': self._count,
                     'error': dict(self._error) if self._error else None}
 
@@ -122,26 +129,34 @@ class Installer:
 
     def _work(self) -> None:
         try:
-            while not self._cancel.is_set():
+            while True:
                 with self._lock:
-                    if not self._queue:
-                        break
+                    if self._cancel.is_set() or not self._queue:
+                        # Deciding to stop and clearing the flag happen in this one locked block.
+                        self._running, self._queue, self._file = False, [], None
+                        return
                     f = self._queue.pop(0)
                     self._file = {'folder': f.folder, 'filename': f.filename}
                     self._received, self._total = 0, f.bytes
+                finished = True
                 if not self._present(f):
-                    self._install(f)
-                with self._lock:
-                    self._done += 1
+                    finished = self._install(f)
+                if finished:
+                    with self._lock:
+                        self._done += 1
         except _Fail as e:
-            with self._lock:
-                self._error = {'code': e.code, 'message': e.message}
-        finally:
-            with self._lock:
-                self._file = None
-                self._queue = []
+            self._fail(e.code, e.message)
+        except Exception as e:  # a failure must never leave the state looking idle
+            log.exception('install worker failed')
+            self._fail('network', f'the download failed: {e}')
 
-    def _install(self, f: ModelFile) -> None:
+    def _fail(self, code: str, message: str) -> None:
+        with self._lock:
+            self._error = {'code': code, 'message': message}
+            self._running, self._queue, self._file = False, [], None
+
+    def _install(self, f: ModelFile) -> bool:
+        """True when the file is finished, False when a cancel stopped it."""
         try:
             target = model_target(f.folder, f.filename, self._roots, self._allowed)
         except Refused as e:
@@ -163,8 +178,9 @@ class Installer:
             if f.bytes is None or have < f.bytes:
                 have, digest, stopped = self._download(f, part, have, digest)
                 if stopped:
-                    return
+                    return False
             self._finish(f, target, part, have, digest)
+            return True
         except OSError as e:
             raise _Fail('disk', f'cannot write {f.filename}: {e}')
 

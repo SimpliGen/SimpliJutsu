@@ -8,6 +8,7 @@ from simplijutsu_comfy.installer import Installer
 from simplijutsu_comfy.routes import Deps, add_routes
 
 DATA = bytes(range(256)) * 8
+H = {'X-SimpliJutsu': '1'}
 SHA = hashlib.sha256(DATA).hexdigest()
 
 
@@ -193,7 +194,7 @@ def test_cancel_keeps_the_part(roots, model_root):
     gate.set()
     inst.wait(10)
     s = inst.state()
-    assert s['active'] is False and s['error'] is None
+    assert s['active'] is False and s['error'] is None and s['done'] == 0 and s['count'] == 1
     assert not (model_root / 'vae' / 'a.safetensors').exists()
     assert (model_root / 'vae' / 'a.safetensors.part').exists()
 
@@ -232,7 +233,7 @@ async def client(aiohttp_client, repo, roots, tmp_path):
 
 async def test_install_route_runs_to_done(client):
     import asyncio
-    res = await client.post('/simplijutsu/api/models/simplijutsu-people/install')
+    res = await client.post('/simplijutsu/api/models/simplijutsu-people/install', headers=H)
     assert res.status == 200
     for _ in range(200):
         body = await (await client.get('/simplijutsu/api/install')).json()
@@ -246,6 +247,82 @@ async def test_install_route_runs_to_done(client):
 
 
 async def test_install_route_unknown_preset_and_cancel(client):
-    assert (await client.post('/simplijutsu/api/models/nope/install')).status == 404
-    res = await client.post('/simplijutsu/api/install/cancel')
+    assert (await client.post('/simplijutsu/api/models/nope/install', headers=H)).status == 404
+    res = await client.post('/simplijutsu/api/install/cancel', headers=H)
     assert res.status == 200 and (await res.json())['active'] is False
+
+
+async def test_state_changing_routes_need_the_header(client):
+    for path in ('/simplijutsu/api/models/simplijutsu-people/install', '/simplijutsu/api/install/cancel'):
+        assert (await client.post(path)).status == 403
+        assert (await client.post(path, headers={'X-SimpliJutsu': '0'})).status == 403
+    body = await (await client.get('/simplijutsu/api/install')).json()
+    assert body['active'] is False and body['count'] == 0
+
+
+def test_start_while_running_appends(roots, model_root):
+    import threading
+    gate = threading.Event()
+    other = DATA[::-1]
+    blobs = {'http://x/a': DATA, 'http://x/b': other}
+
+    def fetch(url, start):
+        def gen():
+            if url.endswith('a'):
+                gate.wait(5)
+            yield blobs[url]
+        return gen(), len(blobs[url])
+
+    inst = Installer(roots, {'vae'}, fetch=fetch)
+    inst.start([mf()])
+    inst.start([mf('b.safetensors', url='http://x/b', data=other)])
+    gate.set()
+    inst.wait(10)
+    s = inst.state()
+    assert s['done'] == s['count'] == 2 and s['error'] is None
+    assert (model_root / 'vae' / 'b.safetensors').read_bytes() == other
+
+
+def test_start_right_after_cancel_installs_the_new_file(roots, model_root):
+    import threading
+    gate = threading.Event()
+    other = DATA[::-1]
+
+    def fetch(url, start):
+        def gen():
+            if url.endswith('a'):
+                yield DATA[:100]
+                gate.wait(5)
+                yield DATA[100:]
+            else:
+                yield other
+        return gen(), len(DATA)
+
+    inst = Installer(roots, {'vae'}, fetch=fetch)
+    inst.start([mf()])
+    while inst.state()['received'] < 100:
+        pass
+    inst.cancel()
+    inst.start([mf('b.safetensors', url='http://x/b', data=other)])
+    gate.set()
+    inst.wait(10)
+    assert (model_root / 'vae' / 'b.safetensors').read_bytes() == other
+    assert inst.state()['active'] is False and inst.state()['error'] is None
+
+
+def test_unexpected_exception_is_reported_as_network(roots):
+    import http.client
+
+    def fetch(url, start):
+        raise http.client.BadStatusLine('junk')
+
+    s = run(Installer(roots, {'vae'}, fetch=fetch), [mf()])
+    assert s['error']['code'] == 'network' and s['active'] is False
+
+
+def test_exception_outside_the_known_ones_still_sets_an_error(roots):
+    def fetch(url, start):
+        raise RuntimeError('boom')
+
+    s = run(Installer(roots, {'vae'}, fetch=fetch), [mf()])
+    assert s['error']['code'] == 'network' and 'boom' in s['error']['message']
