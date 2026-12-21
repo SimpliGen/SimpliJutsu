@@ -286,14 +286,15 @@ def test_start_while_running_appends(roots, model_root):
 
 def test_start_right_after_cancel_installs_the_new_file(roots, model_root):
     import threading
-    gate = threading.Event()
+    blocked, gate = threading.Event(), threading.Event()
     other = DATA[::-1]
 
     def fetch(url, start):
         def gen():
             if url.endswith('a'):
                 yield DATA[:100]
-                gate.wait(5)
+                blocked.set()
+                assert gate.wait(5)
                 yield DATA[100:]
             else:
                 yield other
@@ -301,15 +302,75 @@ def test_start_right_after_cancel_installs_the_new_file(roots, model_root):
 
     inst = Installer(roots, {'vae'}, fetch=fetch)
     inst.start([mf()])
-    while inst.state()['received'] < 100:
-        pass
+    assert blocked.wait(5)  # the worker is inside the download, so the cancel cannot land earlier
     inst.cancel()
-    inst.start([mf('b.safetensors', url='http://x/b', data=other)])
+    inst.start([mf(), mf('b.safetensors', url='http://x/b', data=other)])
     gate.set()
     inst.wait(10)
     assert (model_root / 'vae' / 'b.safetensors').read_bytes() == other
     assert (model_root / 'vae' / 'a.safetensors').read_bytes() == DATA
     st = inst.state()
+    assert st['active'] is False and st['error'] is None and st['done'] == st['count']
+
+
+def test_start_after_the_stop_block_starts_a_fresh_worker(roots, model_root):
+    import threading
+    other = DATA[::-1]
+    blobs = {'http://x/a': DATA, 'http://x/b': other}
+    in_gen, go, paused, proceed = (threading.Event() for _ in range(4))
+    armed = threading.Event()
+
+    def fetch(url, start):
+        def gen():
+            if url.endswith('a') and not go.is_set():
+                in_gen.set()
+                assert go.wait(5)
+            data = blobs[url][start:]
+            for i in range(0, len(data), 100):
+                yield data[i:i + 100]
+        return gen(), len(blobs[url])
+
+    class PausingLock:
+        # Pauses the worker right after the locked block that decides the stop.
+        def __init__(self):
+            self._l = threading.Lock()
+
+        def __enter__(self):
+            self._l.acquire()
+            return self
+
+        def __exit__(self, *a):
+            self._l.release()
+            if armed.is_set() and threading.current_thread().name == 'simplijutsu-install':
+                armed.clear()
+                paused.set()
+                assert proceed.wait(5)
+
+    class Window(Installer):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            self._lock = PausingLock()
+
+        def _install(self, f):
+            result = super()._install(f)
+            if not result:
+                armed.set()
+            return result
+
+    files = [mf(), mf('b.safetensors', url='http://x/b', data=other)]
+    inst = Window(roots, {'vae'}, fetch=fetch)
+    inst.start(files[:1])
+    assert in_gen.wait(5)
+    inst.cancel()
+    go.set()
+    assert paused.wait(5)
+    assert inst.state()['active'] is False  # the stop was applied in the same block that decided it
+    inst.start(files)
+    proceed.set()
+    inst.wait(10)
+    st = inst.state()
+    assert (model_root / 'vae' / 'a.safetensors').read_bytes() == DATA
+    assert (model_root / 'vae' / 'b.safetensors').read_bytes() == other
     assert st['active'] is False and st['error'] is None and st['done'] == st['count'] == 2
 
 
@@ -369,7 +430,8 @@ def test_start_between_the_stop_and_the_worker_check_loses_nothing(roots, model_
     st = inst.state()
     assert (model_root / 'vae' / 'a.safetensors').read_bytes() == DATA
     assert (model_root / 'vae' / 'b.safetensors').read_bytes() == other
-    assert st['active'] is False and st['error'] is None and st['done'] == st['count'] == 2
+    # The file in flight is queued again by start() (it may have finished), so count is 3 and the copy counts as done.
+    assert st['active'] is False and st['error'] is None and st['done'] == st['count']
 
 
 def test_a_thread_that_fails_to_start_leaves_the_installer_idle(roots, monkeypatch):

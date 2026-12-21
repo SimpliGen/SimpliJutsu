@@ -87,14 +87,18 @@ class Installer:
     def start(self, files: list) -> None:
         with self._lock:
             idle = not self._running
+            cleared_cancel = False
             if idle:
                 self._queue, self._done, self._count, self._error = [], 0, 0, None
                 self._cancel.clear()
             elif self._cancel.is_set():
-                # An Install click during a pending cancel wins: the worker carries on with the new files.
+                # An Install click during a pending cancel wins: the worker carries on with the new files. The
+                # file in flight is queued again too: if it stopped it resumes from its .part, and if it finished
+                # the worker's present check counts it done, so done still reaches count.
                 self._cancel.clear()
+                cleared_cancel = True
             queued = {(f.folder, f.filename) for f in self._queue}
-            if self._file:
+            if self._file and not cleared_cancel:
                 queued.add((self._file['folder'], self._file['filename']))
             for f in files:
                 key = (f.folder, f.filename)
@@ -148,7 +152,11 @@ class Installer:
                 with self._lock:
                     if finished:
                         self._done += 1
-                    elif not self._cancel.is_set():
+                    elif self._cancel.is_set():
+                        # The stop is decided and applied in this one block, so no start() can slip in between.
+                        self._running, self._queue, self._file = False, [], None
+                        return
+                    else:
                         # A start() cleared the cancel after the stop was seen: the file goes back to the front
                         # and resumes from its .part, so it is not lost and done reaches count.
                         self._queue.insert(0, f)
