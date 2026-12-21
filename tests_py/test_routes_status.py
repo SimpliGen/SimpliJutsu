@@ -142,3 +142,13 @@ def test_a_registration_failure_is_logged_with_its_traceback(repo, caplog):
     records = [r for r in caplog.records if 'SimpliJutsu could not register its routes' in r.getMessage()]
     assert len(records) == 1
     assert records[0].levelno == logging.ERROR and records[0].exc_info is not None
+
+
+async def test_a_take_delete_the_disk_refuses_answers_json(client, monkeypatch):
+    # On Windows a file still open elsewhere cannot be deleted.
+    def fail(*_args):
+        raise PermissionError(errno.EACCES, 'The process cannot access the file')
+    monkeypatch.setattr(clips, 'delete_take', fail)
+    res = await client.post('/simplijutsu/api/take/delete', json={'takeId': 'take-abc123'}, headers={GUARD_HEADER: '1'})
+    assert res.status == 500
+    assert (await res.json())['code'] == 'write_failed'

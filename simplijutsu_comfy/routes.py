@@ -262,6 +262,8 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
             deleted = await asyncio.to_thread(clips.delete_take, body.get('takeId'), deps.roots)
         except Refused as e:
             raise refuse(400, 'refused', str(e))
+        except OSError as e:
+            raise _disk_error(e)
         return web.json_response({'deleted': deleted})
 
     def media_dir(value, op: str) -> Path:
