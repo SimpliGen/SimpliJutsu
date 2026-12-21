@@ -45,6 +45,7 @@ export function createPromptWatcher({
   const followers = new Map(); // promptId -> Set of handlers
   let closeSocket = null;
   let stopped = false;
+  let isOpen = false;
 
   const dispatch = (message) => {
     const id = message.data?.prompt_id;
@@ -52,21 +53,37 @@ export function createPromptWatcher({
     for (const handler of [...(followers.get(id) ?? [])]) handler(message);
   };
 
-  async function recheck() {
-    for (const id of [...followers.keys()]) {
+  /** Read a history entry, trying again when ComfyUI does not answer; null once the tries are spent. */
+  async function readHistory(promptId, tries = 5, needEntry = false) {
+    for (let i = 0; i < tries; i += 1) {
       try {
-        const end = endOf(id, await api.history(id));
-        if (end) dispatch(end);
-      } catch { /* ComfyUI not answering yet: the next open checks again */ }
+        const entry = await api.history(promptId);
+        if (entry || !needEntry || i === tries - 1) return entry;
+        await wait(200);
+        continue;
+      } catch {
+        if (i < tries - 1) await wait(200);
+      }
     }
+    return null;
+  }
+
+  /** Whether a followed prompt already ended (before it was followed, or while the socket was closed). */
+  async function check(promptId) {
+    const end = endOf(promptId, await readHistory(promptId));
+    if (end && followers.has(promptId)) dispatch(end);
   }
 
   function open() {
     if (closeSocket || stopped) return;
     closeSocket = api.openSocket(clientId, dispatch, {
-      onOpen: () => { recheck(); },
+      onOpen: () => {
+        isOpen = true;
+        for (const id of [...followers.keys()]) check(id);
+      },
       onClose: async () => {
         closeSocket = null;
+        isOpen = false;
         if (stopped || followers.size === 0) return;
         await wait(retryMs);
         if (followers.size > 0) open();
@@ -77,6 +94,8 @@ export function createPromptWatcher({
   function follow(promptId, onEvent) {
     if (!followers.has(promptId)) followers.set(promptId, new Set());
     followers.get(promptId).add(onEvent);
+    // A prompt can end before it is followed (a fully cached run), and the socket will never say so.
+    if (isOpen) check(promptId);
     open();
     return () => {
       const set = followers.get(promptId);
@@ -92,16 +111,9 @@ export function createPromptWatcher({
         if (!END_TYPES.has(message.type)) return;
         unfollow();
         if (message.type !== 'execution_success') { reject(failureOf(message)); return; }
-        try {
-          for (let tries = 0; tries < 5; tries += 1) {
-            const entry = await api.history(promptId);
-            if (entry) { resolve(entry); return; }
-            await wait(200);
-          }
-          reject(comfyError('history_missing', 'ComfyUI finished the run but holds no record of it'));
-        } catch (error) {
-          reject(error);
-        }
+        const entry = await readHistory(promptId, 6, true);
+        if (entry) resolve(entry);
+        else reject(comfyError('history_missing', 'ComfyUI finished the run but holds no record of it'));
       });
     });
   }

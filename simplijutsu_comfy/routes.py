@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import functools
+import json
 import math
 import re
 from dataclasses import dataclass
@@ -19,6 +20,15 @@ from .paths import Refused, Roots, handle_of, resolve_handle
 
 GUARD_HEADER = 'X-SimpliJutsu'
 
+_STATUS = {400: web.HTTPBadRequest, 403: web.HTTPForbidden, 404: web.HTTPNotFound}
+
+
+def refuse(status: int, code: str, message: str) -> web.HTTPException:
+    """Every error of our routes is JSON {code, message}, so the page reads one shape. Use as `raise refuse(...)`.
+    Codes: bad_request (malformed body or numbers), refused (a handle or path), bad_clip (unreadable media),
+    not_found, forbidden (the header guard)."""
+    return _STATUS[status](text=json.dumps({'code': code, 'message': message}), content_type='application/json')
+
 
 def require_page_header(handler):
     """Every state-changing route wears this. A browser page on another origin cannot add a custom header without
@@ -26,7 +36,7 @@ def require_page_header(handler):
     @functools.wraps(handler)
     async def guarded(request):
         if request.headers.get(GUARD_HEADER) != '1':
-            raise web.HTTPForbidden(text=f'missing {GUARD_HEADER} header')
+            raise refuse(403, 'forbidden', f'missing {GUARD_HEADER} header')
         return await handler(request)
     return guarded
 
@@ -35,16 +45,16 @@ async def _body(request) -> dict:
     try:
         body = await request.json()
     except ValueError:
-        raise web.HTTPBadRequest(text='body must be JSON')
+        raise refuse(400, 'bad_request', 'body must be JSON')
     if not isinstance(body, dict):
-        raise web.HTTPBadRequest(text='body must be a JSON object')
+        raise refuse(400, 'bad_request', 'body must be a JSON object')
     return body
 
 
 def _number(body: dict, name: str) -> float:
     v = body.get(name)
     if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
-        raise web.HTTPBadRequest(text=f'{name} must be a finite number')
+        raise refuse(400, 'bad_request', f'{name} must be a finite number')
     return float(v)
 
 
@@ -53,9 +63,9 @@ async def _blocking(fn, *args):
     try:
         return await asyncio.to_thread(fn, *args)
     except FileNotFoundError:
-        raise web.HTTPNotFound(text='no such file')
+        raise refuse(404, 'not_found', 'no such file')
     except (ValueError, av.error.FFmpegError) as e:
-        raise web.HTTPBadRequest(text=str(e) or 'unreadable clip')
+        raise refuse(400, 'bad_clip', str(e) or 'unreadable clip')
 
 
 # What the page's scene-chain driver may ask for, by RunMedia method: how many arguments, and which of them is a file
@@ -93,11 +103,11 @@ def _present(roots: Roots, f: catalog.ModelFile) -> bool:
 def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
     def serve_web_file(name: str) -> web.StreamResponse:
         if not name or name != Path(name).name or name in ('.', '..'):
-            raise web.HTTPBadRequest(text='bad file name')
+            raise refuse(400, 'refused', 'bad file name')
         base = deps.web_dir.resolve()
         target = (base / name).resolve()
         if target.parent != base or not target.is_file():
-            raise web.HTTPNotFound()
+            raise refuse(404, 'not_found', 'not found')
         return web.FileResponse(target)
 
     @routes.get('/simplijutsu')
@@ -113,14 +123,14 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
         try:
             text = catalog.workflow_text(deps.repo, request.match_info['name'])
         except Refused as e:
-            raise web.HTTPBadRequest(text=str(e))
+            raise refuse(400, 'refused', str(e))
         return web.Response(text=text, content_type='text/plain')
 
     @routes.get('/simplijutsu/api/models/{preset_id}')
     async def models(request):
         files = catalog.preset_files(catalog.load_pack(deps.repo), request.match_info['preset_id'])
         if files is None:
-            raise web.HTTPNotFound()
+            raise refuse(404, 'not_found', 'not found')
         rows = [{'folder': f.folder, 'filename': f.filename, 'bytes': f.bytes, 'present': _present(deps.roots, f)}
                 for f in files]
         return web.json_response({'files': rows, 'ready': all(r['present'] for r in rows)})
@@ -131,7 +141,7 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
     async def install(request):
         files = catalog.preset_files(catalog.load_pack(deps.repo), request.match_info['preset_id'])
         if files is None:
-            raise web.HTTPNotFound()
+            raise refuse(404, 'not_found', 'not found')
         deps.installer.start(files)
         return web.json_response(deps.installer.state())
 
@@ -149,7 +159,7 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
         try:
             return resolve_handle(body.get(key), deps.roots)
         except Refused as e:
-            raise web.HTTPBadRequest(text=str(e))
+            raise refuse(400, 'refused', str(e))
 
     @routes.post('/simplijutsu/api/clip/probe')
     @require_page_header
@@ -182,14 +192,14 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
         body = await _body(request)
         src = handle_path(body)
         if not body['handle'].startswith('output/'):
-            raise web.HTTPBadRequest(text='source must be an output handle')
+            raise refuse(400, 'refused', 'source must be an output handle')
         dir_handle = body.get('dir')
         if not isinstance(dir_handle, str) or not dir_handle.startswith('input/'):
-            raise web.HTTPBadRequest(text='dir must be an input handle')
+            raise refuse(400, 'refused', 'dir must be an input handle')
         try:
             dest_dir = resolve_handle(f'{dir_handle.rstrip("/")}/_', deps.roots, write=True).parent
         except Refused as e:
-            raise web.HTTPBadRequest(text=str(e))
+            raise refuse(400, 'refused', str(e))
         out = await _blocking(clips.copy_to_input, src, dest_dir)
         return web.json_response({'handle': handle_of(out, deps.roots)})
 
@@ -200,7 +210,7 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
         try:
             deleted = await asyncio.to_thread(clips.delete_take, body.get('takeId'), deps.roots)
         except Refused as e:
-            raise web.HTTPBadRequest(text=str(e))
+            raise refuse(400, 'refused', str(e))
         return web.json_response({'deleted': deleted})
 
     def media_dir(value, op: str) -> Path:
@@ -208,32 +218,32 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
         under output. Nothing else is a place the media steps write."""
         ok = isinstance(value, str) and (_RUN_DIR.fullmatch(value) or (op == 'join' and _TAKE_DIR.fullmatch(value)))
         if not ok:
-            raise web.HTTPBadRequest(text='dir must be a run folder')
+            raise refuse(400, 'refused', 'dir must be a run folder')
         try:
             return resolve_handle(f'{value.rstrip("/")}/_', deps.roots, write=True).parent
         except Refused as e:
-            raise web.HTTPBadRequest(text=str(e))
+            raise refuse(400, 'refused', str(e))
 
     def media_file(value) -> Path:
         try:
             return resolve_handle(value, deps.roots)
         except Refused as e:
-            raise web.HTTPBadRequest(text=str(e))
+            raise refuse(400, 'refused', str(e))
 
     @routes.post('/simplijutsu/api/media/{op}')
     @require_page_header
     async def media(request):
         op = request.match_info['op']
         if op not in _MEDIA_OPS:
-            raise web.HTTPNotFound(text='unknown media step')
+            raise refuse(404, 'not_found', 'unknown media step')
         arity, fn = _MEDIA_OPS[op]
         body = await _body(request)
         args = body.get('args')
         if not isinstance(args, list) or len(args) != arity:
-            raise web.HTTPBadRequest(text=f'args must be a list of {arity}')
+            raise refuse(400, 'bad_request', f'args must be a list of {arity}')
         if op == 'join':
             if not isinstance(args[0], list) or not 1 <= len(args[0]) <= run_media.MAX_SCENES:
-                raise web.HTTPBadRequest(text='scenes must be a list of handles')
+                raise refuse(400, 'bad_request', 'scenes must be a list of handles')
             files = [media_file(h) for h in args[0]]
         else:
             files = media_file(args[0])

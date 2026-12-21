@@ -111,3 +111,12 @@ test('openSocket builds the ws url from base, or from location, and ignores bina
     delete globalThis.location;
   }
 });
+
+test('api reads {code, message} from a JSON error body of our own routes', async () => {
+  const api = createComfyApi({
+    fetch: async () => new Response(JSON.stringify({ code: 'refused', message: 'bad handle' }), {
+      status: 400, headers: { 'Content-Type': 'application/json' },
+    }),
+  });
+  await assert.rejects(api.api('/simplijutsu/api/clip/probe', {}), { code: 'refused', message: 'bad handle' });
+});

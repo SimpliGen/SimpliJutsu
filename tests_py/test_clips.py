@@ -272,18 +272,22 @@ async def test_route_probe_outside_roots_is_400(client):
     for h in ('input/other/a.mp4', 'output/a.mp4', 'input/simplijutsu/../a.mp4', 'C:/x.mp4'):
         res = await client.post('/simplijutsu/api/clip/probe', json={'handle': h}, headers=HDR)
         assert res.status == 400, h
+        assert (await res.json())['code'] == 'refused', h
 
 
 async def test_route_without_header_is_403(client, placed):
     res = await client.post('/simplijutsu/api/clip/probe', json={'handle': placed})
     assert res.status == 403
+    assert (await res.json())['code'] == 'forbidden'
 
 
 async def test_route_missing_file_is_404_and_bad_body_400(client):
     res = await client.post('/simplijutsu/api/clip/probe', json={'handle': 'input/simplijutsu/none.mp4'}, headers=HDR)
     assert res.status == 404
+    assert (await res.json())['code'] == 'not_found'
     res = await client.post('/simplijutsu/api/clip/trim', json={'handle': 'input/simplijutsu/none.mp4', 'start': 'x', 'seconds': 1}, headers=HDR)
     assert res.status == 400
+    assert (await res.json())['code'] == 'bad_request'
 
 
 async def test_route_trim_and_strip_write_handles_under_cache(client, placed, roots):

@@ -110,3 +110,71 @@ test('close ends the socket for good and a drop after it does not reopen', async
   assert.equal(comfy.sockets.length, 1);
   assert.equal(comfy.socket, null);
 });
+
+test('a prompt that ended before it was followed, on a socket already open, still resolves', async () => {
+  const { comfy, watcher } = setup();
+  watcher.follow('other', () => {});
+  await tick();
+  comfy.finishQuietly('p1');
+  assert.equal((await watcher.done('p1')).status.status_str, 'success');
+  watcher.close();
+});
+
+test('a history fetch that fails once after execution_success still resolves done', async () => {
+  const { comfy, watcher } = setup();
+  const done = watcher.done('p1');
+  await tick();
+  let fails = 1;
+  comfy.script('GET /history/p1', () => {
+    if (fails-- > 0) throw new Error('network');
+    return { p1: { status: { status_str: 'success', completed: true, messages: [] }, outputs: {} } };
+  });
+  comfy.emit({ type: 'execution_success', data: { prompt_id: 'p1' } });
+  assert.equal((await done).status.status_str, 'success');
+  watcher.close();
+});
+
+test('a failed history check on reopen is retried while the socket stays up', async () => {
+  const { comfy, watcher } = setup();
+  comfy.finishQuietly('p1');
+  const real = comfy.history.p1;
+  delete comfy.history.p1;
+  let fails = 2;
+  comfy.script('GET /history/p1', () => {
+    if (fails-- > 0) throw new Error('network');
+    return { p1: real };
+  });
+  assert.equal((await watcher.done('p1')).status.status_str, 'success');
+  watcher.close();
+});
+
+test('a socket that drops twice still finds a success', async () => {
+  const { comfy, watcher } = setup();
+  const done = watcher.done('p1');
+  await tick();
+  comfy.drop();
+  await tick();
+  comfy.drop();
+  await tick();
+  comfy.finishQuietly('p1');
+  comfy.drop();
+  assert.equal((await done).status.status_str, 'success');
+  assert.equal(comfy.sockets.length, 4);
+  watcher.close();
+});
+
+test('unfollowing during the reconnect wait opens no new socket', async () => {
+  const comfy = fakeComfy();
+  const api = createComfyApi({ fetch: comfy.fetch, WebSocket: comfy.WebSocket });
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  const watcher = createPromptWatcher({ api, clientId: 'c', wait: () => gate });
+  const unfollow = watcher.follow('p1', () => {});
+  await tick();
+  comfy.drop();
+  unfollow();
+  release();
+  await tick();
+  assert.equal(comfy.sockets.length, 1);
+  watcher.close();
+});

@@ -425,7 +425,7 @@ async def test_route_join_into_an_output_take_or_a_run_folder(client, placed, ro
 
 async def test_route_needs_the_page_header(client, placed):
     res = await call(client, 'probe', {'args': [placed]}, headers={})
-    assert res.status == 403
+    assert res.status == 403 and (await res.json())['code'] == 'forbidden'
     res = await call(client, 'lastPicture', {'args': [placed, 'a'], 'dir': RUN}, headers={})
     assert res.status == 403
 
@@ -437,7 +437,7 @@ async def test_route_refuses_dirs_that_are_not_a_run_folder(client, placed, root
               'output/simplijutsu', 'output/simplijutsu/x', 'output/other/take-abc123def', '/abs', 'C:/x', 'input\\simplijutsu',
               None, 5, ''):
         res = await call(client, 'join', {'args': [[placed], plan, 'c'], 'dir': d})
-        assert res.status == 400, d
+        assert res.status == 400 and (await res.json())['code'] in ('refused', 'bad_request'), d
     # Only join may write to an output take.
     res = await call(client, 'lastPicture', {'args': [placed, 'a'], 'dir': OUT})
     assert res.status == 400
@@ -452,13 +452,15 @@ async def test_route_refuses_bad_names_handles_and_args(client, placed):
     for h in ('input/other/a.mp4', 'a.mp4', 'input/simplijutsu/../a.mp4', 'C:/x.mp4', 5, None):
         res = await call(client, 'probe', {'args': [h]})
         assert res.status == 400, h
+        assert (await res.json())['code'] == 'refused', h
     for body in ({}, {'args': 'x'}, {'args': []}, {'args': [placed, 'x', 'n'], 'dir': RUN}, []):
         res = await call(client, 'cutWindow', body)
-        assert res.status == 400, body
+        assert res.status == 400 and (await res.json())['code'] in ('bad_request', 'bad_clip'), body
     res = await call(client, 'lastFrames', {'args': [placed, {'frames': 9999, 'fps': 30}, 'a'], 'dir': RUN})
     assert res.status == 400
 
 
 async def test_route_unknown_op_is_404_and_missing_file_404(client, placed):
-    assert (await call(client, 'nope', {'args': [placed]})).status == 404
+    res = await call(client, 'nope', {'args': [placed]})
+    assert res.status == 404 and (await res.json()) == {'code': 'not_found', 'message': 'unknown media step'}
     assert (await call(client, 'probe', {'args': ['input/simplijutsu/none.mp4']})).status == 404
