@@ -1,6 +1,13 @@
 /* The standalone models area (slots.jsx): what a recipe still needs before it can run.
    Tokens only (--sg2-*), plus the editor's own properties where the editor names the colour. */
 
+/* The page fills the window (the SimpliGen page gets this from its host frame): the
+   studio's own dark canvas all the way down, no white edge below it. */
+html, body, #root { height: 100%; margin: 0; background: var(--sg2-bg-canvas); }
+body { color: var(--sg2-text-primary); font-family: var(--sg2-font, system-ui, sans-serif); }
+#root { display: flex; flex-direction: column; }
+#root > .sj-studio { flex: 1; min-height: 0; }
+
 .sj-models { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--sg2-bg-raised); }
 .sj-models__line { margin: 0; font-size: 12px; line-height: 1.4; color: var(--sg2-text-secondary); }
 .sj-models__hint { margin: 4px 0 0; font-size: 12px; line-height: 1.4; color: var(--sg2-text-secondary); }

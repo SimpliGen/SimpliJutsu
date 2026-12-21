@@ -110,3 +110,10 @@ test('a recipe that could not be checked offers Try again', () => {
   assert.match(out, /could not check/);
   assert.match(out, /Try again/);
 });
+
+test('the standalone page fills the window with the studio canvas, so no white shows below it', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('./slots.css', import.meta.url), 'utf8');
+  assert.match(css, /html,\s*body,\s*#root\s*\{[^}]*height:\s*100%[^}]*background:\s*var\(--sg2-bg-canvas\)/);
+  assert.match(css, /#root\s*>\s*\.sj-studio\s*\{[^}]*flex:\s*1/);
+});
