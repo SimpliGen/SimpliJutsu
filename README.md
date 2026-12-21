@@ -15,12 +15,12 @@ It runs two ways: standalone as a ComfyUI custom node (Option A), or as a Simpli
 You need:
 
 - ComfyUI v0.42.0 or later.
-- The node packs rgthree-comfy and ComfyUI-KJNodes. The studio shows what is missing, with a link to each. Install them with ComfyUI Manager.
+- The node pack rgthree-comfy for every mode, and ComfyUI-KJNodes for People and Things. The studio shows what is missing, with a link to each. Install them with ComfyUI Manager.
 - A GPU that runs MiniMax H3 and LTX 2.3. Each mode asks for at least 12 GB of VRAM (16 GB recommended) and 48 GB of system RAM, and downloads 40 to 58 GB of model files.
 
 Install:
 
-1. Install SimpliJutsu with ComfyUI Manager, or run `git clone https://github.com/SimpliGen/SimpliJutsu` inside ComfyUI's `custom_nodes` folder.
+1. Run `git clone https://github.com/SimpliGen/SimpliJutsu` inside ComfyUI's `custom_nodes` folder (or use ComfyUI Manager's install from a git URL). ComfyUI Manager lists it by name only once it is published on the Comfy Registry.
 2. Restart ComfyUI.
 3. Open `http://127.0.0.1:8188/simplijutsu` (use your own address and port if they differ).
 
@@ -30,7 +30,7 @@ Things worth knowing:
 
 - Clips of any size upload through SimpliJutsu's own streamed upload (up to 8 GB), so you do not need ComfyUI's `--max-upload-size` flag.
 - Background removal is optional. It uses ComfyUI's own RemoveBackground node and a model (BiRefNet, MIT) that the studio offers to install.
-- Long clips run as a chain of scenes when ComfyUI has the MiniMax H3 guide node. If you reload the page while a chain runs, the page loses track of it. A single-pass run is picked up again.
+- Long clips run as a chain of scenes when ComfyUI has the MiniMax H3 guide node. Without that node, a long clip runs as one pass. If you reload the page while a chain runs, the page loses track of it. A single-pass run is picked up again.
 - Results are saved under `output/simplijutsu/` in ComfyUI.
 - Every change the page makes carries an `X-SimpliJutsu` header, and ComfyUI's own origin check guards the routes. The page is therefore meant for the PC ComfyUI runs on. If you start ComfyUI with its own CORS or listen flags, you take on what those allow.
 
@@ -42,7 +42,7 @@ To load a build from a folder instead: run `npm install` and `npm run build`, th
 
 ## Only swap people who agreed
 
-SimpliJutsu can put one person's face and voice in place of another's. Only swap people who agreed to it, and only share results that respect that agreement.
+SimpliJutsu can put one person's likeness in place of another's in a video. Only swap people who agreed to it, and only share results that respect that agreement.
 
 ## Build and test
 
