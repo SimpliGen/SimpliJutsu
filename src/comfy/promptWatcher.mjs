@@ -3,6 +3,14 @@ import { comfyError } from './comfyApi.mjs';
 // One socket for the whole page. It opens on first use and reopens after a drop; every time it
 // opens, each followed prompt is checked against /history, so an end that came while the
 // socket was closed is found there instead of being lost.
+//
+// While the socket reads open, each followed prompt is also checked against /history every
+// CHECK_EVERY_MS. ComfyUI sends a prompt's events only to the client id that queued it and
+// drops that id's socket when any socket with the id closes; a duplicated tab shares the id
+// (sessionStorage is copied), so an open socket can go deaf without closing.
+
+/** How often a followed prompt is checked against /history while the socket is open. */
+export const CHECK_EVERY_MS = 20_000;
 
 const END_TYPES = new Set(['execution_success', 'execution_error', 'execution_interrupted']);
 
@@ -37,15 +45,21 @@ const failureOf = (message) => {
 
 /**
  * @param {{ api: ReturnType<import('./comfyApi.mjs').createComfyApi>, clientId: string,
- *           wait?: (ms: number) => Promise<void>, retryMs?: number }} deps
+ *           wait?: (ms: number) => Promise<void>, retryMs?: number, checkEveryMs?: number,
+ *           setInterval?: Function, clearInterval?: Function }} deps
  */
 export function createPromptWatcher({
   api, clientId, retryMs = 1000, wait = (ms) => new Promise((r) => setTimeout(r, ms)),
+  checkEveryMs = CHECK_EVERY_MS,
+  setInterval: startTimer = globalThis.setInterval,
+  clearInterval: stopTimer = globalThis.clearInterval,
 }) {
   const followers = new Map(); // promptId -> Set of handlers
   let closeSocket = null;
   let stopped = false;
   let isOpen = false;
+  let checker = null;
+  let checking = false;
 
   const dispatch = (message) => {
     const id = message.data?.prompt_id;
@@ -74,16 +88,44 @@ export function createPromptWatcher({
     if (end && followers.has(promptId)) dispatch(end);
   }
 
+  /** One slow pass over the followed prompts: an end found in /history ends the follow as a socket end does. */
+  async function checkAll() {
+    if (checking) return;
+    checking = true;
+    try {
+      for (const id of [...followers.keys()]) {
+        const end = endOf(id, await readHistory(id, 1));
+        if (end && followers.has(id)) dispatch(end);
+      }
+    } finally {
+      checking = false;
+    }
+  }
+
+  /** The slow check runs while the socket reads open and something is followed, and only then. */
+  function updateChecker() {
+    const wanted = isOpen && !stopped && followers.size > 0;
+    if (wanted && !checker) {
+      checker = startTimer(() => { checkAll(); }, checkEveryMs);
+      checker?.unref?.(); // never what keeps a Node process (a test) alive
+    } else if (!wanted && checker) {
+      stopTimer(checker);
+      checker = null;
+    }
+  }
+
   function open() {
     if (closeSocket || stopped) return;
     closeSocket = api.openSocket(clientId, dispatch, {
       onOpen: () => {
         isOpen = true;
+        updateChecker();
         for (const id of [...followers.keys()]) check(id);
       },
       onClose: async () => {
         closeSocket = null;
         isOpen = false;
+        updateChecker();
         if (stopped || followers.size === 0) return;
         await wait(retryMs);
         if (followers.size > 0) open();
@@ -97,10 +139,12 @@ export function createPromptWatcher({
     // A prompt can end before it is followed (a fully cached run), and the socket will never say so.
     if (isOpen) check(promptId);
     open();
+    updateChecker();
     return () => {
       const set = followers.get(promptId);
       set?.delete(onEvent);
       if (set?.size === 0) followers.delete(promptId);
+      updateChecker();
     };
   }
 
@@ -126,6 +170,8 @@ export function createPromptWatcher({
       stopped = true;
       closeSocket?.();
       closeSocket = null;
+      isOpen = false;
+      updateChecker();
     },
   };
 }

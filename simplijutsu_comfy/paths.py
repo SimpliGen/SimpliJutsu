@@ -46,25 +46,43 @@ def _check_segment(seg: str) -> None:
         raise Refused('reserved device name')
 
 
-MAX_NAME = 180
+# A name's limit is in bytes on ext4 and APFS (255 UTF-8 bytes) and in UTF-16 units on NTFS (255). A UTF-8 byte
+# count is never below the UTF-16 unit count, so 200 bytes fits all three and leaves room for ' (n)' and '.part'.
+MAX_NAME_BYTES = 200
+
+
+def _utf8_len(text: str) -> int:
+    return len(text.encode('utf-8'))
+
+
+def _bad_char(c: str) -> bool:
+    # A lone surrogate cannot be written to a file name at all (it has no UTF-8 form).
+    return c in _BAD_CHARS or ord(c) < 0x20 or 0xD800 <= ord(c) <= 0xDFFF
 
 
 def safe_file_name(name, fallback: str = 'upload') -> str:
     """A name a user gave a file, made into one segment `_check_segment` takes. A path in it is dropped (only the
     last part is kept), a character Windows refuses becomes '_', trailing dots and spaces go, a device name gets a
-    leading '_' and a long name is shortened keeping its extension. Spaces and unicode stay as the user wrote them."""
+    leading '_' and a name past MAX_NAME_BYTES is shortened, whole characters at a time, keeping its extension.
+    Spaces and unicode stay as the user wrote them."""
     if not isinstance(name, str):
         raise Refused('a file name must be text')
     name = name.replace('\\', '/').split('/')[-1]
-    name = ''.join('_' if c in _BAD_CHARS or ord(c) < 0x20 else c for c in name).rstrip(' .')
+    name = ''.join('_' if _bad_char(c) else c for c in name).rstrip(' .')
     if not name:
         return fallback
     if name.split('.', 1)[0].rstrip(' .').upper() in _RESERVED:
         name = f'_{name}'
-    if len(name) > MAX_NAME:
+    if _utf8_len(name) > MAX_NAME_BYTES:
         stem, dot, ext = name.rpartition('.')
-        ext = f'.{ext}' if dot and stem and len(ext) <= 16 else ''
-        name = (name[:len(name) - len(ext)] if ext else name)[:MAX_NAME - len(ext)].rstrip(' .') + ext
+        if dot and stem and len(ext) <= 16:
+            ext = f'.{ext}'
+        else:
+            stem, ext = name, ''
+        budget = MAX_NAME_BYTES - _utf8_len(ext)
+        while _utf8_len(stem) > budget:
+            stem = stem[:-1]
+        name = (stem.rstrip(' .') + ext) or fallback
     _check_segment(name)
     return name
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createComfyApi } from './comfyApi.mjs';
-import { createPromptWatcher } from './promptWatcher.mjs';
+import { CHECK_EVERY_MS, createPromptWatcher } from './promptWatcher.mjs';
 import { fakeComfy } from './fakeComfy.fixture.mjs';
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -176,5 +176,76 @@ test('unfollowing during the reconnect wait opens no new socket', async () => {
   release();
   await tick();
   assert.equal(comfy.sockets.length, 1);
+  watcher.close();
+});
+
+/** Interval timers the test fires by hand. */
+const handTimers = () => {
+  const timers = new Map();
+  let next = 1;
+  return {
+    setInterval: (fn, ms) => { const id = next++; timers.set(id, { fn, ms }); return id; },
+    clearInterval: (id) => { timers.delete(id); },
+    fire: () => { for (const { fn } of [...timers.values()]) fn(); },
+    list: () => [...timers.values()],
+  };
+};
+
+const watchdogSetup = () => {
+  const comfy = fakeComfy();
+  const api = createComfyApi({ fetch: comfy.fetch, WebSocket: comfy.WebSocket });
+  const timers = handTimers();
+  const watcher = createPromptWatcher({
+    api, clientId: 'c', wait: async () => {}, setInterval: timers.setInterval, clearInterval: timers.clearInterval,
+  });
+  return { comfy, watcher, timers };
+};
+
+test('Ruling T11-watchdog: an end the socket never delivers is found in /history after the interval', async () => {
+  const { comfy, watcher, timers } = watchdogSetup();
+  let ended = null;
+  const done = watcher.done('p1').then((entry) => { ended = entry; });
+  await tick();
+  assert.equal(CHECK_EVERY_MS, 20_000);
+  assert.deepEqual(timers.list().map((t) => t.ms), [CHECK_EVERY_MS]);
+  // A second tab with the same client id took the socket's events: the end comes only to /history.
+  comfy.finishQuietly('p1');
+  await tick();
+  assert.equal(ended, null, 'nothing before the interval');
+  timers.fire();
+  await done;
+  assert.equal(ended.status.status_str, 'success');
+  assert.equal(timers.list().length, 0, 'no check once nothing is followed');
+  watcher.close();
+});
+
+test('Ruling T11-watchdog: an error found by the slow check rejects like a socket error', async () => {
+  const { comfy, watcher, timers } = watchdogSetup();
+  const done = watcher.done('p1');
+  await tick();
+  comfy.finishQuietly('p1', 'error');
+  timers.fire();
+  await assert.rejects(done, { code: 'execution_error', exceptionType: 'RuntimeError' });
+  watcher.close();
+});
+
+test('Ruling T11-watchdog: a run still going is left alone, and the check stops with the socket', async () => {
+  const { comfy, watcher, timers } = watchdogSetup();
+  const seen = [];
+  watcher.follow('p1', (m) => seen.push(m.type));
+  await tick();
+  timers.fire();
+  await tick();
+  assert.deepEqual(seen, []);
+  assert.equal(timers.list().length, 1);
+  watcher.close();
+  assert.equal(timers.list().length, 0);
+  assert.ok(comfy.sockets.length >= 1);
+});
+
+test('Ruling T11-watchdog: no check runs while nothing is followed', async () => {
+  const { watcher, timers } = watchdogSetup();
+  await tick();
+  assert.equal(timers.list().length, 0);
   watcher.close();
 });

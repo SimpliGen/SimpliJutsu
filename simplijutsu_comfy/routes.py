@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import errno
 import functools
 import json
 import math
@@ -25,13 +26,15 @@ class _TooLarge(web.HTTPClientError):
     status_code = 413
 
 
-_STATUS = {400: web.HTTPBadRequest, 403: web.HTTPForbidden, 404: web.HTTPNotFound, 413: _TooLarge}
+_STATUS = {400: web.HTTPBadRequest, 403: web.HTTPForbidden, 404: web.HTTPNotFound, 413: _TooLarge,
+           500: web.HTTPInternalServerError}
 
 
 def refuse(status: int, code: str, message: str) -> web.HTTPException:
     """Every error of our routes is JSON {code, message}, so the page reads one shape. Use as `raise refuse(...)`.
     Codes: bad_request (malformed body or numbers), refused (a handle or path), bad_clip (unreadable media),
-    not_found, forbidden (the header guard), too_large (an upload past its cap)."""
+    not_found, forbidden (the header guard), too_large (an upload past its cap),
+    write_failed (the disk refused a write)."""
     return _STATUS[status](text=json.dumps({'code': code, 'message': message}), content_type='application/json')
 
 
@@ -83,6 +86,7 @@ _MEDIA_OPS = {
     'lastPicture': (2, run_media.last_picture),
     'join': (3, run_media.join),
 }
+_NAME_ERRNOS = {errno.ENAMETOOLONG, errno.EINVAL, getattr(errno, 'EILSEQ', errno.EINVAL)}
 _RUN_DIR = re.compile(r'input/simplijutsu/runs/(?:take-[a-z0-9-]{6,64})/?')
 _TAKE_DIR = re.compile(r'output/simplijutsu/(?:take-[a-z0-9-]{6,64})/?')
 
@@ -231,6 +235,11 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
             raise refuse(413, 'too_large', too_large)
         except uploads.Empty:
             raise refuse(400, 'bad_request', 'the file is empty')
+        except OSError as e:
+            # A name the filesystem still will not take is the request's fault; a full or failing disk is not.
+            if e.errno in _NAME_ERRNOS:
+                raise refuse(400, 'refused', f'the file name cannot be used here: {e.strerror or e}')
+            raise refuse(500, 'write_failed', f'the file could not be written: {e.strerror or e}')
         return web.json_response({'handle': handle_of(out, deps.roots)})
 
     @routes.post('/simplijutsu/api/take/delete')

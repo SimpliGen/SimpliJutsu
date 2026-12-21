@@ -1,8 +1,11 @@
+import errno
+
 import pytest
 from aiohttp import web
 
-from simplijutsu_comfy.paths import Refused, safe_file_name
+from simplijutsu_comfy.paths import MAX_NAME_BYTES, Refused, safe_file_name
 from simplijutsu_comfy.routes import GUARD_HEADER, Deps, add_routes
+from simplijutsu_comfy import uploads
 from simplijutsu_comfy.uploads import MAX_UPLOAD_BYTES
 
 HDR = {GUARD_HEADER: '1'}
@@ -128,7 +131,24 @@ def test_safe_file_name(name, expected):
 
 def test_safe_file_name_keeps_a_long_name_short_with_its_extension():
     out = safe_file_name('a' * 400 + '.mp4')
-    assert out.endswith('.mp4') and len(out) <= 180
+    assert out.endswith('.mp4') and len(out.encode('utf-8')) == MAX_NAME_BYTES
+
+
+@pytest.mark.parametrize('name', ['漢' * 120 + '.mp4', '😀' * 150 + '.mp4', 'é' * 300 + '.mov', 'a' * 400])
+def test_safe_file_name_fits_every_filesystem_with_room_for_a_suffix(name):
+    out = safe_file_name(name)
+    assert len(out.encode('utf-8')) <= MAX_NAME_BYTES
+    # Room for ' (9999)' and '.part' under the 255 limit of ext4, APFS (bytes) and NTFS (UTF-16 units).
+    assert len((out + ' (9999).part').encode('utf-8')) <= 255
+    assert len((out + ' (9999).part').encode('utf-16-le')) // 2 <= 255
+    ext = '.' + name.rpartition('.')[2] if '.' in name else ''
+    assert out.endswith(ext)
+    assert out.encode('utf-8').decode('utf-8') == out  # no character split
+    assert out[:-len(ext) or None] and set(out[:-len(ext) or None]) == set(name[:-len(ext) or None])
+
+
+def test_safe_file_name_replaces_a_lone_surrogate():
+    assert safe_file_name('a\ud800b.mp4') == 'a_b.mp4'
 
 
 def test_safe_file_name_refuses_what_is_not_text():
@@ -141,3 +161,51 @@ async def test_a_path_in_the_name_lands_in_uploads_only(client, roots, tmp_path)
     assert res.status == 200
     assert (await res.json())['handle'] == 'input/simplijutsu/uploads/escape.mp4'
     assert not (tmp_path / 'escape.mp4').exists()
+
+
+async def test_a_long_cjk_name_uploads(client, roots):
+    res = await post(client, '漢' * 120 + '.mp4', b'v')
+    assert res.status == 200
+    handle = (await res.json())['handle']
+    assert handle.startswith('input/simplijutsu/uploads/漢') and handle.endswith('.mp4')
+    assert (roots.input_dir / handle.removeprefix('input/')).read_bytes() == b'v'
+    second = await post(client, '漢' * 120 + '.mp4', b'w')
+    assert second.status == 200
+    assert (await second.json())['handle'].endswith(' (1).mp4')
+
+
+@pytest.mark.parametrize('error, status, code', [
+    (OSError(errno.ENOSPC, 'No space left on device'), 500, 'write_failed'),
+    (OSError(errno.ENAMETOOLONG, 'File name too long'), 400, 'refused'),
+])
+async def test_a_disk_error_is_a_json_answer_not_a_bare_500(client, monkeypatch, error, status, code):
+    def broken(*_args):
+        raise error
+    monkeypatch.setattr(uploads, '_reserve', broken)
+    res = await post(client, 'a.mp4', b'v')
+    assert res.status == status
+    body = await res.json()
+    assert body['code'] == code and body['message']
+
+
+async def test_a_write_that_fails_midway_leaves_no_part(client, roots, monkeypatch):
+    real = uploads._reserve
+
+    def reserve(*args):
+        final, part, handle = real(*args)
+
+        class Failing:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                handle.close()
+
+            def write(self, _chunk):
+                raise OSError(errno.EIO, 'I/O error')
+        return final, part, Failing()
+    monkeypatch.setattr(uploads, '_reserve', reserve)
+    res = await post(client, 'a.mp4', b'v' * 10)
+    assert res.status == 500
+    assert (await res.json())['code'] == 'write_failed'
+    assert list(uploads_dir(roots).iterdir()) == []
