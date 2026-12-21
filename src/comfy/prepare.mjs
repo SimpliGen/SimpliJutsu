@@ -11,9 +11,6 @@ import { prepareRun, referenceClipEntry } from '@simpligen/workflow-core';
 import { runOptions } from '../shared/recipes.mjs';
 import { handleFromComfy, uploadNameOf } from './handles.mjs';
 
-/** The save nodes whose outputs land in the take's folder. */
-const SAVE_CLASSES = new Set(['SaveVideo', 'SaveImage']);
-
 /** The workflow template's file name, as GET /simplijutsu/api/workflow/<name> serves it. */
 export function workflowNameOf(video) {
   return String(video?.workflow ?? '').split('/').pop();
@@ -53,15 +50,6 @@ export function jobInputsFor(input, recipe, { ownTrack }) {
   };
 }
 
-/** A copy of the graph with every SaveVideo and SaveImage writing under `prefix`. */
-export function withOutputPrefix(graph, prefix) {
-  const out = structuredClone(graph);
-  for (const node of Object.values(out)) {
-    if (SAVE_CLASSES.has(node?.class_type) && node.inputs) node.inputs.filename_prefix = prefix;
-  }
-  return out;
-}
-
 /**
  * The take's video in a history entry: the output ComfyUI marks animated (SaveVideo
  * answers `{images: [...], animated: [true]}`), as a handle; null when there is none.
@@ -76,7 +64,8 @@ export function savedVideoOf(entry) {
 }
 
 /**
- * One pass rendered into the prompt ComfyUI takes, saving under `prefix`.
+ * One pass rendered into the prompt ComfyUI takes, saving under `prefix` (workflow-core
+ * sets it on every save node of the rendered graph).
  * @param {{presetId: string, mediaConfig: object, request: object, prompt: string,
  *          workflowJson: string, classes: Set<string>, prefix: string}} pass
  */
@@ -90,6 +79,7 @@ export async function renderPass({ presetId, mediaConfig, request, prompt, workf
     workflowJson,
     upload: ({ path }) => uploadNameOf(path),
     hasNodeClass: (name) => classes.has(name),
+    outputPrefix: prefix,
   });
-  return withOutputPrefix(run.workflow, prefix);
+  return run.workflow;
 }

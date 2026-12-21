@@ -4,7 +4,7 @@
 //   createComfyApi({ fetch: comfy.fetch, WebSocket: comfy.WebSocket, base: 'http://c' })
 //
 // What it records
-//   comfy.requests   every fetch as { method, path, headers, body } (body parsed JSON, or FormData)
+//   comfy.requests   every fetch as { method, path, headers, body } (body parsed JSON, or the raw body as sent)
 //   comfy.queued     every accepted POST /prompt as { promptId, prompt, clientId }
 //   comfy.interrupted / comfy.deleted   ids sent to POST /interrupt and POST /queue {delete}
 //   comfy.sockets    every WebSocket made, each { url, open } ; comfy.socket is the live one (or null)
@@ -17,7 +17,6 @@
 //        answer: a body (200), { status, body }, or a function (body, request) returning either
 //   comfy.texts['/simplijutsu/api/workflow/x.json'] = 'text'   answers that GET with plain text (a workflow template)
 //   comfy.refusePrompt = { error, node_errors }      the next POST /prompt answers 400 with it
-//   comfy.renameUploads = true                       /upload/image answers a collision-renamed name
 //   comfy.uploads    every POST /simplijutsu/api/upload as { name, body } (answered input/simplijutsu/uploads/<name>)
 //
 // Like the Python side, every /simplijutsu/api/ POST whose JSON body names a handle with a
@@ -38,7 +37,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 const badHandleIn = (value) => {
   if (typeof value === 'string') return /^(input|output)\//.test(value) && value.includes('\\');
   if (Array.isArray(value)) return value.some(badHandleIn);
-  if (value && typeof value === 'object' && !(value instanceof FormData)) return Object.values(value).some(badHandleIn);
+  if (value && Object.getPrototypeOf(value) === Object.prototype) return Object.values(value).some(badHandleIn);
   return false;
 };
 
@@ -46,7 +45,7 @@ export function fakeComfy() {
   const comfy = {
     requests: [], queued: [], interrupted: [], deleted: [], sockets: [],
     history: {}, texts: {}, stats: { system: { comfyui_version: '0.42.0' } }, objects: {}, queueState: { queue_running: [], queue_pending: [] },
-    scripted: new Map(), refusePrompt: null, renameUploads: false, socket: null, uploads: [],
+    scripted: new Map(), refusePrompt: null, socket: null, uploads: [],
   };
   let promptCount = 0;
 
@@ -117,11 +116,6 @@ export function fakeComfy() {
       const promptId = `prompt-${promptCount}`;
       comfy.queued.push({ promptId, prompt: body.prompt, clientId: body.client_id });
       return json({ prompt_id: promptId, number: promptCount, node_errors: {} });
-    }
-    if (method === 'POST' && route === '/upload/image') {
-      const file = body.get('image');
-      const name = comfy.renameUploads ? file.name.replace(/(\.[^.]*)?$/, ' (1)$1') : file.name;
-      return json({ name, subfolder: body.get('subfolder'), type: body.get('type') });
     }
     if (method === 'POST' && route === '/simplijutsu/api/upload') {
       const name = new URLSearchParams(path.split('?')[1] ?? '').get('name');

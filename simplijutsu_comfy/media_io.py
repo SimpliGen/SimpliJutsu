@@ -1,6 +1,6 @@
 """What the clip tools and the scene chain's media steps share: opening a clip, reading its timing, rotation and
 shape, the encoder settings, a PNG writer and the temporary name an atomic write goes through. Only PyAV calls
-that exist from 17.1 on are used, because ComfyUI ships its own PyAV.
+that exist from 17.0 on are used, because ComfyUI ships its own PyAV.
 """
 from __future__ import annotations
 

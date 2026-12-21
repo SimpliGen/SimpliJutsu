@@ -39,3 +39,16 @@ test('the banner draws a Details toggle only when it has details', () => {
   const without = server.renderToStaticMarkup(React.createElement(StageBanner, { tone: 'error', title: 'x', t }));
   assert.doesNotMatch(without, /Details/);
 });
+
+test('the background removal notice names neither host: the ComfyUI page shows it too', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  assert.doesNotMatch(noticeFor({ key: 'removeBackgroundFailed' }, t).text, /SimpliGen/);
+  const dir = new URL('../locales/', import.meta.url);
+  const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
+  assert.equal(files.length, 9);
+  for (const file of files) {
+    const text = JSON.parse(readFileSync(new URL(file, dir), 'utf8')).notice.removeBackgroundFailed;
+    assert.ok(text, file);
+    assert.doesNotMatch(text, /SimpliGen|ComfyUI/, file);
+  }
+});

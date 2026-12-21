@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { jobDataFor } from '@simpligen/workflow-core';
 import pack from '../../packs/simplijutsu-pack.json' with { type: 'json' };
 import { recipesFromPack } from '../shared/recipes.mjs';
-import { jobInputsFor, renderPass, savedVideoOf, scenePrefix, withOutputPrefix, workflowNameOf } from './prepare.mjs';
+import * as prepare from './prepare.mjs';
+import { jobInputsFor, renderPass, savedVideoOf, scenePrefix, workflowNameOf } from './prepare.mjs';
 
 const recipes = recipesFromPack(pack);
 const recipeOf = (mode) => recipes.find((r) => r.mode === mode);
@@ -63,18 +64,9 @@ test('a quality is sent only when the recipe offers qualities and one is chosen;
   assert.equal(jobInputsFor(runInput({ seed: 42 }), people, { ownTrack: null }).seed, 42);
 });
 
-test('withOutputPrefix sets every SaveVideo and SaveImage prefix on a copy', () => {
-  const graph = {
-    a: { class_type: 'SaveVideo', inputs: { video: ['x', 0], filename_prefix: 'video/old' } },
-    b: { class_type: 'SaveImage', inputs: { images: ['y', 0], filename_prefix: 'img/old' } },
-    c: { class_type: 'VHS_Other', inputs: { filename_prefix: 'keep' } },
-  };
-  const out = withOutputPrefix(graph, 'simplijutsu/take-1/scene_0');
-  assert.equal(out.a.inputs.filename_prefix, 'simplijutsu/take-1/scene_0');
-  assert.equal(out.b.inputs.filename_prefix, 'simplijutsu/take-1/scene_0');
-  assert.equal(out.c.inputs.filename_prefix, 'keep');
-  assert.equal(graph.a.inputs.filename_prefix, 'video/old');
+test('scenePrefix names where scene i of a take saves; the prefix itself is set by workflow-core (no copy here)', () => {
   assert.equal(scenePrefix('take-1', 2), 'simplijutsu/take-1/scene_2');
+  assert.equal(prepare.withOutputPrefix, undefined);
 });
 
 test('savedVideoOf reads the SaveVideo output of a history entry as a handle', () => {

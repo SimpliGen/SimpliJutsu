@@ -185,7 +185,7 @@
     "notInstalled": "このモードのモデルはまだインストールされていません。先にインストールしてから、もう一度実行してください。",
     "pluginUpdated": "SimpliJutsuが更新されたばかりです。もう一度「実行」を押してください。",
     "removeBackgroundDownloadStopped": "背景削除のダウンロードが中断されました。もう一度実行して再試行するか、「背景を削除」をオフにしてください",
-    "removeBackgroundFailed": "SimpliGen で背景を削除できませんでした。画像をそのまま使うには「背景を削除」をオフにしてください",
+    "removeBackgroundFailed": "背景を削除できませんでした。画像をそのまま使うには「背景を削除」をオフにしてください",
     "selected": "選択しました。Ctrl+Cを押してください",
     "storageFull": "SimpliJutsuのファイル領域がいっぱいです。古い結果を削除してから、もう一度お試しください。",
     "tooLarge": "このファイルは大きすぎます。もっと小さいファイルをお試しください。",

@@ -41,7 +41,7 @@ function noticeText(kind, t) {
     case 'clipRead': return t('clip.couldNotRead', 'This clip could not be read. Try an MP4 or MOV file.');
     case 'picture': return t('picture.couldNotAdd', 'This picture could not be added. Try a PNG, JPG or WebP file.');
     case 'cancelFailed': return t('run.couldNotStop', 'The run could not be stopped. Try the Queue.');
-    case 'removeBackgroundFailed': return t('notice.removeBackgroundFailed', 'SimpliGen could not remove the background. Turn off Remove background to use the picture as it is.');
+    case 'removeBackgroundFailed': return t('notice.removeBackgroundFailed', 'The background could not be removed. Turn off Remove background to use the picture as it is.');
     case 'removeBackgroundDownloadStopped': return t('notice.removeBackgroundDownloadStopped', 'The background removal download stopped. Run again to try once more, or turn off Remove background.');
     case 'busy': return t('notice.busy', 'SimpliGen is still busy with another clip action. Wait a moment, then try again.');
     case 'notInstalled': return t('notice.notInstalled', 'The models for this mode are not installed yet. Install them first, then run again.');

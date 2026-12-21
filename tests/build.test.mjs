@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FILES, buildZip, bundle } from '../scripts/build-zip.mjs';
+import { MIN_COMFYUI } from '../src/shared/versions.mjs';
 
 const here = (name) => fileURLToPath(new URL(`../${name}`, import.meta.url));
 
@@ -98,4 +99,9 @@ test('pyproject.toml carries the same version as package.json', () => {
   const pkg = JSON.parse(readFileSync(here('package.json'), 'utf8'));
   const toml = readFileSync(here('pyproject.toml'), 'utf8');
   assert.equal(/^version = "([^"]+)"/m.exec(toml)?.[1], pkg.version);
+});
+
+test('pyproject.toml asks for the same ComfyUI the page checks for (MIN_COMFYUI)', () => {
+  const toml = readFileSync(here('pyproject.toml'), 'utf8');
+  assert.equal(/^requires-comfyui = "([^"]+)"/m.exec(toml)?.[1], `>=${MIN_COMFYUI}`);
 });

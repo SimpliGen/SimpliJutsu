@@ -28,7 +28,7 @@
 - Sound format for a clip's own track and every cut sound: 16-bit PCM WAV, 32000 Hz, 2 channels (what SimpliGen sends).
 - Background removal (standalone): ComfyUI core nodes `LoadBackgroundRemovalModel` and `RemoveBackground`, model `background_removal/birefnet.safetensors` from `https://huggingface.co/Comfy-Org/BiRefNet/resolve/884af709e9b795d89dafbf97f29c8d6a2386f5c6/background_removal/birefnet.safetensors`, 444473596 bytes, sha256 `9ab37426bf4de0567af6b5d21b16151357149139362e6e8992021b8ce356a154` (MIT). Cut-outs go on grey `#EBEBEB` (235, 235, 235), as SimpliGen does.
 - Results live in `output/simplijutsu/<takeId>/`; every SaveVideo in a rendered graph gets `filename_prefix` `simplijutsu/<takeId>/scene_<i>` (single pass: `scene_0`).
-- The Python side must run on the Python and PyAV a ComfyUI ships: Python 3.10 to 3.13 and PyAV 17.1 or later (Raynold's portable ComfyUI has 3.13 and PyAV 18.1); use no PyAV API newer than 17.1.
+- The Python side must run on the Python and PyAV a ComfyUI ships: Python 3.10 to 3.13 and PyAV 17.0 or later (Raynold's portable ComfyUI has 3.13 and PyAV 18.1); use no PyAV API newer than 17.0.
 - Reference implementation for media behaviour: SimpliGen's `App/electron/services/ffmpegRunMedia.js` (in `D:\Developerment\SimpliGen`, read only). PyAV results must follow the same contract (the workflow-core README's `RunMedia` section).
 
 ## Review Focus

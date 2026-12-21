@@ -185,7 +185,7 @@
     "notInstalled": "Bu modun modelleri henüz yüklenmedi. Önce onları yükleyin, sonra yeniden çalıştırın.",
     "pluginUpdated": "SimpliJutsu az önce güncellendi. Çalıştır'a yeniden basın.",
     "removeBackgroundDownloadStopped": "Arka plan kaldırma indirmesi durdu. Tekrar denemek için yeniden çalıştırın ya da Arka planı kaldır seçeneğini kapatın.",
-    "removeBackgroundFailed": "SimpliGen arka planı kaldıramadı. Resmi olduğu gibi kullanmak için Arka planı kaldır seçeneğini kapatın.",
+    "removeBackgroundFailed": "Arka plan kaldırılamadı. Resmi olduğu gibi kullanmak için Arka planı kaldır seçeneğini kapatın.",
     "selected": "Seçildi, Ctrl+C tuşuna basın",
     "storageFull": "SimpliJutsu'nun dosya alanı dolu. Eski sonuçları silip tekrar deneyin.",
     "tooLarge": "Bu dosya çok büyük. Daha küçük bir dosya deneyin.",

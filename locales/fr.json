@@ -185,7 +185,7 @@
     "notInstalled": "Les modèles de ce mode ne sont pas encore installés. Installez-les d'abord, puis relancez.",
     "pluginUpdated": "SimpliJutsu vient d'être mis à jour. Appuyez de nouveau sur Exécuter.",
     "removeBackgroundDownloadStopped": "Le téléchargement pour la suppression de l'arrière-plan s'est arrêté. Relancez l'exécution pour réessayer, ou désactivez Supprimer l'arrière-plan.",
-    "removeBackgroundFailed": "SimpliGen n'a pas pu supprimer l'arrière-plan. Désactivez Supprimer l'arrière-plan pour utiliser l'image telle quelle.",
+    "removeBackgroundFailed": "L'arrière-plan n'a pas pu être supprimé. Désactivez Supprimer l'arrière-plan pour utiliser l'image telle quelle.",
     "selected": "Sélectionné, appuyez sur Ctrl+C",
     "storageFull": "L'espace de fichiers de SimpliJutsu est plein. Supprimez d'anciens résultats, puis réessayez.",
     "tooLarge": "Ce fichier est trop volumineux. Essayez-en un plus petit.",

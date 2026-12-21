@@ -1,6 +1,4 @@
-import { handleFromComfy } from './handles.mjs';
-
-// The page's one door to ComfyUI: its own endpoints (/prompt, /upload/image, /history ...)
+// The page's one door to ComfyUI: its own endpoints (/prompt, /history, /queue ...)
 // and our /simplijutsu/api routes. `fetch` and `WebSocket` are injected so a fake can stand in.
 
 /** An error that carries a machine code next to its message. */
@@ -65,16 +63,6 @@ export function createComfyApi({ fetch = globalThis.fetch, base = '', WebSocket 
       const node = (await getJson(`/object_info/${encodeURIComponent(className)}`))?.[className];
       if (!node) return null;
       return new Set([...Object.keys(node.input?.required ?? {}), ...Object.keys(node.input?.optional ?? {})]);
-    },
-
-    /** Upload a file under input/<subfolder>. The handle comes from ComfyUI's answer: it renames on a collision. */
-    async upload(file, subfolder = 'simplijutsu/uploads') {
-      const form = new FormData();
-      form.append('image', file, file.name);
-      form.append('subfolder', subfolder);
-      form.append('type', 'input');
-      const answer = await readJson(await call('/upload/image', { method: 'POST', body: form }), '/upload/image');
-      return handleFromComfy({ filename: answer.name, subfolder: answer.subfolder, type: answer.type });
     },
 
     /**

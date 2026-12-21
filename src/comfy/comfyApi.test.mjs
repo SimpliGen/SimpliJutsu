@@ -34,20 +34,9 @@ test('a refused prompt becomes prompt_refused with the node errors readable', as
   });
 });
 
-test('upload sends image, subfolder and type, and builds the handle from the answer', async () => {
-  const { comfy, api } = make();
-  const handle = await api.upload(new File(['x'], 'a b.mp4', { type: 'video/mp4' }));
-  assert.equal(handle, 'input/simplijutsu/uploads/a b.mp4');
-  const form = comfy.requests.at(-1).body;
-  assert.equal(form.get('subfolder'), 'simplijutsu/uploads');
-  assert.equal(form.get('type'), 'input');
-  assert.equal(form.get('image').name, 'a b.mp4');
-});
-
-test('upload trusts the answer, not the name it sent, when ComfyUI renames on a collision', async () => {
-  const { comfy, api } = make();
-  comfy.renameUploads = true;
-  assert.equal(await api.upload(new File(['x'], 'a.mp4'), 'simplijutsu/x'), 'input/simplijutsu/x/a (1).mp4');
+test('the page has no upload through ComfyUI\'s /upload/image (every upload goes through our route)', () => {
+  const { api } = make();
+  assert.equal(api.upload, undefined);
 });
 
 test('uploadFile streams the File as the raw body to our upload route, with its name and the guard header', async () => {

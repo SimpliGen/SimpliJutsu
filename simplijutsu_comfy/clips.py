@@ -3,7 +3,7 @@ the input folder and delete a take. Each takes plain paths; the routes turn hand
 
 Results that are made once (a cut, a strip) are cached by the source's size and modification time plus the ask,
 written under a temporary name in the same folder and renamed into place, so a half-written file never answers.
-Only PyAV calls that exist from 17.1 on are used, because ComfyUI ships its own PyAV.
+Only PyAV calls that exist from 17.0 on are used, because ComfyUI ships its own PyAV.
 """
 from __future__ import annotations
 

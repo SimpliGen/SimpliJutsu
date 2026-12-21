@@ -185,7 +185,7 @@
     "notInstalled": "Los modelos de este modo aún no están instalados. Instálalos primero y vuelve a ejecutar.",
     "pluginUpdated": "SimpliJutsu se acaba de actualizar. Pulsa Ejecutar de nuevo.",
     "removeBackgroundDownloadStopped": "La descarga para quitar el fondo se detuvo. Vuelve a ejecutar para intentarlo de nuevo, o desactiva Quitar el fondo.",
-    "removeBackgroundFailed": "SimpliGen no pudo quitar el fondo. Desactiva Quitar el fondo para usar la imagen tal como está.",
+    "removeBackgroundFailed": "No se pudo quitar el fondo. Desactiva Quitar el fondo para usar la imagen tal como está.",
     "selected": "Seleccionado, pulsa Ctrl+C",
     "storageFull": "El espacio de archivos de SimpliJutsu está lleno. Elimina resultados antiguos y vuelve a intentarlo.",
     "tooLarge": "Este archivo es demasiado grande. Prueba con uno más pequeño.",
