@@ -4,7 +4,7 @@ Short design. Raynold picked the direction on 2026-12-21.
 
 ## Why
 
-SimpliJutsu goes public as an open-source project in its own right. Most people will find it on GitHub, mainly ComfyUI users skimming many custom nodes. The page has to show what it does within a few seconds and look like a serious, well kept project. Today the README is text only, the repo description still says "SimJutsu" and "A SimpliGen plugin", there are no topics and no social preview.
+SimpliJutsu goes public as an open-source project in its own right. Most people will find it on GitHub, mainly ComfyUI users skimming many custom nodes. The page has to show what it does within a few seconds and look like a serious, well kept project. Today the README is text only, the repo description still carries the plugin's earlier name and "A SimpliGen plugin", there are no topics and no social preview.
 
 ## Goals
 
