@@ -28,6 +28,7 @@
 - Sound format for a clip's own track and every cut sound: 16-bit PCM WAV, 32000 Hz, 2 channels (what SimpliGen sends).
 - Background removal (standalone): ComfyUI core nodes `LoadBackgroundRemovalModel` and `RemoveBackground`, model `background_removal/birefnet.safetensors` from `https://huggingface.co/Comfy-Org/BiRefNet/resolve/884af709e9b795d89dafbf97f29c8d6a2386f5c6/background_removal/birefnet.safetensors`, 444473596 bytes, sha256 `9ab37426bf4de0567af6b5d21b16151357149139362e6e8992021b8ce356a154` (MIT). Cut-outs go on grey `#EBEBEB` (235, 235, 235), as SimpliGen does.
 - Results live in `output/simplijutsu/<takeId>/`; every SaveVideo in a rendered graph gets `filename_prefix` `simplijutsu/<takeId>/scene_<i>` (single pass: `scene_0`).
+- The Python side must run on the Python and PyAV a ComfyUI ships: Python 3.10 to 3.13 and PyAV 17.1 or later (Raynold's portable ComfyUI has 3.13 and PyAV 18.1); use no PyAV API newer than 17.1.
 - Reference implementation for media behaviour: SimpliGen's `App/electron/services/ffmpegRunMedia.js` (in `D:\Developerment\SimpliGen`, read only). PyAV results must follow the same contract (the workflow-core README's `RunMedia` section).
 
 ## Review Focus
@@ -312,7 +313,7 @@ def test_model_target_refuses_an_unnamed_folder(roots):
 - [ ] **Step 2: Run** `npm test`. Expected: FAIL.
 - [ ] **Step 3: Implement**, then `npm run build` and commit `web/`.
 - [ ] **Step 4: Run** `npm test` and `npm run test:py`. Expected: PASS.
-- [ ] **Step 5: Try it on ComfyUI** (no GPU run): link or copy the repo into the local ComfyUI's `custom_nodes` (`M:\SimpliGen\engine\ComfyUI` is SimpliGen's engine: ask Raynold which ComfyUI to use before touching it), restart ComfyUI, open `http://127.0.0.1:8188/simplijutsu`, and check the page loads, the three modes list with their readiness, a clip uploads, probes and shows its strip. A run that uses the GPU for more than 2 minutes waits for Raynold's go.
+- [ ] **Step 5: Try it on ComfyUI** (no GPU run; the controller does this step, not the implementer): Raynold's standalone ComfyUI is the portable install at `C:\ComfyUI` (ComfyUI v0.45.0, embedded Python 3.13 with PyAV 18.1, serving `http://127.0.0.1:8188`, rgthree-comfy installed, ComfyUI-KJNodes not). Link the worktree into `C:\ComfyUI\ComfyUI\custom_nodes\SimpliJutsu` with a directory junction, ask Raynold before restarting his ComfyUI, then open `http://127.0.0.1:8188/simplijutsu` and check: the page loads, the three modes list, people and things name ComfyUI-KJNodes with its link, a clip uploads, probes and shows its strip. A run that uses the GPU for more than 2 minutes waits for Raynold's go. Remove the junction afterwards unless he wants it kept.
 - [ ] **Step 6: Commit**: `feat(comfy): the standalone studio page, served by ComfyUI`.
 
 ### Task 12: README, docs and release pieces
