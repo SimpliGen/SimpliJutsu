@@ -337,5 +337,9 @@
   },
   "cloud": {
     "notAvailable": "이 사전 설정에서는 Cloud를 사용할 수 없습니다."
+  },
+  "version": {
+    "simpligenOld": "SimpliJutsu needs SimpliGen {{min}} or later. You have {{version}}. Update SimpliGen from its About page.",
+    "comfyOld": "SimpliJutsu needs ComfyUI {{min}} or later. You have {{version}}. Update ComfyUI, then restart it."
   }
 }

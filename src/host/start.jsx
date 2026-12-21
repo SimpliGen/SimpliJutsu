@@ -48,7 +48,7 @@ export async function startSimpliJutsu({ container, guides, sg = simpligen }) {
 
     const root = createRoot(container);
     root.render(
-      <SimpliJutsuPage sg={sg} host={host} slots={slots} translator={translator} guidePanel={guidePanel} ready={ready} />,
+      <SimpliJutsuPage sg={sg} host={host} slots={slots} translator={translator} guidePanel={guidePanel} ready={ready} simpligenVersion={info?.simpligenVersion} />,
     );
 
     // The page is closing: unmount first (a delete waiting for its undo is committed),

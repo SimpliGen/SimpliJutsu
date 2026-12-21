@@ -337,5 +337,9 @@
   },
   "cloud": {
     "notAvailable": "Cloud no está disponible para este preset."
+  },
+  "version": {
+    "simpligenOld": "SimpliJutsu needs SimpliGen {{min}} or later. You have {{version}}. Update SimpliGen from its About page.",
+    "comfyOld": "SimpliJutsu needs ComfyUI {{min}} or later. You have {{version}}. Update ComfyUI, then restart it."
   }
 }
