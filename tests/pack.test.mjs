@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  assemblePrompt, checkPack, parseWorkflowTemplate, injectReferenceSlots, undeclaredModelFiles, workflowFileProblems, checkPluginWorkflow, PLUGIN_NODE_CLASSES, stepsForQuality,
+  assemblePrompt, checkPack, parseWorkflowTemplate, injectReferenceSlots, undeclaredModelFiles, workflowFileProblems, checkPluginWorkflow, PLUGIN_NODE_CLASSES, stepsForQuality, PROMPT_CLEANER,
 } from '@simpligen/workflow-core';
 
 const packDir = fileURLToPath(new URL('../packs/', import.meta.url));
@@ -134,6 +134,30 @@ test('things: a few words naming the thing become the whole swap instruction', (
   assert.equal(thingsPrompt('the red car'), `Replace only the red car in <Video 1> with the thing in <Picture 1>.${KEEP_REST}`);
   assert.equal(thingsPrompt('red car'), `Replace only the red car in <Video 1> with the thing in <Picture 1>.${KEEP_REST}`);
   assert.equal(thingsPrompt("the woman's black dress."), `Replace only the woman's black dress in <Video 1> with the thing in <Picture 1>.${KEEP_REST}`);
+});
+
+test('motion: the card describes the picture and the shot itself, and the edit reads that text only once cleaned', () => {
+  const wf = JSON.parse(readFileSync(fileURLToPath(new URL('../workflows/video_simplijutsu_motion.json', import.meta.url)), 'utf8'));
+  const from = (link) => wf[link[0]];
+  const edit = wf['edit_459:474'].inputs;
+  const cleaner = from(edit.prompt);
+  assert.equal(cleaner.class_type, 'RegexReplace');
+  assert.equal(cleaner.inputs.regex_pattern, PROMPT_CLEANER.regex_pattern);
+  assert.equal(cleaner.inputs.replace, PROMPT_CLEANER.replace);
+  // Walk the joins back to every piece of text the edit reads.
+  const pieces = [];
+  const walk = (value) => {
+    if (!Array.isArray(value)) { pieces.push(value); return; }
+    const node = from(value);
+    if (node.class_type === 'StringConcatenate') { walk(node.inputs.string_a); walk(node.inputs.string_b); }
+    else if (node.class_type === 'RegexReplace') walk(node.inputs.string);
+    else pieces.push(node);
+  };
+  walk(edit.prompt);
+  const described = pieces.filter((p) => p && p.class_type === 'TextGenerate');
+  assert.deepEqual(described.map((n) => n.inputs.image), [edit['images.image_2'], edit['images.image_1']], 'the look picture, then the first frame');
+  for (const n of described) assert.deepEqual(n.inputs.clip, edit.clip, 'the encoder the edit already loads');
+  assert.ok(pieces.some((p) => typeof p === 'string' && p.includes('{{prompt}}')), 'the person\'s words reach the edit');
 });
 
 test('things: the start or end of the instruction typed by the person is not said twice', () => {

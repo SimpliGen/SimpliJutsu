@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "simplijutsu-pack",
   "name": "SimpliJutsu",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "addedAt": "2026-11-28",
   "author": "SimpliGen",
   "description": "Change what is in a video and keep how it moves: swap a person, swap a thing, or rebuild the whole scene around the same motion.",

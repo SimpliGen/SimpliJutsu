@@ -119,8 +119,8 @@
   },
   "modes": {
     "motion": {
-      "example": "A cartoon raccoon in a blue hoodie breakdancing in a basement with colourful graffiti walls",
-      "help": "Describe the finished scene in a sentence or two.",
+      "example": "a knight walks",
+      "help": "A few words are enough. The card looks at your picture and the clip itself.",
       "label": "Motion Transfer",
       "missingPicture": "Add a picture of the new look",
       "missingSentence": "Describe the finished scene",

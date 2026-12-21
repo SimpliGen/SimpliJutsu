@@ -119,8 +119,8 @@
   },
   "modes": {
     "motion": {
-      "example": "Un mapache de dibujos animados en una sudadera azul bailando breakdance en un sótano con paredes de graffiti coloridas",
-      "help": "Describe la escena terminada en una o dos oraciones.",
+      "example": "un caballero camina",
+      "help": "Bastan unas pocas palabras. La tarjeta mira tu imagen y el clip por sí misma.",
       "label": "Movimiento",
       "missingPicture": "Añade una imagen del nuevo aspecto",
       "missingSentence": "Describe la escena terminada",

@@ -1,8 +1,8 @@
 ---
 family: simplijutsu-motion
 name: Motion transfer for a video
-version: 2
-updated: 2026-11-29
+version: 3
+updated: 2026-12-22
 ---
 
 # Motion transfer prompting guide
@@ -11,19 +11,26 @@ How to rebuild a clip as a new scene that keeps its motion and camera: a new cha
 
 ## In short
 
-- Describe the finished scene in one or two sentences: who is in it, where they are, what it looks like.
-- Your picture gives the new look: a character, a place or a style. Mention what it shows in your description.
-- The clip gives the motion, the camera and the framing. You do not need to describe the movement.
+- A few words are enough: `a knight walks`, `a neon city at night`, `anime style`.
+- Your picture gives the new look: a character, a place or a style. The card looks at it and describes it for you.
+- The clip gives the motion, the camera and the framing. The card reads the shot itself; you do not need to describe the movement or the framing.
+- Say more only to change something the picture does not show, such as the place: `a knight walks through a snowy forest at dusk`.
 - Keep the description close to the clip's layout: a dance stays a dance, a street stays a street.
 - Short clips of one continuous take work best.
 
 ## How this card works
 
-The Motion Transfer card works in two steps. First it repaints the first frame of your clip into the new scene, using your picture and your description, and keeps the framing and every pose. Then LTX 2.3 makes the clip from that frame, following the depth of your clip frame by frame, so the motion and the camera stay as they were.
+The Motion Transfer card works in two steps. First it repaints the first frame of your clip into the new scene. Before it does, it looks at your picture and at that frame and writes down what the new look is and how the shot is framed, so the repaint takes only the look from your picture and keeps the framing and every pose. Your words set the scene. Then LTX 2.3 makes the clip from that frame, following the depth of your clip frame by frame, so the motion and the camera stay as they were.
 
 ## Good descriptions
 
-These come from the cases this card was chosen on:
+Short ones work, because the card describes your picture itself:
+
+- `a knight walks`
+- `a neon city at night`
+- `anime style`
+
+Longer ones change more than the picture shows. These come from the cases this card was chosen on:
 
 - `A cartoon raccoon in a blue hoodie breakdancing in a basement with colourful graffiti walls`
 - `The camera moves slowly through a narrow futuristic neon city street at night, wet reflective pavement, pink and blue neon signs, light rain`

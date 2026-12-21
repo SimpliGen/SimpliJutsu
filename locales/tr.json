@@ -119,8 +119,8 @@
   },
   "modes": {
     "motion": {
-      "example": "Mavi hoodieyle breakdans yapan bir karikatür rakunu renkli grafiti duvarları olan bir bodrumdayken",
-      "help": "Bitmiş sahneyi bir ya da iki cümleyle anlatın.",
+      "example": "bir şövalye yürüyor",
+      "help": "Birkaç kelime yeter. Kart resmine ve klibe kendisi bakar.",
       "label": "Hareket aktar",
       "missingPicture": "Yeni görünümün bir resmini ekleyin",
       "missingSentence": "Bitmiş sahneyi anlatın",

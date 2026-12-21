@@ -119,8 +119,8 @@
   },
   "modes": {
     "motion": {
-      "example": "Un procione cartone nella felpa blu che fa breakdance in un seminterrato con muri di graffiti colorati",
-      "help": "Descrivi la scena finita in una o due frasi.",
+      "example": "un cavaliere cammina",
+      "help": "Bastano poche parole. La scheda guarda da sola la tua immagine e la clip.",
       "label": "Movimento",
       "missingPicture": "Aggiungi un'immagine del nuovo aspetto",
       "missingSentence": "Descrivi la scena finita",

@@ -119,8 +119,8 @@
   },
   "modes": {
     "motion": {
-      "example": "Ein Cartoon-Waschbär in einem blauen Hoodie, der in einem Keller mit bunten Graffiti-Wänden breakdancet",
-      "help": "Beschreibe die fertige Szene in ein oder zwei Sätzen.",
+      "example": "ein Ritter geht",
+      "help": "Ein paar Wörter reichen. Die Karte sieht sich dein Bild und den Clip selbst an.",
       "label": "Bewegung",
       "missingPicture": "Füge ein Bild des neuen Aussehens hinzu",
       "missingSentence": "Beschreibe die fertige Szene",

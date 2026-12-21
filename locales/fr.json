@@ -119,8 +119,8 @@
   },
   "modes": {
     "motion": {
-      "example": "Un raton laveur de dessin animé dans un hoodie bleu dansant le breakdance dans un sous-sol avec des murs de graffiti colorés",
-      "help": "Décrivez la scène finale en une ou deux phrases.",
+      "example": "un chevalier marche",
+      "help": "Quelques mots suffisent. La carte regarde elle-même ton image et le clip.",
       "label": "Mouvement",
       "missingPicture": "Ajoutez une image du nouveau look",
       "missingSentence": "Décrivez la scène finale",

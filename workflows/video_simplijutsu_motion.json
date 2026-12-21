@@ -760,7 +760,10 @@
   },
   "edit_459:474": {
     "inputs": {
-      "prompt": "Turn <Picture 1>, the first frame of a video, into this scene, taking the new look from <Picture 2>. Keep the composition, the camera angle, the framing and every pose exactly as they are: {{prompt}}",
+      "prompt": [
+        "simplijutsu_edit_text",
+        0
+      ],
       "negative_prompt": "",
       "resolution": 0,
       "clip": [
@@ -833,6 +836,125 @@
     "class_type": "Power Lora Loader (rgthree)",
     "_meta": {
       "title": "SimpliGen User LoRAs"
+    }
+  },
+  "simplijutsu_describe_look": {
+    "inputs": {
+      "clip": [
+        "edit_459:453",
+        0
+      ],
+      "image": [
+        "edit_475",
+        0
+      ],
+      "prompt": "In one plain sentence, describe only the main character in this picture: who they are, their hair, face, clothing and colours. Leave out the background. If the picture shows no character, describe instead the place and its visual style.",
+      "max_length": 160,
+      "sampling_mode": "off",
+      "thinking": false,
+      "use_default_template": true
+    },
+    "class_type": "TextGenerate",
+    "_meta": {
+      "title": "Describe the new look"
+    }
+  },
+  "simplijutsu_describe_shot": {
+    "inputs": {
+      "clip": [
+        "edit_459:453",
+        0
+      ],
+      "image": [
+        "simplijutsu_first_frame",
+        0
+      ],
+      "prompt": "In one short sentence, say only the shot size of this video frame (close-up, medium shot or wide shot) and where each person stands in the frame. Do not describe clothing or the place.",
+      "max_length": 160,
+      "sampling_mode": "off",
+      "thinking": false,
+      "use_default_template": true
+    },
+    "class_type": "TextGenerate",
+    "_meta": {
+      "title": "Describe the shot"
+    }
+  },
+  "simplijutsu_edit_text_1": {
+    "inputs": {
+      "string_a": "Turn <Picture 1>, the first frame of a video, into this scene: {{prompt}}. The new look, from <Picture 2>: ",
+      "string_b": [
+        "simplijutsu_describe_look",
+        0
+      ],
+      "delimiter": ""
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "Edit instruction: scene and look"
+    }
+  },
+  "simplijutsu_edit_text_2": {
+    "inputs": {
+      "string_a": [
+        "simplijutsu_edit_text_1",
+        0
+      ],
+      "string_b": " Keep the shot exactly as in <Picture 1>: ",
+      "delimiter": ""
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "Edit instruction: keep the shot"
+    }
+  },
+  "simplijutsu_edit_text_3": {
+    "inputs": {
+      "string_a": [
+        "simplijutsu_edit_text_2",
+        0
+      ],
+      "string_b": [
+        "simplijutsu_describe_shot",
+        0
+      ],
+      "delimiter": ""
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "Edit instruction: the shot"
+    }
+  },
+  "simplijutsu_edit_text_4": {
+    "inputs": {
+      "string_a": [
+        "simplijutsu_edit_text_3",
+        0
+      ],
+      "string_b": " Keep the camera angle, the crop, and the size, place and pose of everyone exactly as they are. Take only the look from <Picture 2>, not its framing. Nobody is added.",
+      "delimiter": ""
+    },
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "Edit instruction: what stays"
+    }
+  },
+  "simplijutsu_edit_text": {
+    "inputs": {
+      "string": [
+        "simplijutsu_edit_text_4",
+        0
+      ],
+      "regex_pattern": "embedding\\s*:",
+      "replace": "embedding ",
+      "case_insensitive": true,
+      "multiline": false,
+      "dotall": false,
+      "count": 0
+    },
+    "class_type": "RegexReplace",
+    "_meta": {
+      "title": "Edit instruction (cleaned)"
     }
   }
 }
