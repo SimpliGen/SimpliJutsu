@@ -94,9 +94,9 @@ const input = (over = {}) => ({
   ...over,
 });
 
-const sceneOutput = (takeId, i) => ({
+const sceneOutput = (takeId, i, sep = '/') => ({
   outputs: {
-    h3_save: { images: [{ filename: `scene_${i}_00001_.mp4`, subfolder: `simplijutsu/${takeId}`, type: 'output' }], animated: [true] },
+    h3_save: { images: [{ filename: `scene_${i}_00001_.mp4`, subfolder: `simplijutsu${sep}${takeId}`, type: 'output' }], animated: [true] },
   },
 });
 const saves = (graph) => Object.values(graph).filter((n) => n.class_type === 'SaveVideo');
@@ -190,6 +190,29 @@ test('a 14 s people run with the scene guide node chains three prompts, one afte
   assert.equal(store.getRun(takeId).resultPath, `output/simplijutsu/${takeId}/chained.mp4`);
   assert.deepEqual(records.get(takeId).promptIds, ['prompt-1', 'prompt-2', 'prompt-3']);
   assert.equal(records.get(takeId).resultHandle, `output/simplijutsu/${takeId}/chained.mp4`);
+});
+
+test('a chained run on Windows, whose history subfolders have backslashes, hands forward-slash handles on and ends on the join', async () => {
+  const { comfy, store, actions } = setup({ classes: [SCENE_GUIDE_NODE_CLASS], runSeconds: 14 });
+  const { takeId } = await actions.startRun(input({ clip: { ...input().clip, seconds: 14 } }), 'local');
+  for (let i = 0; i < 3; i += 1) {
+    assert.ok(await until(() => comfy.queued.length === i + 1), `scene ${i} queued`);
+    await until(() => comfy.socket);
+    comfy.finish(comfy.queued[i].promptId, 'success', sceneOutput(takeId, i, '\\'));
+  }
+  assert.ok(await until(() => store.getRun(takeId).status === 'done'), store.getRun(takeId).error?.message);
+  const tails = mediaCalls(comfy, 'lastFrames');
+  assert.deepEqual(tails.map((r) => r.body.args[0]), [0, 1].map((i) => `output/simplijutsu/${takeId}/scene_${i}_00001_.mp4`));
+  assert.deepEqual(mediaCalls(comfy, 'join')[0].body.args[0], [0, 1, 2].map((i) => `output/simplijutsu/${takeId}/scene_${i}_00001_.mp4`));
+});
+
+test('a single-pass run on Windows ends on a forward-slash handle', async () => {
+  const { comfy, store, actions } = setup();
+  const { takeId } = await actions.startRun(input(), 'local');
+  await until(() => comfy.socket);
+  comfy.finish('prompt-1', 'success', sceneOutput(takeId, 0, '\\'));
+  assert.ok(await until(() => store.getRun(takeId).status === 'done'));
+  assert.equal(store.getRun(takeId).resultPath, `output/simplijutsu/${takeId}/scene_0_00001_.mp4`);
 });
 
 test('without the scene guide node a long run queues one prompt', async () => {

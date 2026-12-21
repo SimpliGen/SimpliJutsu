@@ -32,7 +32,7 @@ function setup({ resolution = true, offered = true, present = true } = {}) {
   const installs = createInstalls({ api, wait: async () => {} });
   const cutOuts = createComfyCutOuts({ api, watcher, objectInfo: () => api.objectInfo(), installs, clientId: 'c1' });
   /** Finish each queued prompt as it arrives, with the one SaveImage output. */
-  comfy.autoFinish = (status = 'success') => {
+  comfy.autoFinish = (status = 'success', subfolder = 'simplijutsu/cutouts') => {
     const seen = new Set();
     const timer = setInterval(() => {
       for (const q of comfy.queued) {
@@ -40,7 +40,7 @@ function setup({ resolution = true, offered = true, present = true } = {}) {
         seen.add(q.promptId);
         const save = Object.keys(q.prompt).find((id) => q.prompt[id].class_type === 'SaveImage');
         comfy.finish(q.promptId, status, {
-          outputs: { [save]: { images: [{ filename: `cut_${q.promptId}_00001_.png`, subfolder: 'simplijutsu/cutouts', type: 'output' }] } },
+          outputs: { [save]: { images: [{ filename: `cut_${q.promptId}_00001_.png`, subfolder, type: 'output' }] } },
         });
       }
     }, 5);
@@ -157,6 +157,16 @@ test('prepare cuts two pictures with two prompts and answers cut-out input handl
     // The same picture again is kept by its handle: nothing queues.
     assert.deepEqual(await cutOuts.prepare(['input/simplijutsu/uploads/c.png']), ['input/simplijutsu/cutouts/cut_2.png']);
     assert.equal(comfy.queued.length, 2);
+  } finally { stop(); }
+});
+
+test('a cut-out ComfyUI on Windows saved under a backslashed subfolder is kept by its forward-slash handle', async () => {
+  const { comfy, cutOuts } = setup();
+  const stop = comfy.autoFinish('success', 'simplijutsu\\cutouts');
+  try {
+    assert.deepEqual(await cutOuts.prepare(['input/simplijutsu/uploads/a.png']), ['input/simplijutsu/cutouts/cut_1.png']);
+    const copies = comfy.requests.filter((r) => r.path === '/simplijutsu/api/file/to-input');
+    assert.equal(copies[0].body.handle, 'output/simplijutsu/cutouts/cut_prompt-1_00001_.png');
   } finally { stop(); }
 });
 

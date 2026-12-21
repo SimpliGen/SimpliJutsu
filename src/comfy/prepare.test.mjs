@@ -89,6 +89,13 @@ test('savedVideoOf reads the SaveVideo output of a history entry as a handle', (
   assert.equal(savedVideoOf(null), null);
 });
 
+test('savedVideoOf reads a Windows history entry, whose subfolder has backslashes, as a forward-slash handle', () => {
+  const entry = {
+    outputs: { s: { images: [{ filename: 'scene_0_00001_.mp4', subfolder: 'simplijutsu\\take-1', type: 'output' }], animated: [true] } },
+  };
+  assert.equal(savedVideoOf(entry), 'output/simplijutsu/take-1/scene_0_00001_.mp4');
+});
+
 test('renderPass fills the real people workflow from input handles, leaves no placeholder, and prefixes the save', async () => {
   const preset = presetOf('people');
   const inputs = jobInputsFor(runInput(), recipeOf('people'), { ownTrack: OWN });

@@ -20,6 +20,9 @@
 //   comfy.renameUploads = true                       /upload/image answers a collision-renamed name
 //   comfy.uploads    every POST /simplijutsu/api/upload as { name, body } (answered input/simplijutsu/uploads/<name>)
 //
+// Like the Python side, every /simplijutsu/api/ POST whose JSON body names a handle with a
+// backslash answers 400 refused (Windows hands back backslashed subfolders; a handle never has one).
+//
 // Socket
 //   comfy.emit({ type, data })   a JSON frame to the live socket (lost if none is open, as in life)
 //   comfy.emitBinary()           a preview frame the client must ignore
@@ -30,6 +33,14 @@
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json' },
 });
+
+/** Whether a JSON body names a handle with a backslash anywhere inside it. */
+const badHandleIn = (value) => {
+  if (typeof value === 'string') return /^(input|output)\//.test(value) && value.includes('\\');
+  if (Array.isArray(value)) return value.some(badHandleIn);
+  if (value && typeof value === 'object' && !(value instanceof FormData)) return Object.values(value).some(badHandleIn);
+  return false;
+};
 
 export function fakeComfy() {
   const comfy = {
@@ -89,6 +100,9 @@ export function fakeComfy() {
     comfy.requests.push(request);
     const route = path.split('?')[0];
 
+    if (method === 'POST' && route.startsWith('/simplijutsu/api/') && badHandleIn(body)) {
+      return json({ code: 'refused', message: 'bad handle' }, 400);
+    }
     if (method === 'GET' && route in comfy.texts) return new Response(comfy.texts[route], { status: 200, headers: { 'Content-Type': 'text/plain' } });
 
     const scripted = comfy.scripted.get(`${method} ${route}`);

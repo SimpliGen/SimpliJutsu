@@ -37,6 +37,18 @@ test('handleFromComfy joins type, subfolder and filename', () => {
   assert.throws(() => handleFromComfy({ filename: 'a.png', subfolder: '', type: 'temp' }));
 });
 
+test('handleFromComfy turns the backslashes of a Windows subfolder into forward slashes', () => {
+  // ComfyUI on Windows answers /history with the subfolder os.path.normpath made.
+  assert.equal(
+    handleFromComfy({ filename: 'cut_00001_.png', subfolder: 'simplijutsu\\cutouts', type: 'output' }),
+    'output/simplijutsu/cutouts/cut_00001_.png',
+  );
+  assert.equal(
+    handleFromComfy({ filename: 'scene_1_00001_.mp4', subfolder: 'simplijutsu\\take-1', type: 'output' }),
+    'output/simplijutsu/take-1/scene_1_00001_.mp4',
+  );
+});
+
 test('a handle survives the round trip through viewUrlOf and handleFromComfy', () => {
   const handle = 'input/simplijutsu/uploads/a b#é.mp4';
   const q = new URL(viewUrlOf(handle), 'http://x').searchParams;

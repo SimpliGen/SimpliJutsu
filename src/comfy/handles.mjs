@@ -26,10 +26,14 @@ export function viewUrlOf(handle) {
     + `&subfolder=${encodeURIComponent(parts.subfolder)}&type=${root}`;
 }
 
-/** The handle for a file as ComfyUI names it (`/upload/image` answers, `/history` outputs). */
+/**
+ * The handle for a file as ComfyUI names it (`/history` outputs). ComfyUI on Windows
+ * answers the subfolder with backslashes (its save path goes through os.path.normpath),
+ * and a handle always has forward slashes, so they are turned here.
+ */
 export function handleFromComfy({ filename, subfolder = '', type }) {
   if (type !== 'input' && type !== 'output') throw new Error(`not a kept file type: ${type}`);
-  return [type, subfolder, filename].filter((part) => part !== '').join('/');
+  return [type, String(subfolder).replace(/\\/g, '/'), filename].filter((part) => part !== '').join('/');
 }
 
 /** The two folders of a take: where its working files go, and where its results land. */
