@@ -1,6 +1,6 @@
 # SimpliJutsu standalone on ComfyUI: design
 
-Date: 2026-12-21. Status: draft for approval.
+Date: 2026-12-21. Status: approved by Raynold, 2026-12-21.
 
 ## Intent
 
@@ -100,9 +100,7 @@ SimpliJutsu checks the version of whatever it runs on and says what to update: i
 - Hooking into SimpliGen is the extra; the README offers both options.
 - The repository stays SimpliGen/SimpliJutsu, Apache 2.0.
 
-## Open for Raynold
-
-- The Python side imports ComfyUI's code (`server`, `folder_paths`), which is GPL-3. Proposed: that folder carries its own GPL-3 licence file, everything else stays Apache 2.0, and the README says so.
+- The whole repository is Apache 2.0, the Python side included, as most ComfyUI node packs do (Raynold, 2026-12-21, after the GPL-3 question was raised: "just do Apache 2").
 
 ## Calls made in this design (check while reading)
 
