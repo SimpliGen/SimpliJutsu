@@ -3,9 +3,9 @@
 // classes its workflow uses, is new enough, and has every model file.
 
 import { recipesFromPack, studioPresetsOf } from '../shared/recipes.mjs';
+import { workflowNameOf } from './prepare.mjs';
 import { readinessOf } from './readiness.mjs';
 
-const workflowName = (video) => String(video?.workflow ?? '').split('/').pop();
 const errorOf = (e) => ({ code: e?.code ?? 'failed', message: e?.message ?? String(e) });
 
 /**
@@ -31,7 +31,7 @@ export function createComfyRecipesStore({ api, pack }) {
   };
 
   async function workflowText(preset) {
-    const name = workflowName(preset.video);
+    const name = workflowNameOf(preset.video);
     if (!workflows.has(name)) workflows.set(name, await api.getText(`/simplijutsu/api/workflow/${encodeURIComponent(name)}`));
     return workflows.get(name);
   }

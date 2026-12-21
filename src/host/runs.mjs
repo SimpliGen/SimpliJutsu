@@ -8,6 +8,7 @@
 // run sends only the preset, the files and the options (shared/recipes.mjs runOptions). A run
 // that asks for it sends its pictures cut out on light grey (cutOuts.mjs) instead.
 
+import { needsTrim } from '../shared/clipWindow.mjs';
 import { presetIdOf, runOptions } from '../shared/recipes.mjs';
 import { cancelFailed, isActiveRun, partsOf } from '../shared/runProgress.mjs';
 
@@ -15,8 +16,6 @@ import { cancelFailed, isActiveRun, partsOf } from '../shared/runProgress.mjs';
 const TERMINAL = new Set(['completed', 'failed', 'cancelled']);
 
 export const TICK_MS = 1000;
-/** A window this close to the clip's own length is the whole clip (no trim). */
-const WHOLE_CLIP_TOLERANCE_S = 0.05;
 
 /** The codes SimpliGen may report for a run that ran out of video memory; the editor's word is OOM. */
 const OUT_OF_MEMORY = new Set(['out_of_memory', 'OOM']);
@@ -334,12 +333,12 @@ export function createRunActions({
 }) {
   const recipeOf = (id) => recipes.find((r) => r.id === id) ?? null;
 
-  /** Whether the run's window is shorter than the clip (it then runs on a cut). */
-  async function needsTrim(clip) {
+  /** Whether the run's window is shorter than the clip (it then runs on a cut). A clip that will not probe is cut. */
+  async function runsOnCut(clip) {
     if (clip.start > 0) return true;
     try {
       const shape = await shapeOf(clip.path);
-      return !(clip.seconds >= Number(shape?.seconds) - WHOLE_CLIP_TOLERANCE_S);
+      return needsTrim(clip, shape?.seconds);
     } catch {
       return true;
     }
@@ -369,7 +368,7 @@ export function createRunActions({
       }
       const { clip } = input;
       let video = clip.path;
-      if (await needsTrim(clip)) {
+      if (await runsOnCut(clip)) {
         const trimmed = await sg.media.trim({ handle: clip.path, start: clip.start, seconds: clip.seconds });
         files.remember(trimmed);
         video = trimmed.handle;
