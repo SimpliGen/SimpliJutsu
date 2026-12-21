@@ -1,0 +1,48 @@
+name: Bug
+description: Something does not work the way it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you expect, and what did you see instead? Paste any message the studio showed.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Dropped a 10 s clip
+        2. Picked People
+        3. Pressed Run
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options: [People, Things, Motion, Not about one mode]
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: Where you run it
+      options: [Standalone in ComfyUI, Inside SimpliGen]
+    validations:
+      required: true
+  - type: input
+    id: comfyui
+    attributes:
+      label: ComfyUI version
+      placeholder: v0.45.0
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU and VRAM
+      placeholder: RTX 4080, 16 GB
+  - type: markdown
+    attributes:
+      value: If you attach a clip or a picture, only use people who agreed to it, or AI-made people.
