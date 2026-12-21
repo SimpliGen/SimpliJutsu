@@ -11,6 +11,7 @@
 //
 // What you script
 //   comfy.history[promptId] = entry        answers GET /history/<id> ({} while unset)
+//   comfy.objects[name] = { input: { required: {...}, optional: {...} } } also answers GET /object_info/<name>
 //   comfy.stats / comfy.objects / comfy.queueState   answers for /system_stats, /object_info, /queue
 //   comfy.script('POST /simplijutsu/api/media/cutWindow', answer)
 //        answer: a body (200), { status, body }, or a function (body, request) returning either
@@ -112,6 +113,10 @@ export function fakeComfy() {
     if (method === 'GET' && route === '/queue') return json(comfy.queueState);
     if (method === 'GET' && route === '/system_stats') return json(comfy.stats);
     if (method === 'GET' && route === '/object_info') return json(comfy.objects);
+    if (method === 'GET' && route.startsWith('/object_info/')) {
+      const name = decodeURIComponent(route.slice('/object_info/'.length));
+      return json(name in comfy.objects ? { [name]: comfy.objects[name] } : {});
+    }
     if (method === 'GET' && route.startsWith('/history/')) {
       const id = decodeURIComponent(route.slice('/history/'.length));
       return json(comfy.history[id] ? { [id]: comfy.history[id] } : {});

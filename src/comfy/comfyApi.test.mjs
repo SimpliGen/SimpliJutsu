@@ -136,3 +136,11 @@ test('getText reads {code, message} from a refused route', async () => {
   });
   await assert.rejects(api.getText('/simplijutsu/api/workflow/x'), { code: 'refused', message: 'unknown workflow' });
 });
+
+test('nodeInputs lists a node\'s required and optional inputs, or null for a node ComfyUI lacks', async () => {
+  const { comfy, api } = make();
+  comfy.objects = { RemoveBackground: { input: { required: { image: [] }, optional: { resolution: [] } } }, LoadImage: {} };
+  assert.deepEqual([...await api.nodeInputs('RemoveBackground')].sort(), ['image', 'resolution']);
+  assert.deepEqual([...await api.nodeInputs('LoadImage')], []);
+  assert.equal(await api.nodeInputs('Nope'), null);
+});

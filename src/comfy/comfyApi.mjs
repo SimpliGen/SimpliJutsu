@@ -51,6 +51,16 @@ export function createComfyApi({ fetch = globalThis.fetch, base = '', WebSocket 
       return new Set(Object.keys(await getJson('/object_info')));
     },
 
+    /**
+     * The input names a node class takes (required and optional), or null when ComfyUI has no such node.
+     * A node can gain an input between versions, so a caller asks instead of assuming.
+     */
+    async nodeInputs(className) {
+      const node = (await getJson(`/object_info/${encodeURIComponent(className)}`))?.[className];
+      if (!node) return null;
+      return new Set([...Object.keys(node.input?.required ?? {}), ...Object.keys(node.input?.optional ?? {})]);
+    },
+
     /** Upload a file under input/<subfolder>. The handle comes from ComfyUI's answer: it renames on a collision. */
     async upload(file, subfolder = 'simplijutsu/uploads') {
       const form = new FormData();
