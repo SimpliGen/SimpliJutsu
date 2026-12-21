@@ -1,6 +1,7 @@
 node_modules/
-main.js
-style.css
+# The plugin's build outputs at the root; web/ (the page ComfyUI serves) is built and committed.
+/main.js
+/style.css
 dist/
 .superpowers/
 .worktrees/

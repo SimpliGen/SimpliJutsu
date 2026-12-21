@@ -6,7 +6,7 @@
   "type": "module",
   "license": "Apache-2.0",
   "scripts": {
-    "build": "node scripts/build-zip.mjs",
+    "build": "node scripts/build-zip.mjs && node scripts/build-web.mjs",
     "test:py": "python -m pytest tests_py -q",
     "test": "node --test \"tests/*.test.mjs\" \"src/**/*.test.mjs\""
   },

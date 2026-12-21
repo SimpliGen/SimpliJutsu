@@ -26,6 +26,22 @@ test('the real bundle carries both prompting guides as text', async () => {
   assert.ok(js.includes('simpligen-install-button'), 'install button');
 });
 
+test('the ComfyUI bundle carries both prompting guides and nothing of the SimpliGen toolkit', async () => {
+  const outdir = mkdtempSync(join(tmpdir(), 'simplijutsu-comfy-page-'));
+  dirs.push(outdir);
+  await bundle({ entry: join(root, 'src/comfy/main.jsx'), outdir });
+  const js = readFileSync(join(outdir, 'main.js'), 'utf8');
+  assert.ok(js.includes('# Swap a thing prompting guide'), 'things guide');
+  assert.ok(js.includes('# Motion transfer prompting guide'), 'motion guide');
+  assert.ok(!js.includes('simpligen-install-button'), 'no install button');
+});
+
+test('the ComfyUI entry passes the guides to the ComfyUI start', () => {
+  const main = readFileSync(join(root, 'src/comfy/main.jsx'), 'utf8');
+  assert.match(main, /import \{ GUIDES \} from '\.\.\/copy\/guides\.mjs'/);
+  assert.match(main, /guides: GUIDES/);
+});
+
 test('the entry passes the guides to the host start', () => {
   const main = readFileSync(join(root, 'src/main.jsx'), 'utf8');
   assert.match(main, /import \{ GUIDES \} from '\.\/copy\/guides\.mjs'/);
