@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import os
 import re
 import shutil
 from fractions import Fraction
@@ -24,7 +25,8 @@ from .paths import ROOT_FOLDER, Refused, Roots, resolve_handle
 
 # Past this length the strip reads keyframes only: quick on a long clip, exact frames on a short one.
 _STRIP_FULL_DECODE_SECONDS = 180
-TAKE_ID = re.compile(r'^take-[a-z0-9-]{6,64}$')
+TAKE_ID = re.compile(r'take-[a-z0-9-]{6,64}')
+RUNS_FOLDER = 'runs'
 CACHE_HANDLE_DIR = 'input/simplijutsu/cache'
 _STRIP_MAX_COUNT, _STRIP_MAX_WIDTH = 64, 16384
 
@@ -283,15 +285,30 @@ def copy_to_input(path, dir) -> Path:
 
 
 def delete_take(take_id, roots: Roots) -> int:
-    if not isinstance(take_id, str) or not TAKE_ID.match(take_id):
+    """Delete a take's result folder (output/simplijutsu/<take>) and its working folder
+    (input/simplijutsu/runs/<take>: the clip's own sound, the scene windows and tails). Both are checked before either
+    is touched, so a link at one never leaves the other half deleted. Answers how many files went."""
+    if not isinstance(take_id, str) or not TAKE_ID.fullmatch(take_id):
         raise Refused('bad take id')
-    base = roots.output_dir.resolve() / ROOT_FOLDER
-    target = base / take_id
-    if not target.exists():
-        return 0
-    # A link at the take folder must never send the delete elsewhere.
-    if target.resolve().parent != base or target.is_symlink():
-        raise Refused('take folder leaves its root')
-    files = sum(1 for p in target.rglob('*') if p.is_file())
-    shutil.rmtree(target)
+    folders = [roots.output_dir.resolve() / ROOT_FOLDER, roots.input_dir.resolve() / ROOT_FOLDER / RUNS_FOLDER]
+    targets = []
+    for base in folders:
+        target = base / take_id
+        if not target.exists() and not target.is_symlink():
+            continue
+        # A link (or junction) at the take folder must never send the delete elsewhere.
+        if target.is_symlink() or _is_junction(target) or target.resolve().parent != base:
+            raise Refused('take folder leaves its root')
+        targets.append(target)
+    files = 0
+    for target in targets:
+        files += sum(1 for p in target.rglob('*') if p.is_file())
+        shutil.rmtree(target)
     return files
+
+
+def _is_junction(path: Path) -> bool:
+    # Path.is_junction is new in Python 3.12; os.path.isjunction too. Before that a junction reads as a plain folder,
+    # and the resolve() check above still catches one that points out of the root.
+    check = getattr(os.path, 'isjunction', None)
+    return bool(check and check(path))

@@ -31,7 +31,8 @@ Things worth knowing:
 - Clips of any size upload through SimpliJutsu's own streamed upload (up to 8 GB), so you do not need ComfyUI's `--max-upload-size` flag.
 - Background removal is optional. It uses ComfyUI's own RemoveBackground node and a model (BiRefNet, MIT) that the studio offers to install.
 - Long clips run as a chain of scenes when ComfyUI has the MiniMax H3 guide node. Without that node, a long clip runs as one pass. If you reload the page while a chain runs, the page loses track of it. A single-pass run is picked up again.
-- Results are saved under `output/simplijutsu/` in ComfyUI.
+- Results are saved under `output/simplijutsu/` in ComfyUI, one folder per take.
+- The studio's working files live under `input/simplijutsu/` in ComfyUI: `uploads/` (your clips and pictures), `cache/` (trimmed clips and frame strips), `cutouts/` (pictures with the background removed; ComfyUI also keeps its own copy in `output/simplijutsu/cutouts/`) and `runs/` (each take's sound and scene pieces). Deleting a take removes its folder in `output/simplijutsu/` and in `runs/`. Uploads, the cache and cut-outs are not cleaned up yet: delete them by hand when you need the space.
 - Every change the page makes carries an `X-SimpliJutsu` header, and ComfyUI's own origin check guards the routes. The page is therefore meant for the PC ComfyUI runs on. If you start ComfyUI with its own CORS or listen flags, you take on what those allow.
 
 ## Option B: Inside SimpliGen

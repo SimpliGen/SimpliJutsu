@@ -1,4 +1,5 @@
 import os
+import sys
 
 import av
 import pytest
@@ -122,7 +123,53 @@ def test_delete_take_only_that_folder(roots):
     assert clips.delete_take('take-abc123', roots) == 0
 
 
-@pytest.mark.parametrize('bad', ['../x', 'take-ab', 'take-ABC123', 'abc123', 'take-abc123/..', '', None])
+def test_delete_take_removes_its_working_files_too(roots):
+    out = roots.output_dir / 'simplijutsu' / 'take-abc123'
+    work = roots.input_dir / 'simplijutsu' / 'runs' / 'take-abc123'
+    other = roots.input_dir / 'simplijutsu' / 'runs' / 'take-other1'
+    for d in (out, work, other):
+        d.mkdir(parents=True)
+    (out / 'scene_0.mp4').write_bytes(b'x')
+    (work / 'own_sound.wav').write_bytes(b'x')
+    (work / 'ref0.mp4').write_bytes(b'x')
+    (other / 'own_sound.wav').write_bytes(b'x')
+    assert clips.delete_take('take-abc123', roots) == 3
+    assert not out.exists() and not work.exists()
+    assert (other / 'own_sound.wav').exists()
+    # A take with working files but no result folder goes too.
+    assert clips.delete_take('take-other1', roots) == 1
+    assert not other.exists()
+
+
+def _link_dir(link, target):
+    """A directory link that needs no privilege: a junction on Windows, a symlink elsewhere."""
+    if sys.platform == 'win32':
+        import _winapi
+        _winapi.CreateJunction(str(target), str(link))
+    else:
+        link.symlink_to(target, target_is_directory=True)
+
+
+@pytest.mark.parametrize('kind', ['input', 'output'])
+def test_delete_take_refuses_a_link_at_either_folder_and_deletes_nothing(roots, tmp_path, kind):
+    outside = tmp_path / 'elsewhere'
+    outside.mkdir()
+    (outside / 'keep.mp4').write_bytes(b'x')
+    out = roots.output_dir / 'simplijutsu' / 'take-abc123'
+    work = roots.input_dir / 'simplijutsu' / 'runs' / 'take-abc123'
+    real, link = (out, work) if kind == 'input' else (work, out)
+    real.mkdir(parents=True)
+    (real / 'a.mp4').write_bytes(b'x')
+    link.parent.mkdir(parents=True, exist_ok=True)
+    _link_dir(link, outside)
+    with pytest.raises(Refused):
+        clips.delete_take('take-abc123', roots)
+    assert (outside / 'keep.mp4').exists()
+    assert (real / 'a.mp4').exists()
+
+
+@pytest.mark.parametrize('bad', ['../x', 'take-ab', 'take-ABC123', 'abc123', 'take-abc123/..', '', None,
+                                 'take-abc123\n'])
 def test_delete_take_refuses_bad_ids(roots, bad):
     with pytest.raises(Refused):
         clips.delete_take(bad, roots)

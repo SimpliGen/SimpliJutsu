@@ -592,7 +592,10 @@ export function createComfyRunActions({
     /** Rejects (code CANCEL_FAILED) when ComfyUI did not stop the run. */
     cancelRun: (takeId) => runs.cancel(takeId),
 
-    /** The take's folders go (its result and working files). A take whose run still goes is left (cancel it first). */
+    /**
+     * The take's two folders go: its results (output/simplijutsu/<take>) and its working
+     * files (input/simplijutsu/runs/<take>). A take whose run still goes is left (cancel it first).
+     */
     async deleteTake(takeId) {
       if (isActiveRun(runs.getRun(takeId))) return;
       await api.api('/simplijutsu/api/take/delete', { takeId });
