@@ -2,69 +2,28 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeSceneChainPlan, resolveSceneChainConfig } from '@simpligen/workflow-core';
 import pack from '../../packs/simplijutsu-pack.json' with { type: 'json' };
-import {
-  PACK_ID, presetIdOf, passesFor, recipesFromPack, runAspect, runOptions, createRecipesStore,
-} from './recipes.mjs';
+import { PACK_ID, presetIdOf } from '../shared/recipes.mjs';
+import { createRecipesStore } from './recipes.mjs';
 import { fakeSg, settle } from './fakeSg.fixture.mjs';
 
 const presetOf = (id) => pack.presets.find((p) => p.id === id);
 
-test('a preset id is the pack id and the recipe id', () => {
-  assert.equal(PACK_ID, pack.id);
-  assert.equal(presetIdOf('simplijutsu-things'), 'simplijutsu-pack:simplijutsu-things');
+const input = (over = {}) => ({
+  mode: 'people',
+  recipeId: 'simplijutsu-people',
+  clip: { path: 'h-clip', start: 0, seconds: 7, width: 1920, height: 1080, hasAudio: true },
+  pictures: [],
+  sentence: 'a knight',
+  switches: {},
+  size: 1,
+  quality: null,
+  seed: null,
+  ...over,
 });
 
-test('the three recipes come people, things, motion, never offered in the cloud', () => {
-  const recipes = recipesFromPack(pack);
-  assert.deepEqual(recipes.map((r) => r.mode), ['people', 'things', 'motion']);
-  assert.deepEqual(recipes.map((r) => r.id), ['simplijutsu-people', 'simplijutsu-things', 'simplijutsu-motion']);
-  for (const r of recipes) {
-    assert.equal(r.cloud, false);
-    assert.equal(r.ready, false);
-    assert.equal(r.checking, true, 'a preset with no readiness answer is still being checked');
-  }
-});
-
-test('a recipe reads the preset: range, slots, sizes, credit, qualities, sound', () => {
-  const [people, things, motion] = recipesFromPack(pack);
-  const video = presetOf('simplijutsu-people').video;
-  assert.equal(people.name, presetOf('simplijutsu-people').name);
-  assert.deepEqual(people.range, { min: video.duration.min, max: video.duration.max });
-  assert.equal(people.slots, video.acceptsReferenceImages.max);
-  assert.deepEqual(people.sizes.map((s) => s.label), video.resolutionOptions.map((o) => o.label));
-  assert.deepEqual(people.sizes.map((s) => s.index), video.resolutionOptions.map((_, i) => i));
-  assert.deepEqual(people.sizes[0].aspects, Object.keys(video.resolutionOptions[0].aspects));
-  assert.equal(people.defaultSize, video.defaultResolutionTier);
-  assert.equal(people.credit, video.simplijutsu.credit);
-  assert.equal(people.credit, 'MiniMax H3');
-  assert.equal(motion.credit, null);
-  assert.equal(people.qualities, null);
-  assert.equal(people.sound, 'kept');
-  assert.equal(things.sound, 'kept');
-  assert.equal(motion.sound, 'new');
-});
-
-test('qualities are the preset video block\'s qualities when it has some', () => {
-  const qualities = [{ id: 'draft', steps: 4 }, { id: 'final', steps: 8, default: true }];
-  const withQualities = {
-    ...pack,
-    presets: pack.presets.map((p) => (p.id === 'simplijutsu-things' ? { ...p, video: { ...p.video, qualities } } : p)),
-  };
-  const things = recipesFromPack(withQualities).find((r) => r.mode === 'things');
-  assert.deepEqual(things.qualities, qualities);
-});
-
-test('passesFor counts the scene chain plan the render splits the clip by', () => {
-  const [people, , motion] = recipesFromPack(pack);
-  const chain = resolveSceneChainConfig(presetOf('simplijutsu-people').video, 'video');
-  for (const seconds of [4, 5, 6, 12, 30]) {
-    assert.equal(people.passesFor(seconds), computeSceneChainPlan({ durationSeconds: seconds, config: chain }).scenes.length);
-  }
-  assert.equal(people.passesFor(12), 2);
-  assert.equal(people.passesFor(30), 6);
-  assert.equal(motion.passesFor(10), 1);
-  assert.equal(passesFor(presetOf('simplijutsu-people').video, 0), 1);
-});
+const motionId = 'simplijutsu-pack:simplijutsu-motion';
+const motionOf = (store) => store.getSnapshot().recipes.find((r) => r.mode === 'motion');
+const view = (busy, actions, label = '') => ({ id: motionId, mediaType: 'video', view: { label, detail: '', progress: null, busy, actions } });
 
 test('ready mirrors the preset readiness SimpliGen reports', async () => {
   const sg = fakeSg({ 'presets.readiness': ({ presetId }) => ({ ready: presetId === 'simplijutsu-pack:simplijutsu-things', missing: [] }) });
@@ -156,33 +115,6 @@ test('the first subscriber starts the load and watches the presets', async () =>
   unsubscribe();
 });
 
-const input = (over = {}) => ({
-  mode: 'people',
-  recipeId: 'simplijutsu-people',
-  clip: { path: 'h-clip', start: 0, seconds: 7, width: 1920, height: 1080, hasAudio: true },
-  pictures: [],
-  sentence: 'a knight',
-  switches: {},
-  size: 1,
-  quality: null,
-  seed: null,
-  ...over,
-});
-
-test('runAspect is the chosen size\'s offered ratio nearest the clip, else 16:9', () => {
-  const [people] = recipesFromPack(pack);
-  assert.equal(runAspect(input(), people), '16:9');
-  assert.equal(runAspect(input({ clip: { ...input().clip, width: 1080, height: 1920 } }), people), '9:16');
-  assert.equal(runAspect(input({ clip: { ...input().clip, width: 2560, height: 1080 } }), people), '21:9');
-  assert.equal(runAspect(input({ size: 99 }), people), '16:9');
-});
-
-test('runOptions carry the size label, the ratio and the run seconds', () => {
-  const [people] = recipesFromPack(pack);
-  assert.deepEqual(runOptions(input(), people), { resolution: '544p', aspectRatio: '16:9', durationSeconds: 7 });
-  assert.deepEqual(runOptions(input({ seed: 42 }), people), { resolution: '544p', aspectRatio: '16:9', durationSeconds: 7, seed: 42 });
-});
-
 test('the presets are unwatched when the last listener leaves, and on dispose', async () => {
   const sg = fakeSg({ 'presets.readiness': { ready: false, missing: [] } });
   const store = createRecipesStore({ sg, pack });
@@ -227,10 +159,6 @@ test('a listener that comes back reads readiness again, so an install finished m
 });
 
 // ---- final fix wave: readiness answers out of order ----
-
-const motionId = 'simplijutsu-pack:simplijutsu-motion';
-const motionOf = (store) => store.getSnapshot().recipes.find((r) => r.mode === 'motion');
-const view = (busy, actions, label = '') => ({ id: motionId, mediaType: 'video', view: { label, detail: '', progress: null, busy, actions } });
 
 test('an older readiness answer that resolves after a newer one is dropped', async () => {
   // Each motion readiness call waits for the test to answer it.

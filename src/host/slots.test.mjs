@@ -6,7 +6,7 @@ import { assertSlots } from '../editor/hostContract.mjs';
 import { createTranslator } from '../copy/translator.mjs';
 import { BUNDLES } from '../copy/locales.mjs';
 import { createSimpliGenHost } from './createSimpliGenHost.mjs';
-import { recipesFromPack } from './recipes.mjs';
+import { recipesFromPack } from '../shared/recipes.mjs';
 import { fakeSg, settle } from './fakeSg.fixture.mjs';
 import { importJsx } from '../../tests/support/importJsx.mjs';
 

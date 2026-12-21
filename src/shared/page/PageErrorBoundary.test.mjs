@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import server from 'react-dom/server';
-import { importJsx } from '../../tests/support/importJsx.mjs';
+import { importJsx } from '../../../tests/support/importJsx.mjs';
 
-const { default: PageErrorBoundary } = await importJsx('src/host/PageErrorBoundary.jsx');
+const { default: PageErrorBoundary } = await importJsx('src/shared/page/PageErrorBoundary.jsx');
 
 const t = (key, fallback) => fallback;
 

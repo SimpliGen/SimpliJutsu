@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import pack from '../../packs/simplijutsu-pack.json' with { type: 'json' };
 import { estimateFor, estimateKey, createEstimateStore } from './estimate.mjs';
-import { recipesFromPack } from './recipes.mjs';
+import { recipesFromPack } from '../shared/recipes.mjs';
 import { fakeSg, settle } from './fakeSg.fixture.mjs';
 
 const [people] = recipesFromPack(pack);

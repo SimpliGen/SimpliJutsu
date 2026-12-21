@@ -1,9 +1,9 @@
 // How long a run will take, as SimpliGen measures it on this PC (presets.estimate),
-// asked with the same options the run sends (recipes.mjs runOptions). SimpliGen
+// asked with the same options the run sends (shared/recipes.mjs runOptions). SimpliGen
 // does not name the card, so `gpuLabel` is empty. The answers are held per key in a
 // small store for useSyncExternalStore.
 
-import { presetIdOf, runOptions } from './recipes.mjs';
+import { presetIdOf, runOptions } from '../shared/recipes.mjs';
 
 /**
  * The estimate of one run, or null when there is none (no input, no recipe, no

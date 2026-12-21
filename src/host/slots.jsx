@@ -14,7 +14,7 @@ import React from 'react';
 import { Cpu, Users } from 'lucide-react';
 import Button from '../editor/components/Button.jsx';
 import { MODES } from '../editor/model/modes.mjs';
-import { presetIdOf } from './recipes.mjs';
+import { presetIdOf } from '../shared/recipes.mjs';
 import { INSTALL_WATCH_START, installAnnouncement } from './installAnnounce.mjs';
 import './slots.css';
 

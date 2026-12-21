@@ -1,5 +1,5 @@
 /* SimpliGen's design tokens (its tokens-v2.css), as this page's defaults. The host writes its
-   own theme over them on the root element (host/pageWiring applyTheme), so a newer SimpliGen
+   own theme over them on the root element (shared/page/pageParts applyTheme), so a newer SimpliGen
    wins; SimpliGen 1.99.0 hands over colours only, and without these the type scale would fall
    to the browser's 16px. tests/tokens.test.mjs keeps every token the page uses here. */
 :root {

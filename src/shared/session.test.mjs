@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSession, SESSION_KEY } from './session.mjs';
-import { fakeSg } from './fakeSg.fixture.mjs';
+import { fakeSg } from '../host/fakeSg.fixture.mjs';
 
 const fakeTimeouts = () => {
   const pending = new Map();

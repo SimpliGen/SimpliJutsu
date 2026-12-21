@@ -1,5 +1,5 @@
 import React from 'react';
-import { FATAL_FALLBACK } from './pageWiring.mjs';
+import { FATAL_FALLBACK } from './pageParts.mjs';
 
 /**
  * Catches an error while the studio renders: shows one plain line instead of a blank

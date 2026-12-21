@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import pack from '../../packs/simplijutsu-pack.json' with { type: 'json' };
-import { jobToRunState, partsOf, createRunStore, createRunActions } from './runs.mjs';
-import { recipesFromPack } from './recipes.mjs';
+import { jobToRunState, createRunStore, createRunActions } from './runs.mjs';
+import { recipesFromPack } from '../shared/recipes.mjs';
 import { createFileCache } from './clips.mjs';
 import { createCutOuts } from './cutOuts.mjs';
 import { fakeSg, settle, toolkitError } from './fakeSg.fixture.mjs';
@@ -11,16 +11,6 @@ const job = (over = {}) => ({
   jobId: 'j1', status: 'running', backend: 'local', mediaType: 'video', presetId: 'simplijutsu-pack:simplijutsu-people',
   projectId: null, createdAt: '2026-12-15T10:00:00.000Z', completedAt: null, localEngine: null, loop: null,
   error: null, results: [], ...over,
-});
-
-test('the parts of a chained run follow the overall percent', () => {
-  assert.deepEqual(partsOf(50, 3), { pass: 2, chunkProgress: 50 });
-  assert.deepEqual(partsOf(100, 3), { pass: 3, chunkProgress: 100 });
-  assert.deepEqual(partsOf(0, 3), { pass: 1, chunkProgress: 0 });
-  assert.deepEqual(partsOf(40, 1), { pass: 1, chunkProgress: 40 });
-  const near = partsOf(100 / 3, 3);
-  assert.equal(near.pass, 2);
-  assert.ok(Math.abs(near.chunkProgress) < 1e-9);
 });
 
 test('a running job reads as running, with its part and its progress within the part', () => {

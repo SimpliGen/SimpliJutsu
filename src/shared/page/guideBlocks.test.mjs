@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import React from 'react';
 import server from 'react-dom/server';
 import { guideBlocks, inlineParts } from './guideBlocks.mjs';
-import { importJsx } from '../../tests/support/importJsx.mjs';
+import { importJsx } from '../../../tests/support/importJsx.mjs';
 
-const { default: GuidePanel } = await importJsx('src/host/GuidePanel.jsx');
+const { default: GuidePanel } = await importJsx('src/shared/page/GuidePanel.jsx');
 
 test('inline code is its own part', () => {
   assert.deepEqual(inlineParts('Call it `<Picture 1>` here'), [
@@ -30,7 +30,7 @@ test('front matter goes; headings, paragraphs and lists stay', () => {
 
 test('the shipped guides read without front matter', () => {
   for (const name of ['things', 'motion']) {
-    const blocks = guideBlocks(readFileSync(new URL(`../../guides/${name}.md`, import.meta.url), 'utf8'));
+    const blocks = guideBlocks(readFileSync(new URL(`../../../guides/${name}.md`, import.meta.url), 'utf8'));
     assert.equal(blocks[0].type, 'h1', name);
     assert.ok(!JSON.stringify(blocks).includes('family:'), name);
   }

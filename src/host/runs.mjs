@@ -5,40 +5,18 @@
 // saved from SimpliGen's Gallery: a plugin page cannot download a file.
 //
 // SimpliGen renders the workflow, the prompt switches and the quality itself, so a
-// run sends only the preset, the files and the options (recipes.mjs runOptions). A run
+// run sends only the preset, the files and the options (shared/recipes.mjs runOptions). A run
 // that asks for it sends its pictures cut out on light grey (cutOuts.mjs) instead.
 
-import { presetIdOf, runOptions } from './recipes.mjs';
+import { presetIdOf, runOptions } from '../shared/recipes.mjs';
+import { cancelFailed, isActiveRun, partsOf } from '../shared/runProgress.mjs';
 
 /** The job statuses a run cannot leave. */
 const TERMINAL = new Set(['completed', 'failed', 'cancelled']);
-/** The RunState statuses that still change. */
-const ACTIVE = new Set(['queued', 'running']);
 
 export const TICK_MS = 1000;
 /** A window this close to the clip's own length is the whole clip (no trim). */
 const WHOLE_CLIP_TOLERANCE_S = 0.05;
-
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-
-/** A run that is still in the queue or on the GPU. */
-export function isActiveRun(run) {
-  return Boolean(run && ACTIVE.has(run.status));
-}
-
-/**
- * The part a chained run is on, and how far into it. SimpliGen reports one percent
- * for the whole run, `((i + within / 100) / total) * 100` for part i of total.
- * @param {number} percent  0..100
- * @param {number} passes
- * @returns {{pass: number, chunkProgress: number}}
- */
-export function partsOf(percent, passes) {
-  const total = Number.isFinite(passes) && passes >= 1 ? Math.round(passes) : 1;
-  const done = (clamp(percent, 0, 100) * total) / 100;
-  const pass = Math.min(total, Math.floor(done) + 1);
-  return { pass, chunkProgress: clamp((done - (pass - 1)) * 100, 0, 100) };
-}
 
 /** The codes SimpliGen may report for a run that ran out of video memory; the editor's word is OOM. */
 const OUT_OF_MEMORY = new Set(['out_of_memory', 'OOM']);
@@ -104,14 +82,6 @@ function lostState(prev) {
     error: null,
     cancellable: false,
   };
-}
-
-/** The error cancelRun rejects with when SimpliGen did not stop the run. */
-export function cancelFailed(cause) {
-  const err = new Error('The run could not be stopped');
-  err.code = 'CANCEL_FAILED';
-  if (cause !== undefined) err.cause = cause;
-  return err;
 }
 
 /**

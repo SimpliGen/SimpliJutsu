@@ -7,11 +7,12 @@
 
 import React from 'react';
 import { HOST_CONTRACT_VERSION } from '../editor/hostContract.mjs';
-import { createRecipesStore, recipesFromPack } from './recipes.mjs';
+import { recipesFromPack } from '../shared/recipes.mjs';
+import { createRecipesStore } from './recipes.mjs';
 import { createFileCache, createClipActions } from './clips.mjs';
 import { createRunStore, createRunActions } from './runs.mjs';
 import { createEstimateStore, estimateKey } from './estimate.mjs';
-import { createSession } from './session.mjs';
+import { createSession } from '../shared/session.mjs';
 import { createIncomingClip } from './incomingClip.mjs';
 import { createCutOuts } from './cutOuts.mjs';
 

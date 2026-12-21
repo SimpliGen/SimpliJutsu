@@ -9,9 +9,10 @@ import pack from '../../packs/simplijutsu-pack.json' with { type: 'json' };
 import { BUNDLES } from '../copy/locales.mjs';
 import { createTranslator } from '../copy/translator.mjs';
 import { createSimpliGenHost } from './createSimpliGenHost.mjs';
-import { SESSION_KEY } from './session.mjs';
+import { SESSION_KEY } from '../shared/session.mjs';
 import { createSlots } from './slots.jsx';
-import { applyTheme, closePage, createGuidePanel, dropRefusedToast, readyOnce, showFatal } from './pageWiring.mjs';
+import { dropRefusedToast, readyOnce } from './pageWiring.mjs';
+import { applyTheme, closePage, createGuidePanel, showFatal } from '../shared/page/pageParts.mjs';
 import SimpliJutsuPage from './SimpliJutsuPage.jsx';
 
 /**
