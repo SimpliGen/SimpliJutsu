@@ -42,7 +42,7 @@ const chainPlan = (seconds) => computeSceneChainPlan({ durationSeconds: seconds,
 const TAKE_ID = /^take-[a-z0-9]+-[a-z0-9]{6}$/;
 
 /** A ComfyUI with the pack's workflows, our clip and media routes, and the node classes given. */
-function setup({ classes = [], silent = false, clipSeconds = 20, storage = memoryStorage(), runSeconds = 5 } = {}) {
+function setup({ classes = [], silent = false, clipSeconds = 20, storage = memoryStorage(), runSeconds = 5, wrapFetch = null } = {}) {
   const comfy = fakeComfy();
   comfy.objects = Object.fromEntries(classes.map((c) => [c, {}]));
   for (const preset of pack.presets) {
@@ -62,7 +62,7 @@ function setup({ classes = [], silent = false, clipSeconds = 20, storage = memor
   comfy.script('POST /simplijutsu/api/media/lastFrames', (body) => ({ result: `${body.dir}/${body.args[2]}.mp4` }));
   comfy.script('POST /simplijutsu/api/media/join', (body) => ({ result: `${body.dir}/${body.args[2]}.mp4` }));
   comfy.script('POST /simplijutsu/api/take/delete', { deleted: 3 });
-  const api = createComfyApi({ fetch: comfy.fetch, WebSocket: comfy.WebSocket });
+  const api = createComfyApi({ fetch: wrapFetch ? wrapFetch(comfy) : comfy.fetch, WebSocket: comfy.WebSocket });
   const watcher = createPromptWatcher({ api, clientId: 'page-1', wait: async () => {} });
   const records = createRunRecords({ storage });
   const timers = fakeTimers();
@@ -292,6 +292,54 @@ test('a cancel that lands as a scene finishes stops the chain before the next sc
   comfy.finish('prompt-1', 'success', sceneOutput(takeId, 0));
   assert.ok(await until(() => store.getRun(takeId).status === 'cancelled'));
   await until(() => false, 30);
+  assert.equal(comfy.queued.length, 1);
+});
+
+test('a cancel accepted while a scene is being queued holds, even when the retry to stop that scene is refused', async () => {
+  const held = {};
+  const s = setup({
+    classes: [SCENE_GUIDE_NODE_CLASS],
+    runSeconds: 14,
+    // The user cancels while the second scene's POST /prompt is on its way, and ComfyUI
+    // then refuses the /queue read the retry makes.
+    wrapFetch: (comfy) => async (url, init) => {
+      const res = await comfy.fetch(url, init);
+      if (String(url).endsWith('/prompt') && comfy.queued.length === 2 && !held.cancel) {
+        comfy.script('GET /queue', { status: 500, body: { error: 'busy' } });
+        held.cancel = held.actions.cancelRun(held.takeId);
+      }
+      return res;
+    },
+  });
+  held.actions = s.actions;
+  const { comfy, store, actions } = s;
+  const started = actions.startRun(input({ clip: { ...input().clip, seconds: 14 } }), 'local');
+  held.takeId = (await started).takeId;
+  const { takeId } = held;
+  await until(() => comfy.socket);
+  comfy.finish('prompt-1', 'success', sceneOutput(takeId, 0));
+  assert.ok(await until(() => comfy.queued.length === 2));
+  await held.cancel; // accepted: the user was told it worked
+  await until(() => false, 50);
+  assert.equal(store.isCancelling(takeId), true);
+  comfy.finish('prompt-2', 'success', sceneOutput(takeId, 1));
+  assert.ok(await until(() => store.getRun(takeId).status === 'cancelled'));
+  await until(() => false, 30);
+  assert.equal(comfy.queued.length, 2);
+  assert.equal(mediaCalls(comfy, 'join').length, 0);
+});
+
+test('a cancel ComfyUI refuses leaves an earlier accepted cancel in force', async () => {
+  const { comfy, store, actions } = setup({ classes: [SCENE_GUIDE_NODE_CLASS], runSeconds: 14 });
+  const { takeId } = await actions.startRun(input({ clip: { ...input().clip, seconds: 14 } }), 'local');
+  await until(() => comfy.socket);
+  await actions.cancelRun(takeId); // nothing queued or running to stop: accepted, the chain is told
+  comfy.queueState = { queue_running: [[1, 'prompt-1', {}, {}, []]], queue_pending: [] };
+  comfy.script('POST /interrupt', { status: 500, body: { error: 'no' } });
+  await assert.rejects(actions.cancelRun(takeId), (err) => err.code === 'CANCEL_FAILED');
+  assert.equal(store.isCancelling(takeId), true);
+  comfy.finish('prompt-1', 'success', sceneOutput(takeId, 0));
+  assert.ok(await until(() => store.getRun(takeId).status === 'cancelled'));
   assert.equal(comfy.queued.length, 1);
 });
 

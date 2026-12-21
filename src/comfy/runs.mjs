@@ -224,6 +224,19 @@ export function createComfyRunStore({
     return (await api.history(promptId)) ? 'history' : null;
   }
 
+  /** Take the prompt the run waits on out of the queue, or interrupt it. Nothing current: nothing to do. */
+  async function stopCurrent(entry) {
+    const promptId = entry.current;
+    if (!promptId) return;
+    const queue = await api.queue();
+    if (listed(queue?.queue_pending, promptId)) {
+      await api.deleteQueued([promptId]);
+      entry.abort?.(cancelledError());
+    } else if (listed(queue?.queue_running, promptId)) {
+      await api.interrupt(promptId);
+    }
+  }
+
   const store = {
     getRun: runOf,
     subscribe(fn) {
@@ -291,24 +304,18 @@ export function createComfyRunStore({
      * Stop the run. A prompt waiting in the queue is deleted from it (it then never
      * ends on its own, so its wait is ended here), a running one is interrupted (its
      * interrupt ends it). Between a chain's scenes nothing is queued: the chain is told,
-     * and queues no later scene. Rejects CANCEL_FAILED when ComfyUI refused.
+     * and queues no later scene. Rejects CANCEL_FAILED when ComfyUI refused. A cancel
+     * once accepted stays in force: a later refused one never takes it back.
      */
     async cancel(takeId) {
       const entry = entries.get(takeId);
       if (!entry || !isActiveRun(entry.state)) return;
+      const wasCancelling = entry.cancelling;
       entry.cancelling = true;
-      const promptId = entry.current;
-      if (!promptId) return;
       try {
-        const queue = await api.queue();
-        if (listed(queue?.queue_pending, promptId)) {
-          await api.deleteQueued([promptId]);
-          entry.abort?.(cancelledError());
-        } else if (listed(queue?.queue_running, promptId)) {
-          await api.interrupt(promptId);
-        }
+        await stopCurrent(entry);
       } catch (err) {
-        entry.cancelling = false;
+        entry.cancelling = wasCancelling;
         throw cancelFailed(err);
       }
     },
@@ -349,6 +356,19 @@ export function createComfyRunStore({
       if (index > 0 && entry.state.status === 'running') setState(entry, { ...entry.state, pass: index + 1, chunkProgress: 0 });
       followPrompt(entry, promptId, index);
       remember(takeId, entry);
+    },
+
+    /**
+     * A cancel accepted while the prompt was being queued found nothing to stop: stop
+     * it now. Best effort, and the accepted cancel stays whatever ComfyUI answers, so
+     * the chain still queues no later scene.
+     */
+    async stopAfterCancel(takeId) {
+      const entry = entries.get(takeId);
+      if (!entry?.cancelling || !isActiveRun(entry.state)) return;
+      try {
+        await stopCurrent(entry);
+      } catch { /* the scene runs on; the chain stops after it */ }
     },
 
     /** Whether a cancel was asked for (a chain then queues no later scene). */
@@ -509,7 +529,7 @@ export function createComfyRunActions({
       }
       runs.queued(takeId, promptId, index);
       // A cancel that came while the prompt was being queued found nothing to stop.
-      if (runs.isCancelling(takeId)) runs.cancel(takeId).catch(() => {});
+      if (runs.isCancelling(takeId)) runs.stopAfterCancel(takeId);
       const history = await runs.outcome(takeId, promptId);
       const handle = savedVideoOf(history);
       if (!handle) throw coded('no_output', `ComfyUI finished scene ${index + 1} but saved no video`);
