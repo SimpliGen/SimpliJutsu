@@ -93,3 +93,9 @@ test('every workflow a pack names is a file at that path from the plugin root, a
     assert.ok(FILES.includes(ref), `${ref} is not in the zip`);
   }
 });
+
+test('pyproject.toml carries the same version as package.json', () => {
+  const pkg = JSON.parse(readFileSync(here('package.json'), 'utf8'));
+  const toml = readFileSync(here('pyproject.toml'), 'utf8');
+  assert.equal(/^version = "([^"]+)"/m.exec(toml)?.[1], pkg.version);
+});

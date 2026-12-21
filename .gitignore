@@ -4,3 +4,7 @@ style.css
 dist/
 .superpowers/
 .worktrees/
+
+__pycache__/
+.pytest_cache/
+*.pyc

@@ -1,0 +1,22 @@
+[project]
+name = "simplijutsu"
+version = "0.1.0"
+description = "SimpliJutsu: swap the people, things or motion in a clip, on your own PC. Serves its studio page inside ComfyUI."
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/SimpliGen/SimpliJutsu"
+
+[tool.comfy]
+PublisherId = "simpligen"
+DisplayName = "SimpliJutsu"
+Icon = "https://raw.githubusercontent.com/SimpliGen/SimpliJutsu/main/icon.png"
+requires-comfyui = ">=0.42.0"
+
+[tool.pytest.ini_options]
+# The repo root is itself the ComfyUI package, so import the tests by file path, not as part of it.
+addopts = "--import-mode=importlib"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
