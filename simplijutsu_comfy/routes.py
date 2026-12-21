@@ -131,7 +131,8 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
         files = catalog.preset_files(catalog.load_pack(deps.repo), request.match_info['preset_id'])
         if files is None:
             raise refuse(404, 'not_found', 'not found')
-        rows = [{'folder': f.folder, 'filename': f.filename, 'bytes': f.bytes, 'present': _present(deps.roots, f)}
+        # The url is the pack's own, so the page can tell a file it can install from one it cannot.
+        rows = [{'folder': f.folder, 'filename': f.filename, 'url': f.url, 'bytes': f.bytes, 'present': _present(deps.roots, f)}
                 for f in files]
         return web.json_response({'files': rows, 'ready': all(r['present'] for r in rows)})
 

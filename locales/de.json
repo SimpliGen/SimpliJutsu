@@ -341,5 +341,20 @@
   "version": {
     "simpligenOld": "SimpliJutsu needs SimpliGen {{min}} or later. You have {{version}}. Update SimpliGen from its About page.",
     "comfyOld": "SimpliJutsu needs ComfyUI {{min}} or later. You have {{version}}. Update ComfyUI, then restart it."
+  },
+  "comfy": {
+    "updateOld": "Update ComfyUI to {{min}} or later, then restart it.",
+    "updateMissing": "This ComfyUI does not have these nodes: {{classes}}. Update ComfyUI, then restart it.",
+    "packNeeded": "Node pack needed:",
+    "packHint": "Add it with ComfyUI Manager or from its page, then restart ComfyUI.",
+    "install": "Install, {{size}}",
+    "installNoSize": "Install",
+    "installingFile": "Installing file {{n}} of {{count}}",
+    "installingPercent": "Installing file {{n}} of {{count}}, {{percent}}%",
+    "cancel": "Cancel",
+    "installError": "The install stopped: {{message}}",
+    "tryAgain": "Try again",
+    "byHand": "Some models cannot be downloaded from here. Put them in ComfyUI's models folder by hand: {{names}}.",
+    "checkFailed": "SimpliJutsu could not check this recipe in ComfyUI."
   }
 }

@@ -120,3 +120,19 @@ test('api reads {code, message} from a JSON error body of our own routes', async
   });
   await assert.rejects(api.api('/simplijutsu/api/clip/probe', {}), { code: 'refused', message: 'bad handle' });
 });
+
+test('get answers JSON from one of our routes and getText answers its text', async () => {
+  const comfy = fakeComfy();
+  comfy.script('GET /simplijutsu/api/pack', { presets: [] });
+  comfy.texts['/simplijutsu/api/workflow/a.json'] = '{"a": "{{x}}"}';
+  const api = createComfyApi({ fetch: comfy.fetch, WebSocket: comfy.WebSocket });
+  assert.deepEqual(await api.get('/simplijutsu/api/pack'), { presets: [] });
+  assert.equal(await api.getText('/simplijutsu/api/workflow/a.json'), '{"a": "{{x}}"}');
+});
+
+test('getText reads {code, message} from a refused route', async () => {
+  const api = createComfyApi({
+    fetch: async () => new Response(JSON.stringify({ code: 'refused', message: 'unknown workflow' }), { status: 400 }),
+  });
+  await assert.rejects(api.getText('/simplijutsu/api/workflow/x'), { code: 'refused', message: 'unknown workflow' });
+});

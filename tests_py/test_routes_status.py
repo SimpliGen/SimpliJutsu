@@ -33,7 +33,7 @@ async def test_models_empty_dir_is_not_ready(client, repo):
     assert body['ready'] is False
     assert len(body['files']) == len(people_files(repo))
     assert all(f['present'] is False for f in body['files'])
-    assert set(body['files'][0]) == {'folder', 'filename', 'bytes', 'present'}
+    assert set(body['files'][0]) == {'folder', 'filename', 'url', 'bytes', 'present'}
 
 
 async def test_models_all_present_is_ready(client, repo, model_root):
@@ -60,7 +60,7 @@ async def test_models_one_missing_is_not_ready(client, repo, model_root):
 async def test_models_for_background_removal(client):
     body = await (await client.get('/simplijutsu/api/models/background-removal')).json()
     assert body['files'] == [{'folder': 'background_removal', 'filename': BACKGROUND_REMOVAL.filename,
-                              'bytes': BACKGROUND_REMOVAL.bytes, 'present': False}]
+                              'url': BACKGROUND_REMOVAL.url, 'bytes': BACKGROUND_REMOVAL.bytes, 'present': False}]
 
 
 async def test_models_unknown_preset_is_404(client):

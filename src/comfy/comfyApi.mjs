@@ -85,6 +85,20 @@ export function createComfyApi({ fetch = globalThis.fetch, base = '', WebSocket 
       return body?.[promptId] ?? null;
     },
 
+    /** One of our own GET routes, answered as JSON. */
+    get: (path) => getJson(path),
+
+    /** One of our own GET routes, answered as text (a workflow template is not valid JSON yet). */
+    async getText(path) {
+      const res = await call(path);
+      const text = await res.text();
+      if (!res.ok) {
+        const body = parse(text);
+        throw comfyError(body?.code ?? `http_${res.status}`, body?.message ?? (text || `${path} failed (${res.status})`));
+      }
+      return text;
+    },
+
     /** One of our own routes. It carries the guard header the Python side requires. */
     api: (path, body = {}) => postJson(path, body, { 'X-SimpliJutsu': '1' }),
 

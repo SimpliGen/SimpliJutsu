@@ -14,6 +14,7 @@
 //   comfy.stats / comfy.objects / comfy.queueState   answers for /system_stats, /object_info, /queue
 //   comfy.script('POST /simplijutsu/api/media/cutWindow', answer)
 //        answer: a body (200), { status, body }, or a function (body, request) returning either
+//   comfy.texts['/simplijutsu/api/workflow/x.json'] = 'text'   answers that GET with plain text (a workflow template)
 //   comfy.refusePrompt = { error, node_errors }      the next POST /prompt answers 400 with it
 //   comfy.renameUploads = true                       /upload/image answers a collision-renamed name
 //
@@ -31,7 +32,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 export function fakeComfy() {
   const comfy = {
     requests: [], queued: [], interrupted: [], deleted: [], sockets: [],
-    history: {}, stats: { system: { comfyui_version: '0.42.0' } }, objects: {}, queueState: { queue_running: [], queue_pending: [] },
+    history: {}, texts: {}, stats: { system: { comfyui_version: '0.42.0' } }, objects: {}, queueState: { queue_running: [], queue_pending: [] },
     scripted: new Map(), refusePrompt: null, renameUploads: false, socket: null,
   };
   let promptCount = 0;
@@ -85,6 +86,8 @@ export function fakeComfy() {
     const request = { method, path, headers: { ...(init.headers ?? {}) }, body };
     comfy.requests.push(request);
     const route = path.split('?')[0];
+
+    if (method === 'GET' && route in comfy.texts) return new Response(comfy.texts[route], { status: 200, headers: { 'Content-Type': 'text/plain' } });
 
     const scripted = comfy.scripted.get(`${method} ${route}`);
     if (scripted !== undefined) {

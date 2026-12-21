@@ -1,0 +1,74 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import pack from '../../packs/simplijutsu-pack.json' with { type: 'json' };
+import { requiredClasses } from './nodePacks.mjs';
+import { readinessOf } from './readiness.mjs';
+
+const people = pack.presets.find((p) => p.id === 'simplijutsu-people').video;
+const workflowText = readFileSync(new URL('../../workflows/video_simplijutsu_people.json', import.meta.url), 'utf8');
+const everything = new Set(requiredClasses(people, workflowText));
+const GB = 1e9;
+const file = (filename, over = {}) => ({ folder: 'vae', filename, url: `https://x/${filename}`, bytes: GB, present: true, ...over });
+const modelsReady = { files: [file('a.safetensors')], ready: true };
+
+const run = (over = {}) => readinessOf({
+  video: people, workflowText, objectInfo: everything, comfyVersion: '0.42.0', models: modelsReady, ...over,
+});
+
+test('everything present is ready', () => {
+  assert.deepEqual(run(), { ready: true, comfyOld: false, missingPacks: [], missingClasses: [], missingFiles: [], installable: false });
+});
+
+test('a node pack that is not installed is named with its link', () => {
+  const objectInfo = new Set(everything);
+  objectInfo.delete('GetImageSizeAndCount');
+  const r = run({ objectInfo });
+  assert.equal(r.ready, false);
+  assert.deepEqual(r.missingPacks, [{ name: 'ComfyUI-KJNodes', url: 'https://github.com/kijai/ComfyUI-KJNodes.git' }]);
+  assert.deepEqual(r.missingClasses, []);
+});
+
+test('two classes of one pack name the pack once', () => {
+  const objectInfo = new Set(everything);
+  objectInfo.delete('GetImageSizeAndCount');
+  objectInfo.delete('VRAM_Debug');
+  assert.equal(run({ objectInfo }).missingPacks.length, 1);
+});
+
+test('a missing class no pack provides means ComfyUI needs an update', () => {
+  const objectInfo = new Set(everything);
+  objectInfo.delete('MiniMaxH3AddGuide');
+  const r = run({ objectInfo });
+  assert.equal(r.ready, false);
+  assert.deepEqual(r.missingClasses, ['MiniMaxH3AddGuide']);
+  assert.deepEqual(r.missingPacks, []);
+});
+
+test('an old ComfyUI is flagged, an unreadable version is not', () => {
+  assert.equal(run({ comfyVersion: '0.41.0' }).comfyOld, true);
+  assert.equal(run({ comfyVersion: '0.41.0' }).ready, false);
+  assert.equal(run({ comfyVersion: undefined }).comfyOld, false);
+  assert.equal(run({ comfyVersion: 'weird' }).ready, true);
+});
+
+test('missing files are listed with sizes and installable when each has a link', () => {
+  const models = {
+    ready: false,
+    files: [file('a.safetensors', { present: false, bytes: 30 * GB }), file('b.safetensors', { present: false, bytes: 10 * GB }), file('c.safetensors')],
+  };
+  const r = run({ models });
+  assert.equal(r.ready, false);
+  assert.deepEqual(r.missingFiles, [
+    { folder: 'vae', filename: 'a.safetensors', bytes: 30 * GB },
+    { folder: 'vae', filename: 'b.safetensors', bytes: 10 * GB },
+  ]);
+  assert.equal(r.installable, true);
+});
+
+test('a missing file with no link is not installable', () => {
+  const models = { ready: false, files: [file('a.safetensors', { present: false, url: null })] };
+  const r = run({ models });
+  assert.equal(r.missingFiles.length, 1);
+  assert.equal(r.installable, false);
+});
