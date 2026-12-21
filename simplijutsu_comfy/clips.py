@@ -52,17 +52,24 @@ def _frame_seconds(frame, fallback_tb) -> float:
 
 
 def _display_turns(frame, stream) -> int:
-    """Quarter turns (counterclockwise) that make a decoded frame upright, from the display matrix the decoder
-    attaches to the frame, else the old `rotate` tag. ffmpeg autorotates the same way, so SimpliGen's tools agree."""
+    """Quarter turns (np.rot90 steps) that make a decoded frame upright. ffmpeg autorotates the same way, so
+    SimpliGen's tools agree. `frame.rotation` (PyAV 16 and later) is the first choice; then the display matrix
+    side data (PyAV hands out either enum keys or SideData objects, depending on its version); then the old
+    `rotate` tag."""
+    try:
+        return round(frame.rotation / 90) % 4
+    except (AttributeError, TypeError, ValueError):
+        pass
     try:
         for key in frame.side_data:
-            if getattr(key, 'name', '') == 'DISPLAYMATRIX':
-                m = np.frombuffer(bytes(frame.side_data[key]), dtype='<i4')
+            kind = getattr(key, 'type', key)
+            if getattr(kind, 'name', '') == 'DISPLAYMATRIX':
+                data = key if hasattr(key, 'buffer_size') else frame.side_data[key]
+                m = np.frombuffer(bytes(data), dtype='<i4')
                 if len(m) >= 9:
                     s0, s1 = math.hypot(m[0], m[3]), math.hypot(m[1], m[4])
                     if s0 and s1:
-                        ccw = -math.degrees(math.atan2(m[1] / s1, m[0] / s0))
-                        return round(ccw / 90) % 4
+                        return round(-math.degrees(math.atan2(m[1] / s1, m[0] / s0)) / 90) % 4
                 return 0
     except (AttributeError, TypeError, ValueError):
         pass

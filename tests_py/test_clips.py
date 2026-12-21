@@ -342,3 +342,33 @@ async def test_route_extreme_shape_is_400(client, roots, tmp_path):
     dest.write_bytes(make_clip(tmp_path / 'w.mp4', audio=False, width=640, height=40).read_bytes())
     res = await client.post('/simplijutsu/api/clip/probe', json={'handle': 'input/simplijutsu/wide.mp4'}, headers=HDR)
     assert res.status == 400
+
+
+def test_display_turns_fallbacks():
+    class Frame:  # no `rotation`, side data as SideData objects holding the matrix, as PyAV 18 hands it out
+        class Kind:
+            name = 'DISPLAYMATRIX'
+
+        class Data(bytes):
+            buffer_size = 36
+            type = None
+
+        def __init__(self, matrix):
+            import struct
+            data = self.Data(struct.pack('<9i', *matrix))
+            data.type = self.Kind
+            self.side_data = [data]
+
+    from media_fixtures import MATRICES
+    assert clips._display_turns(Frame(MATRICES[90]), None) == 3
+    assert clips._display_turns(Frame(MATRICES[270]), None) == 1
+    assert clips._display_turns(Frame(MATRICES[180]), None) == 2
+
+    class Stream:
+        metadata = {'rotate': '90'}
+
+    class Bare:
+        side_data = []
+
+    assert clips._display_turns(Bare(), Stream()) == 3
+    assert clips._display_turns(Bare(), None) == 0
