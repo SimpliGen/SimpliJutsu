@@ -167,6 +167,10 @@ export function createComfyCutOuts({ api, watcher, objectInfo, installs, clientI
       if (!known) await read();
       if (!state.offered || state.installed) return;
       await installs.start(MODEL_ID);
+      // start() hands back the run already going when another preset is installing, and that
+      // run never tried our model. activePreset() names the preset a run was started for, so
+      // once it has ended (whatever its outcome) the model's own install is started for real.
+      if (installs.activePreset() !== MODEL_ID) await installs.start(MODEL_ID);
       await read();
       if (!state.installed) throw coded(BG_DOWNLOAD_FAILED, 'The background removal download stopped', installs.getState().error ?? undefined);
     },

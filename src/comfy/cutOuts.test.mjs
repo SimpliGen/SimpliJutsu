@@ -194,3 +194,24 @@ test('a refused prompt and a failed copy are bg_failed too', async () => {
     await assert.rejects(cutOuts.prepare(['input/simplijutsu/uploads/b.png']), { code: 'bg_failed' });
   } finally { stop(); }
 });
+
+for (const otherFails of [false, true]) {
+  test(`an install of another preset running first is waited for, then the model is installed (other ${otherFails ? 'fails' : 'succeeds'})`, async () => {
+    const { comfy, cutOuts, installs, models } = setup({ present: false });
+    cutOuts.getState();
+    await flush();
+    comfy.script('POST /simplijutsu/api/models/other/install', otherFails
+      ? { status: 500, body: { code: 'download_failed', message: 'network' } } : { ...idle });
+    comfy.script('POST /simplijutsu/api/models/background-removal/install', () => {
+      models.files[0].present = true;
+      models.ready = true;
+      return { ...idle };
+    });
+    const other = installs.start('other');
+    await cutOuts.startInstallIfNeeded();
+    await other;
+    const posts = comfy.requests.filter((r) => r.method === 'POST' && r.path.endsWith('/install')).map((r) => r.path);
+    assert.deepEqual(posts, ['/simplijutsu/api/models/other/install', '/simplijutsu/api/models/background-removal/install']);
+    assert.equal(cutOuts.getState().installed, true);
+  });
+}
