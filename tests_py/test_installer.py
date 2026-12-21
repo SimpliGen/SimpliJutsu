@@ -1,4 +1,5 @@
 import hashlib
+import threading
 
 import pytest
 from aiohttp import web
@@ -307,7 +308,9 @@ def test_start_right_after_cancel_installs_the_new_file(roots, model_root):
     gate.set()
     inst.wait(10)
     assert (model_root / 'vae' / 'b.safetensors').read_bytes() == other
-    assert inst.state()['active'] is False and inst.state()['error'] is None
+    assert (model_root / 'vae' / 'a.safetensors').read_bytes() == DATA
+    st = inst.state()
+    assert st['active'] is False and st['error'] is None and st['done'] == st['count'] == 2
 
 
 def test_unexpected_exception_is_reported_as_network(roots):
@@ -326,3 +329,55 @@ def test_exception_outside_the_known_ones_still_sets_an_error(roots):
 
     s = run(Installer(roots, {'vae'}, fetch=fetch), [mf()])
     assert s['error']['code'] == 'network' and 'boom' in s['error']['message']
+
+
+def test_start_between_the_stop_and_the_worker_check_loses_nothing(roots, model_root):
+    import threading
+    other = DATA[::-1]
+    blobs = {'http://x/a': DATA, 'http://x/b': other}
+    in_gen, go, stopped, proceed = (threading.Event() for _ in range(4))
+
+    def fetch(url, start):
+        def gen():
+            if url.endswith('a') and not go.is_set():
+                in_gen.set()
+                assert go.wait(5)
+            data = blobs[url][start:]
+            for i in range(0, len(data), 100):
+                yield data[i:i + 100]
+        return gen(), len(blobs[url])
+
+    class Window(Installer):
+        # Holds the worker between "_install saw the cancel" and its next locked check.
+        def _install(self, f):
+            result = super()._install(f)
+            if not result:
+                stopped.set()
+                assert proceed.wait(5)
+            return result
+
+    files = [mf(), mf('b.safetensors', url='http://x/b', data=other)]
+    inst = Window(roots, {'vae'}, fetch=fetch)
+    inst.start(files[:1])
+    assert in_gen.wait(5)
+    inst.cancel()
+    go.set()
+    assert stopped.wait(5)
+    inst.start(files)  # the page posts the whole preset again
+    proceed.set()
+    inst.wait(10)
+    st = inst.state()
+    assert (model_root / 'vae' / 'a.safetensors').read_bytes() == DATA
+    assert (model_root / 'vae' / 'b.safetensors').read_bytes() == other
+    assert st['active'] is False and st['error'] is None and st['done'] == st['count'] == 2
+
+
+def test_a_thread_that_fails_to_start_leaves_the_installer_idle(roots, monkeypatch):
+    def boom(self):
+        raise RuntimeError('cannot start new thread')
+
+    monkeypatch.setattr(threading.Thread, 'start', boom)
+    inst = Installer(roots, {'vae'}, fetch=Fake({'http://x/a': DATA}))
+    with pytest.raises(RuntimeError):
+        inst.start([mf()])
+    assert inst.state()['active'] is False

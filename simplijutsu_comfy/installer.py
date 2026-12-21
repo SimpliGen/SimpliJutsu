@@ -104,8 +104,12 @@ class Installer:
                     self._count += 1
             if idle and self._queue:
                 self._running = True
-                self._thread = threading.Thread(target=self._work, name='simplijutsu-install', daemon=True)
-                self._thread.start()
+                try:
+                    self._thread = threading.Thread(target=self._work, name='simplijutsu-install', daemon=True)
+                    self._thread.start()
+                except BaseException:
+                    self._running, self._queue = False, []  # a thread that never started must not leave active true
+                    raise
 
     def state(self) -> dict:
         with self._lock:
@@ -141,9 +145,13 @@ class Installer:
                 finished = True
                 if not self._present(f):
                     finished = self._install(f)
-                if finished:
-                    with self._lock:
+                with self._lock:
+                    if finished:
                         self._done += 1
+                    elif not self._cancel.is_set():
+                        # A start() cleared the cancel after the stop was seen: the file goes back to the front
+                        # and resumes from its .part, so it is not lost and done reaches count.
+                        self._queue.insert(0, f)
         except _Fail as e:
             self._fail(e.code, e.message)
         except Exception as e:  # a failure must never leave the state looking idle
