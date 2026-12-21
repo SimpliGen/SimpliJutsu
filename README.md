@@ -37,7 +37,7 @@ Things worth knowing:
 
 ## Option B: Inside SimpliGen
 
-You need SimpliGen 1.103.0 or later. Open Settings, Plugins, and paste the repository link `github.com/SimpliGen/SimpliJutsu`. SimpliGen sets up the engine and the models.
+You need SimpliGen 1.103.0 or later. Open Settings, Plugins, and paste the repository link `https://github.com/SimpliGen/SimpliJutsu`. SimpliGen sets up the engine and the models.
 
 To load a build from a folder instead: run `npm install` and `npm run build`, then in SimpliGen open Settings, Plugins, Load from folder, and pick this folder.
 
