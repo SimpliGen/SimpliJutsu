@@ -91,7 +91,3 @@ test('runOptions carry the size label, the ratio and the run seconds', () => {
   assert.deepEqual(runOptions(input(), people), { resolution: '544p', aspectRatio: '16:9', durationSeconds: 7 });
   assert.deepEqual(runOptions(input({ seed: 42 }), people), { resolution: '544p', aspectRatio: '16:9', durationSeconds: 7, seed: 42 });
 });
-
-const motionId = 'simplijutsu-pack:simplijutsu-motion';
-const motionOf = (store) => store.getSnapshot().recipes.find((r) => r.mode === 'motion');
-const view = (busy, actions, label = '') => ({ id: motionId, mediaType: 'video', view: { label, detail: '', progress: null, busy, actions } });

@@ -1,25 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeSceneChainPlan, resolveSceneChainConfig } from '@simpligen/workflow-core';
 import pack from '../../packs/simplijutsu-pack.json' with { type: 'json' };
-import { PACK_ID, presetIdOf } from '../shared/recipes.mjs';
 import { createRecipesStore } from './recipes.mjs';
 import { fakeSg, settle } from './fakeSg.fixture.mjs';
-
-const presetOf = (id) => pack.presets.find((p) => p.id === id);
-
-const input = (over = {}) => ({
-  mode: 'people',
-  recipeId: 'simplijutsu-people',
-  clip: { path: 'h-clip', start: 0, seconds: 7, width: 1920, height: 1080, hasAudio: true },
-  pictures: [],
-  sentence: 'a knight',
-  switches: {},
-  size: 1,
-  quality: null,
-  seed: null,
-  ...over,
-});
 
 const motionId = 'simplijutsu-pack:simplijutsu-motion';
 const motionOf = (store) => store.getSnapshot().recipes.find((r) => r.mode === 'motion');

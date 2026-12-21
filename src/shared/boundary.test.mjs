@@ -9,6 +9,26 @@ import { fileURLToPath } from 'node:url';
 // side and knows neither the toolkit nor the SimpliGen adapter.
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..');
 
+/**
+ * The module specifiers a source names: static import and export-from, and dynamic
+ * import(), in single or double quotes.
+ * @param {string} text
+ */
+export function specifiersOf(text) {
+  const found = [];
+  const patterns = [
+    /\b(?:import|export)\s[^'"`;]*?\bfrom\s*(['"])([^'"]+)\1/g,
+    /\bimport\s*(['"])([^'"]+)\1/g,
+    /\bimport\s*\(\s*(['"])([^'"]+)\1\s*\)/g,
+  ];
+  for (const re of patterns) for (const m of text.matchAll(re)) found.push(m[2]);
+  return found;
+}
+
+/** Whether a specifier reaches the toolkit or one of the named folders, at any depth. */
+export const reaches = (specifier, folders) => specifier.includes('@simpligen/plugin-toolkit')
+  || folders.some((folder) => specifier.split('/').includes(folder));
+
 const sourcesIn = (dir) => {
   if (!existsSync(dir)) return [];
   const out = [];
@@ -20,21 +40,24 @@ const sourcesIn = (dir) => {
   return out;
 };
 
-const offenders = (dir, needles) => sourcesIn(dir)
-  .filter((file) => {
-    const text = readFileSync(file, 'utf8');
-    return needles.some((needle) => text.includes(needle));
-  })
+const offenders = (dir, folders) => sourcesIn(dir)
+  .filter((file) => specifiersOf(readFileSync(file, 'utf8')).some((s) => reaches(s, folders)))
   .map((file) => file.slice(SRC.length + 1));
 
+test('the matcher catches single and double quoted, static and dynamic specifiers at any depth', () => {
+  const folders = ['host', 'comfy'];
+  assert.ok(specifiersOf('import { a } from "../../host/x.mjs";').some((s) => reaches(s, folders)));
+  assert.ok(specifiersOf("export { a } from '../comfy/y.mjs';").some((s) => reaches(s, folders)));
+  assert.ok(specifiersOf('const m = await import("../../../host/z.mjs");').some((s) => reaches(s, folders)));
+  assert.ok(specifiersOf('import "@simpligen/plugin-toolkit";').some((s) => reaches(s, folders)));
+  assert.ok(!specifiersOf("import { a } from './hostile.mjs';").some((s) => reaches(s, folders)));
+});
+
 test('src/shared imports neither the toolkit, src/host nor src/comfy', () => {
-  const files = sourcesIn(join(SRC, 'shared'));
-  assert.ok(files.length > 0, 'src/shared holds modules');
-  assert.deepEqual(offenders(join(SRC, 'shared'), [
-    '@simpligen/plugin-toolkit', "'../host/", "'../../host/", "'../comfy/", "'../../comfy/",
-  ]), []);
+  assert.ok(sourcesIn(join(SRC, 'shared')).length > 0, 'src/shared holds modules');
+  assert.deepEqual(offenders(join(SRC, 'shared'), ['host', 'comfy']), []);
 });
 
 test('src/comfy imports neither the toolkit nor src/host', () => {
-  assert.deepEqual(offenders(join(SRC, 'comfy'), ['@simpligen/plugin-toolkit', '/host/']), []);
+  assert.deepEqual(offenders(join(SRC, 'comfy'), ['host']), []);
 });
