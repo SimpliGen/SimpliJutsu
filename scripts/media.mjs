@@ -35,13 +35,17 @@ export function loopArgs({ input, output, start, seconds, width, fps = 12 }) {
   return { tool: 'ffmpeg', args: ['-y', ...source(input, start, seconds), '-filter_complex', filter, '-loop', '0', output] };
 }
 
-/** Two clips (or a picture and a clip) side by side. Both must have the same aspect ratio. */
-export function pairArgs({ left, right, output, start, seconds, width, fps = 12 }) {
+/**
+ * Two clips (or a picture and a clip) side by side, scaled to one height so each keeps its
+ * own shape: a take often differs a little from its source (960x544 in, 864x480 out).
+ * `height` defaults to a 16:9 half of `width`; pass it for clips of another shape.
+ */
+export function pairArgs({ left, right, output, start, seconds, width, height, fps = 12 }) {
   need(left, 'left');
   need(right, 'right');
   need(output, 'output');
-  const half = Math.round(width / 2);
-  const side = (i) => `[${i}:v]fps=${fps},scale=${half}:-2:flags=lanczos,setsar=1[v${i}]`;
+  const h = height ?? 2 * Math.round((width / 2) * (9 / 16) / 2);
+  const side = (i) => `[${i}:v]fps=${fps},scale=-2:${h}:flags=lanczos,setsar=1[v${i}]`;
   const filter = `${side(0)};${side(1)};[v0][v1]hstack=inputs=2,${PALETTE}`;
   return {
     tool: 'ffmpeg',

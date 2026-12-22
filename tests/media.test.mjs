@@ -20,8 +20,15 @@ test('pairArgs puts two clips side by side', () => {
   assert.equal(tool, 'ffmpeg');
   const filter = after(args, '-filter_complex');
   assert.ok(filter.includes('hstack=inputs=2'));
-  assert.equal(filter.match(/scale=480:-2/g)?.length, 2);
+  // Both sides get one height, so a take whose shape differs a little from its source
+  // (960x544 in, 864x480 out) still stacks; each keeps its own shape.
+  assert.equal(filter.match(/scale=-2:270:/g)?.length, 2);
   assert.equal(after(args, '-loop'), '0');
+});
+
+test('pairArgs takes a height for clips that are not 16:9', () => {
+  const { args } = pairArgs({ left: 'l.mp4', right: 'r.mp4', output: 'p.gif', start: 0, seconds: 4, width: 640, height: 568 });
+  assert.equal(after(args, '-filter_complex').match(/scale=-2:568:/g)?.length, 2);
 });
 
 test('tileArgs and cardArgs size their output', () => {
