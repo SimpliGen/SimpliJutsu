@@ -848,7 +848,7 @@
         "edit_475",
         0
       ],
-      "prompt": "In one plain sentence, describe only the main character in this picture: who they are, their hair, face, clothing and colours. Leave out the background. If the picture shows no character, describe instead the place and its visual style.",
+      "prompt": "Describe this picture in at most two short sentences. First name its medium or art style (for example a photograph, an oil painting, anime, a 3D render) and describe its main character: hair, face, clothing and colours. Then, only if it shows a real place behind them, not a plain or studio backdrop, describe that place and its colours; otherwise write nothing more.",
       "max_length": 160,
       "sampling_mode": "off",
       "thinking": false,
@@ -882,7 +882,7 @@
   },
   "simplijutsu_edit_text_1": {
     "inputs": {
-      "string_a": "Turn <Picture 1>, the first frame of a video, into this scene: {{prompt}}. The new look, from <Picture 2>: ",
+      "string_a": "Turn <Picture 1>, the first frame of a video, into this scene: {{prompt}}. Redraw the frame in the look of <Picture 2>: ",
       "string_b": [
         "simplijutsu_describe_look",
         0
@@ -931,7 +931,7 @@
         "simplijutsu_edit_text_3",
         0
       ],
-      "string_b": " Keep the camera angle, the crop, and the size, place and pose of everyone exactly as they are. Take only the look from <Picture 2>, not its framing. Nobody is added.",
+      "string_b": " Keep the camera angle, the crop, and the size, place and pose of everyone exactly as they are. Take only the look from <Picture 2>, never its framing or a plain backdrop: where it shows no place, keep the place from <Picture 1>. Nobody is added.",
       "delimiter": ""
     },
     "class_type": "StringConcatenate",

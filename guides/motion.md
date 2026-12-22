@@ -1,7 +1,7 @@
 ---
 family: simplijutsu-motion
 name: Motion transfer for a video
-version: 3
+version: 4
 updated: 2026-12-22
 ---
 
@@ -20,7 +20,7 @@ How to rebuild a clip as a new scene that keeps its motion and camera: a new cha
 
 ## How this card works
 
-The Motion Transfer card works in two steps. First it repaints the first frame of your clip into the new scene. Before it does, it looks at your picture and at that frame and writes down what the new look is and how the shot is framed, so the repaint takes only the look from your picture and keeps the framing and every pose. Your words set the scene. Then LTX 2.3 makes the clip from that frame, following the depth of your clip frame by frame, so the motion and the camera stay as they were.
+The Motion Transfer card works in two steps. First it repaints the first frame of your clip into the new scene. Before it does, it looks at your picture and at that frame and writes down what the new look is (the style, such as a photograph or an oil painting, the character, and the place when the picture shows one) and how the shot is framed. The repaint takes the look from your picture and keeps the framing and every pose of your clip. When your picture has a plain backdrop, the place of your clip stays. Your words set the scene. Then LTX 2.3 makes the clip from that frame, following the depth of your clip frame by frame, so the motion and the camera stay as they were.
 
 ## Good descriptions
 
@@ -39,7 +39,7 @@ Longer ones change more than the picture shows. These come from the cases this c
 
 ## The picture
 
-For a new character, use a clean full body picture of them on a plain background. For a new place or style, use a picture of that place or a frame in that style. The card reads one picture.
+For a new character in the same place, use a clean full body picture of them on a plain background: the place of your clip stays. For a whole new scene, use a picture of the character in that place and style, such as a painting: the place and the style come along. The card reads one picture. A picture of a place with nobody in it can lose the people of your clip; put the character in the picture too.
 
 ## What changes and what stays
 
