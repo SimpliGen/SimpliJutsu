@@ -1,34 +1,149 @@
-# SimpliJutsu
+<p align="center">
+  <img src="docs/media/logo.png" width="96" height="96" alt="SimpliJutsu logo">
+</p>
 
-SimpliJutsu is an open-source video swap studio for your own PC. Pick a clip, mark what to change, choose a replacement, and it runs locally. It has four modes:
+<h1 align="center">SimpliJutsu</h1>
 
-- **People**: swap a person in a clip for someone else (MiniMax H3).
-- **Things**: swap an object or a character in a clip (MiniMax H3).
-- **Restyle**: restyle a clip from a picture: the clip's movement and layout stay, the look comes from the picture (LTX 2.3, with Qwen Image 2.1 for the first frame).
-- **Motion**: bring a picture to life with the moves of a clip: the picture's character, place and style stay, the motion and its timing come from the clip, and the clip's sound is kept (MiniMax H3, with the Motion Transfer LoRA).
+<p align="center">
+  Swap people, things and motion in your videos. Open source, and it runs on your own GPU inside ComfyUI.
+</p>
 
-Nothing is uploaded to a cloud service. The one network use is the model download you start yourself from the studio.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue" alt="license Apache 2.0"></a>
+  <img src="https://img.shields.io/badge/ComfyUI-v0.42%2B-7c3aed" alt="ComfyUI v0.42+">
+  <img src="https://img.shields.io/badge/runs-100%25%20local-0e7490" alt="runs 100% local">
+  <a href="https://github.com/SimpliGen/SimpliJutsu/releases"><img src="https://img.shields.io/github/v/release/SimpliGen/SimpliJutsu" alt="latest release"></a>
+</p>
 
-It runs two ways: standalone as a ComfyUI custom node (Option A), or as a SimpliGen plugin (Option B).
+<p align="center">
+  <img src="docs/media/people.gif" width="804" alt="Swap a Person: the source clip on the left, the same clip with another person on the right">
+  <br>
+  <sub><b>Swap a Person</b>: put another person into a clip. Both people here are AI-made.</sub>
+</p>
+<!-- launch: Raynold drops the Motion Transfer MP4 here -->
 
-## Option A: Standalone, inside ComfyUI
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/media/things.gif" width="100%" alt="Swap a Thing: the clip on the left, the result on the right">
+      <br>
+      <sub><b>Swap a Thing</b>: turn one thing into another, with the same motion.</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/media/restyle.gif" width="100%" alt="Restyle a Clip: the picture on the left, the restyled clip on the right">
+      <br>
+      <sub><b>Restyle a Clip</b>: the clip's movement and layout stay, the look comes from a painting.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="docs/media/motion.gif" width="100%" alt="Motion Transfer: the clip that gives the moves, the picture, and the picture brought to life">
+      <br>
+      <sub><b>Motion Transfer</b>: the clip gives the moves, the picture comes to life with its character, place and style.</sub>
+    </td>
+  </tr>
+</table>
 
-You need:
+<p align="center">
+  <a href="#install">Install</a> · <a href="#what-you-need">What you need</a> · <a href="#how-it-works">How it works</a> · <a href="#inside-simpligen">Inside SimpliGen</a> · <a href="#faq">FAQ</a>
+</p>
 
-- ComfyUI v0.42.0 or later.
-- The node pack rgthree-comfy for every mode, and ComfyUI-KJNodes for People, Things and Motion. The studio shows what is missing, with a link to each. Install them with ComfyUI Manager.
-- A GPU that runs MiniMax H3 and LTX 2.3. Each mode asks for at least 12 GB of VRAM (16 GB recommended) and 48 GB of system RAM, and downloads 40 to 58 GB of model files.
+## Install
 
-Install:
+You need ComfyUI v0.42.0 or later.
 
-1. Run `git clone https://github.com/SimpliGen/SimpliJutsu` inside ComfyUI's `custom_nodes` folder (or use ComfyUI Manager's install from a git URL). ComfyUI Manager lists it by name only once it is published on the Comfy Registry.
-2. Restart ComfyUI.
-3. Open `http://127.0.0.1:8188/simplijutsu` (use your own address and port if they differ).
+```sh
+cd ComfyUI/custom_nodes
+git clone https://github.com/SimpliGen/SimpliJutsu
+```
 
-The studio checks each mode and names anything it still needs. One click installs the model files into ComfyUI's own model folders. Downloads run one at a time, resume after an interruption, and never replace a file you already have. SimpliJutsu defines no ComfyUI nodes, installs no Python packages and runs no shell commands.
+Restart ComfyUI and open `http://127.0.0.1:8188/simplijutsu` (use your own address and port if they differ). The studio lists anything a card still needs and installs the models with one click.
 
-Things worth knowing:
+You can also install it with ComfyUI Manager's install from a git URL. ComfyUI Manager lists it by name only once it is published on the Comfy Registry.
 
+## What you need
+
+|  | Swap a Person | Swap a Thing | Restyle a Clip | Motion Transfer |
+| --- | --- | --- | --- | --- |
+| Model | MiniMax H3 | MiniMax H3 | LTX 2.3 with Qwen Image 2.1 | MiniMax H3 with the Motion Transfer LoRA |
+| VRAM | 12 GB minimum, 16 GB recommended | 12 GB minimum, 16 GB recommended | 12 GB minimum, 16 GB recommended | 12 GB minimum, 16 GB recommended |
+| System RAM | 48 GB | 48 GB | 48 GB | 48 GB |
+| Download, once | about 40 GB | about 40 GB | about 58 GB | about 40 GB |
+| Clip length | 4 to 30 s | 4 to 30 s | 4 to 10 s | 4 to 30 s |
+| Sound | the clip's own | the clip's own | made new | the clip's own |
+| Node packs | rgthree-comfy, ComfyUI-KJNodes | rgthree-comfy, ComfyUI-KJNodes | rgthree-comfy | rgthree-comfy, ComfyUI-KJNodes |
+
+Swap a Person, Swap a Thing and Motion Transfer share the MiniMax H3 files: once one of them is installed, the others add at most a small LoRA. The studio shows which node packs are missing, with a link to each; install them with ComfyUI Manager. The largest sizes need more VRAM: 16 GB for 928p and 24 GB for 1088p on MiniMax H3, 24 GB for 704p on Restyle a Clip.
+
+## How it works
+
+<table>
+  <tr>
+    <td width="55%"><img src="docs/media/studio.png" width="100%" alt="The SimpliJutsu studio in ComfyUI, with Motion Transfer filled in"></td>
+    <td>
+      <ol>
+        <li><b>Drop a clip.</b> Trim it to the part you want.</li>
+        <li><b>Pick a card</b> and add what goes in: a person, a thing or a picture, and a few words.</li>
+        <li><b>Run.</b> It renders on your GPU and saves each take.</li>
+      </ol>
+    </td>
+  </tr>
+</table>
+
+Nothing is uploaded anywhere. The only network use is the model download you start yourself.
+
+## Inside SimpliGen
+
+Already use SimpliGen? You need SimpliGen 1.103.0 or later. Open Settings, Plugins, and paste the repository link `https://github.com/SimpliGen/SimpliJutsu`. SimpliGen sets up the engine and the models for you.
+
+To load a build from a folder instead: run `npm install` and `npm run build`, then in SimpliGen open Settings, Plugins, Load from folder, and pick this folder.
+
+## Only swap people who agreed
+
+> [!IMPORTANT]
+> SimpliJutsu can put one person's likeness in place of another's in a video. Only swap people who agreed to it, and only share results that respect that agreement.
+
+## FAQ
+
+<details>
+<summary><b>Does it work on my card?</b></summary>
+
+Every card needs at least 12 GB of VRAM (16 GB recommended) and 48 GB of system RAM. MiniMax H3 streams its weights through system RAM, so RAM headroom matters more than VRAM. The largest sizes need more VRAM, as listed under [What you need](#what-you-need).
+
+</details>
+
+<details>
+<summary><b>Where do my results go?</b></summary>
+
+Into `output/simplijutsu/` in ComfyUI, one folder per take.
+
+</details>
+
+<details>
+<summary><b>Why does it not show up as a node?</b></summary>
+
+SimpliJutsu is a page, not a node. It defines no ComfyUI nodes: it serves its studio at `/simplijutsu` and queues its workflows in ComfyUI from there.
+
+</details>
+
+<details>
+<summary><b>Can I run it without a GPU?</b></summary>
+
+No. The models need a GPU with at least 12 GB of VRAM.
+
+</details>
+
+<details>
+<summary><b>Is anything uploaded?</b></summary>
+
+No. Your clips, pictures and results stay on your PC. The one network use is the model download you start yourself from the studio.
+
+</details>
+
+## More details
+
+- SimpliJutsu defines no ComfyUI nodes, installs no Python packages and runs no shell commands.
+- Model downloads go into ComfyUI's own model folders. They run one at a time, resume after an interruption, and never replace a file you already have.
 - Clips of any size upload through SimpliJutsu's own streamed upload (up to 8 GB), so you do not need ComfyUI's `--max-upload-size` flag.
 - Background removal is optional. It uses ComfyUI's own RemoveBackground node and a model (BiRefNet, MIT) that the studio offers to install.
 - Long clips run as a chain of scenes when ComfyUI has the MiniMax H3 guide node. Without that node, a long clip runs as one pass. If you reload the page while a chain runs, the page loses track of it. A single-pass run is picked up again.
@@ -36,17 +151,11 @@ Things worth knowing:
 - The studio's working files live under `input/simplijutsu/` in ComfyUI: `uploads/` (your clips and pictures), `cache/` (trimmed clips and frame strips), `cutouts/` (pictures with the background removed; ComfyUI also keeps its own copy in `output/simplijutsu/cutouts/`) and `runs/` (each take's sound and scene pieces). Deleting a take removes its folder in `output/simplijutsu/` and in `runs/`. Uploads, the cache and cut-outs are not cleaned up yet: delete them by hand when you need the space.
 - Every change the page makes carries an `X-SimpliJutsu` header, and ComfyUI's own origin check guards the routes. The page is therefore meant for the PC ComfyUI runs on. If you start ComfyUI with its own CORS or listen flags, you take on what those allow.
 
-## Option B: Inside SimpliGen
+## Contributing
 
-You need SimpliGen 1.103.0 or later. Open Settings, Plugins, and paste the repository link `https://github.com/SimpliGen/SimpliJutsu`. SimpliGen sets up the engine and the models.
+Bug reports and ideas are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see [SECURITY.md](SECURITY.md).
 
-To load a build from a folder instead: run `npm install` and `npm run build`, then in SimpliGen open Settings, Plugins, Load from folder, and pick this folder.
-
-## Only swap people who agreed
-
-SimpliJutsu can put one person's likeness in place of another's in a video. Only swap people who agreed to it, and only share results that respect that agreement.
-
-## Build and test
+To build and test:
 
 ```sh
 npm install
@@ -56,10 +165,16 @@ pip install -r requirements-dev.txt
 npm run test:py
 ```
 
-`npm run build` writes the plugin zip `dist/simpligen-plugin.zip` and the standalone page in `web/`. The release steps are in `docs/release.md`.
+`npm run build` writes the plugin zip `dist/simpligen-plugin.zip` and the standalone page in `web/`. The release steps are in [docs/release.md](docs/release.md).
 
 ## Licence
 
-Apache License 2.0, copyright 2026 SimpliGen. See `LICENSE`.
+Apache License 2.0, copyright 2026 SimpliGen. See [LICENSE](LICENSE).
 
-The model files the studio downloads are not part of SimpliJutsu and keep their own licences. Motion uses the [Motion Transfer LoRA for MiniMax H3](https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI) by Alissonerdx, under the BFS Motion Transfer Community License 1.0: the videos you make may be used personally and commercially, but the LoRA may not be run as a hosted service. Motion therefore runs only on your own PC.
+The model files the studio downloads are not part of SimpliJutsu and keep their own licences:
+
+- Swap a Person, Swap a Thing and Motion Transfer run [MiniMax H3](https://huggingface.co/Comfy-Org/MiniMax-H3) with its 4 step turbo LoRA, under the MiniMax H3 Community License.
+- Swap a Person adds the [Character Swap LoRA](https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA) by akatz-ai, under the MiniMax H3 Community License.
+- Motion Transfer adds the [Motion Transfer LoRA for MiniMax H3](https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI) by Alissonerdx, under the BFS Motion Transfer Community License 1.0: the videos you make may be used personally and commercially, but the LoRA may not be offered as a hosted service. That is one reason Motion Transfer runs only on your own PC.
+- Restyle a Clip runs [LTX 2.3](https://huggingface.co/Lightricks/LTX-2.3-fp8) with its [IC-LoRA union control](https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control) by Lightricks and [Qwen Image 2.1](https://huggingface.co/Comfy-Org/Qwen-Image-2.1) for the first frame, each under the licence on its model page.
+- Background removal uses BiRefNet, under the MIT licence.
