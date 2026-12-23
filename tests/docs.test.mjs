@@ -57,7 +57,7 @@ test('the README shows all four cards, People first', () => {
   assert.ok(at('docs/media/motion.gif') < at('## Install'), 'every loop shows before the install');
   assert.match(text, /docs\/media\/studio\.png/);
   assert.match(text, /Both people here are AI-made/);
-  assert.match(text, /<!-- launch: Raynold drops the Motion Transfer MP4 here -->/);
+  assert.match(text, /<!-- launch: the Motion Transfer MP4 goes here -->/);
   for (const card of ['Swap a Person', 'Swap a Thing', 'Restyle a Clip', 'Motion Transfer']) assert.match(text, new RegExp(card), card);
   assert.doesNotMatch(text, /three (modes|cards)/i);
 });
@@ -107,4 +107,14 @@ test('the README names the node packs and the model licences', () => {
 
 test('security policy points at private reporting', () => {
   assert.match(read('SECURITY.md'), /https:\/\/github\.com\/SimpliGen\/SimpliJutsu\/security\/advisories\/new/);
+});
+
+test('SimpliGen\'s plugin list shows the four-card line', () => {
+  const manifest = JSON.parse(read('simpligen-plugin.json'));
+  assert.ok(manifest.description.startsWith('Swap people and things, restyle a clip, or bring a picture to life.'));
+});
+
+test('the README does not promise a long Motion Transfer runs as one pass without the guide node', () => {
+  const line = read('README.md').split('\n').find((l) => l.includes('MiniMax H3 guide node'));
+  assert.match(line, /Motion Transfer needs it/);
 });

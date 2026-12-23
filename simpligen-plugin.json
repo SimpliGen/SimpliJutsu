@@ -3,7 +3,7 @@
   "name": "SimpliJutsu",
   "version": "0.1.0",
   "author": "SimpliGen",
-  "description": "Swap the people, things or motion in a clip, on your own PC.",
+  "description": "Swap people and things, restyle a clip, or bring a picture to life. Runs on your own PC.",
   "icon": "icon.png",
   "toolkit": "^1.0.0",
   "entry": "index.html",
