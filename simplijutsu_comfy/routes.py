@@ -14,7 +14,7 @@ from typing import Optional
 import av
 from aiohttp import web
 
-from . import catalog, clips, run_media, uploads
+from . import catalog, clips, run_media, takes, uploads
 from .installer import Installer
 from .paths import Refused, Roots, handle_of, resolve_handle, safe_file_name
 
@@ -265,6 +265,19 @@ def add_routes(routes: web.RouteTableDef, deps: Deps) -> None:
         except OSError as e:
             raise _disk_error(e)
         return web.json_response({'deleted': deleted})
+
+    @routes.post('/simplijutsu/api/take/hold')
+    @require_page_header
+    async def take_hold(request):
+        """The take a scene saved, put where the next scene's loader reads it (takes.hold_take)."""
+        body = await _body(request)
+        try:
+            held = await asyncio.to_thread(takes.hold_take, body.get('takeId'), body.get('saved'), deps.roots)
+        except Refused as e:
+            raise refuse(400, 'refused', str(e))
+        except OSError as e:
+            raise _disk_error(e)
+        return web.json_response(held)
 
     def media_dir(value, op: str) -> Path:
         """A run's working folder under input, or (for join, whose result is the take's output) the take's folder

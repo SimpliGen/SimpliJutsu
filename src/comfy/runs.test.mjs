@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { computeSceneChainPlan, resolveSceneChainConfig, SCENE_GUIDE_NODE_CLASS } from '@simpligen/workflow-core';
+import { computeSceneChainPlan, H3_HANDOFF_CLASSES, resolveSceneChainConfig, SCENE_GUIDE_NODE_CLASS } from '@simpligen/workflow-core';
 import pack from '../../packs/simplijutsu-pack.json' with { type: 'json' };
 import { recipesFromPack } from '../shared/recipes.mjs';
 import { createComfyApi } from './comfyApi.mjs';
@@ -610,4 +610,100 @@ test('a 14 s motion run chains three prompts: the clip guides every scene, and a
     comfy.finish(comfy.queued[i].promptId, 'success', sceneOutput(takeId, i));
   }
   assert.ok(await until(() => store.getRun(takeId).status === 'done'));
+});
+
+// ---- holding each scene from the take before ----
+
+/** ComfyUI's hold route as takes.hold_take answers it: the take's input-root name and its header, of `size`. */
+function scriptHold(comfy, size = () => comfy.queued[0].prompt.h3_conditioning.inputs) {
+  comfy.script('POST /simplijutsu/api/take/hold', (body) => {
+    const { width, height } = size();
+    return {
+      file: `simplijutsu_${body.takeId}_${body.saved.filename}`,
+      header: { video: { shape: [1, 24, 37, height / 16, width / 16] }, audio: { shape: [1, 32, 2, 207] } },
+    };
+  });
+}
+const withTake = (takeId, i) => ({
+  outputs: {
+    ...sceneOutput(takeId, i).outputs,
+    sg_h3_take_save: { latents: [{ filename: `scene_${i}_00002_.safetensors`, subfolder: `simplijutsu/${takeId}`, type: 'output' }] },
+  },
+});
+const ofClass = (graph, cls) => Object.values(graph).filter((n) => n.class_type === cls);
+const motion = (seconds) => input({ mode: 'motion', recipeId: 'simplijutsu-motion', sentence: 'dances on a beach', clip: { ...input().clip, seconds } });
+
+test('a 14 s motion run on an engine with the hand-off nodes holds each scene from the take before', async () => {
+  const { comfy, store, actions } = setup({ classes: [SCENE_GUIDE_NODE_CLASS, ...H3_HANDOFF_CLASSES], runSeconds: 14 });
+  scriptHold(comfy);
+  const { takeId } = await actions.startRun(motion(14), 'local');
+  for (let i = 0; i < 3; i += 1) {
+    assert.ok(await until(() => comfy.queued.length === i + 1), `scene ${i} queued`);
+    const graph = comfy.queued[i].prompt;
+    const saveTakes = ofClass(graph, 'SimpliGenH3SaveTake');
+    // Every scene but the last keeps its take, saved in the take's own folder.
+    assert.equal(saveTakes.length, i < 2 ? 1 : 0);
+    if (i < 2) assert.equal(saveTakes[0].inputs.filename_prefix, `simplijutsu/${takeId}/scene_${i}`);
+    const loads = ofClass(graph, 'SimpliGenH3LoadTake');
+    const holds = ofClass(graph, 'SimpliGenH3ContinueFrom');
+    if (i === 0) {
+      assert.equal(loads.length, 0);
+    } else {
+      assert.equal(loads[0].inputs.file, `simplijutsu_${takeId}_scene_${i - 1}_00002_.safetensors`);
+      assert.equal(holds[0].inputs.start_frame, 102);
+      assert.equal(holds[0].inputs.frames, 22);
+      // Held from latents, so the tail is not pinned as pictures: the clip's own guide alone.
+      assert.deepEqual(ofClass(graph, 'MiniMaxH3AddGuide').length, 1);
+    }
+    await until(() => comfy.socket);
+    comfy.finish(comfy.queued[i].promptId, 'success', withTake(takeId, i));
+  }
+  assert.ok(await until(() => store.getRun(takeId).status === 'done'));
+  const held = comfy.requests.filter((r) => r.path === '/simplijutsu/api/take/hold');
+  assert.deepEqual(held.map((r) => r.body), [0, 1].map((i) => ({
+    takeId, saved: { filename: `scene_${i}_00002_.safetensors`, subfolder: `simplijutsu/${takeId}`, type: 'output' },
+  })));
+  assert.equal(store.getRun(takeId).resultPath, `output/simplijutsu/${takeId}/chained.mp4`);
+});
+
+test('a take that could not be held hands the next scene over as pictures, and the run goes on', async () => {
+  const { comfy, store, actions } = setup({ classes: [SCENE_GUIDE_NODE_CLASS, ...H3_HANDOFF_CLASSES], runSeconds: 10 });
+  comfy.script('POST /simplijutsu/api/take/hold', { status: 400, body: { code: 'refused', message: 'no saved take there' } });
+  const { takeId } = await actions.startRun(motion(10), 'local');
+  assert.ok(await until(() => comfy.queued.length === 1));
+  await until(() => comfy.socket);
+  comfy.finish(comfy.queued[0].promptId, 'success', withTake(takeId, 0));
+  assert.ok(await until(() => comfy.queued.length === 2));
+  const graph = comfy.queued[1].prompt;
+  assert.equal(ofClass(graph, 'SimpliGenH3LoadTake').length, 0);
+  assert.equal(ofClass(graph, 'MiniMaxH3AddGuide').length, 2, 'the tail is pinned as pictures');
+  comfy.finish(comfy.queued[1].promptId, 'success', withTake(takeId, 1));
+  assert.ok(await until(() => store.getRun(takeId).status === 'done'));
+});
+
+test('a take of another size is handed over as pictures', async () => {
+  const { comfy, store, actions } = setup({ classes: [SCENE_GUIDE_NODE_CLASS, ...H3_HANDOFF_CLASSES], runSeconds: 10 });
+  scriptHold(comfy, () => ({ width: 320, height: 320 }));
+  const { takeId } = await actions.startRun(motion(10), 'local');
+  assert.ok(await until(() => comfy.queued.length === 1));
+  await until(() => comfy.socket);
+  comfy.finish(comfy.queued[0].promptId, 'success', withTake(takeId, 0));
+  assert.ok(await until(() => comfy.queued.length === 2));
+  assert.equal(ofClass(comfy.queued[1].prompt, 'SimpliGenH3LoadTake').length, 0);
+  assert.equal(ofClass(comfy.queued[1].prompt, 'MiniMaxH3AddGuide').length, 2);
+  comfy.finish(comfy.queued[1].promptId, 'success', withTake(takeId, 1));
+  assert.ok(await until(() => store.getRun(takeId).status === 'done'));
+});
+
+test('without the hand-off nodes a chained run saves no take and pins the tail as before', async () => {
+  const { comfy, store, actions } = setup({ classes: [SCENE_GUIDE_NODE_CLASS], runSeconds: 10 });
+  const { takeId } = await actions.startRun(motion(10), 'local');
+  for (let i = 0; i < 2; i += 1) {
+    assert.ok(await until(() => comfy.queued.length === i + 1));
+    assert.equal(ofClass(comfy.queued[i].prompt, 'SimpliGenH3SaveTake').length, 0);
+    await until(() => comfy.socket);
+    comfy.finish(comfy.queued[i].promptId, 'success', sceneOutput(takeId, i));
+  }
+  assert.ok(await until(() => store.getRun(takeId).status === 'done'));
+  assert.equal(comfy.requests.filter((r) => r.path === '/simplijutsu/api/take/hold').length, 0);
 });

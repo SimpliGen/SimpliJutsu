@@ -406,6 +406,22 @@ async def test_route_take_delete(client, roots):
     assert res.status == 400
 
 
+async def test_take_hold_route(client, roots):
+    import json as _json, struct as _struct
+    header = _json.dumps({'video': {'shape': [1, 24, 27, 54, 30]}, 'audio': {'shape': [1, 32, 2, 207]}}).encode()
+    saved = roots.output_dir / 'simplijutsu' / 'take-abc123' / 'scene_0_00001_.safetensors'
+    saved.parent.mkdir(parents=True)
+    saved.write_bytes(_struct.pack('<Q', len(header)) + header)
+    body = {'takeId': 'take-abc123', 'saved': {'filename': saved.name, 'subfolder': 'simplijutsu/take-abc123', 'type': 'output'}}
+    res = await client.post('/simplijutsu/api/take/hold', json=body, headers=HDR)
+    assert res.status == 200
+    answer = await res.json()
+    assert answer['file'] == 'simplijutsu_take-abc123_scene_0_00001_.safetensors'
+    assert answer['header']['video']['shape'] == [1, 24, 27, 54, 30]
+    res = await client.post('/simplijutsu/api/take/hold', json={**body, 'takeId': 'take-other1'}, headers=HDR)
+    assert res.status == 400
+
+
 async def test_route_refuses_non_finite_numbers(client, placed):
     for body in ('{"handle": "%s", "start": Infinity, "seconds": 1}', '{"handle": "%s", "start": 0, "seconds": NaN}'):
         res = await client.post('/simplijutsu/api/clip/trim', data=body % placed,

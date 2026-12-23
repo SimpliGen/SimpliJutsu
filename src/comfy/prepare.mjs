@@ -7,7 +7,9 @@
 // the pictures, cut-outs, trims and media results all live under input/simplijutsu/),
 // so a pass "uploads" a file by naming it the way ComfyUI's loader nodes read it.
 
-import { prepareRun, referenceClipEntry } from '@simpligen/workflow-core';
+import {
+  H3_HANDOFF_CLASSES, h3TakeFactsFromHeader, h3TakeFit, injectH3Handoff, prepareRun, referenceClipEntry,
+} from '@simpligen/workflow-core';
 import { runOptions } from '../shared/recipes.mjs';
 import { handleFromComfy, uploadNameOf } from './handles.mjs';
 
@@ -72,13 +74,54 @@ export function savedVideoOf(entry) {
   return null;
 }
 
+/** Whether ComfyUI has the four hand-off nodes a long run holds each part from the part before with. */
+export function holdsTakes(classes) {
+  return H3_HANDOFF_CLASSES.every((name) => classes.has(name));
+}
+
+/**
+ * The take latent a finished scene saved, in its history entry: SimpliGenH3SaveTake reports
+ * it the way Save Latent does (`latents: [{filename, subfolder, type}]`). Null when none.
+ */
+export function savedTakeOf(entry) {
+  for (const output of Object.values(entry?.outputs ?? {})) {
+    const item = (Array.isArray(output?.latents) ? output.latents : [])
+      .find((it) => it && typeof it.filename === 'string' && it.filename && (!it.type || it.type === 'output'));
+    if (item) return { filename: item.filename, subfolder: String(item.subfolder ?? '').replaceAll('\\', '/'), type: item.type ?? 'output' };
+  }
+  return null;
+}
+
+/**
+ * The take stage of one scene of a chain (renderRun's `takeStage`): it saves the scene's take
+ * when the chain asks to keep it (`keepTake`), and holds the scene from the take before
+ * (`handoff`) when that take fits this render; otherwise the scene is handed the tail as
+ * pictures, which renderRun then pins.
+ * @param {object} request  the scene's request
+ * @param {(file: string) => object|null} headerOf  a held take's header, by its name
+ */
+export function sceneTakeStage(request, headerOf) {
+  return (workflow, info) => {
+    const handoff = request.handoff;
+    let from = null;
+    if (handoff?.path) {
+      const fit = h3TakeFit(h3TakeFactsFromHeader(headerOf(handoff.path)), {
+        width: info.width, height: info.height, startFrame: handoff.startFrame, soundFrames: handoff.soundFrames,
+      });
+      if (fit.ok) from = { file: handoff.path, startFrame: fit.startFrame, soundFrames: fit.soundFrames };
+    }
+    return { continues: injectH3Handoff(workflow, { save: request.keepTake === true, from }).continues };
+  };
+}
+
 /**
  * One pass rendered into the prompt ComfyUI takes, saving under `prefix` (workflow-core
- * sets it on every save node of the rendered graph).
+ * sets it on every save node of the rendered graph, a saved take's too).
  * @param {{presetId: string, mediaConfig: object, request: object, prompt: string,
- *          workflowJson: string, classes: Set<string>, prefix: string}} pass
+ *          workflowJson: string, classes: Set<string>, prefix: string,
+ *          takeStage?: Function}} pass
  */
-export async function renderPass({ presetId, mediaConfig, request, prompt, workflowJson, classes, prefix }) {
+export async function renderPass({ presetId, mediaConfig, request, prompt, workflowJson, classes, prefix, takeStage }) {
   const run = await prepareRun({
     presetId,
     mediaType: 'video',
@@ -89,6 +132,7 @@ export async function renderPass({ presetId, mediaConfig, request, prompt, workf
     upload: ({ path }) => uploadNameOf(path),
     hasNodeClass: (name) => classes.has(name),
     outputPrefix: prefix,
+    ...(takeStage ? { takeStage } : {}),
   });
   return run.workflow;
 }

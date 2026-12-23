@@ -1,10 +1,19 @@
-"""SimpliJutsu as a ComfyUI custom node: no nodes of its own, it serves the studio page at /simplijutsu."""
+"""SimpliJutsu as a ComfyUI custom node: it serves the studio page at /simplijutsu, and ships the
+four MiniMax H3 hand-off nodes a long run holds each part from the part before with."""
 import logging
 
 NODE_CLASS_MAPPINGS = {}
 NODE_DISPLAY_NAME_MAPPINGS = {}
 # WEB_DIRECTORY is deliberately not set: the page is ours, not a ComfyUI frontend extension.
 __all__ = ['NODE_CLASS_MAPPINGS', 'NODE_DISPLAY_NAME_MAPPINGS']
+
+try:
+    from .simplijutsu_nodes import h3_handoff
+
+    NODE_CLASS_MAPPINGS.update(h3_handoff.NODE_CLASS_MAPPINGS)
+    NODE_DISPLAY_NAME_MAPPINGS.update(h3_handoff.NODE_DISPLAY_NAME_MAPPINGS)
+except Exception:  # without them a long run joins its parts as pictures, as before
+    logging.getLogger(__name__).exception('SimpliJutsu could not load its hand-off nodes')
 
 try:
     from .simplijutsu_comfy import comfy_bindings

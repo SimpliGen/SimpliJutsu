@@ -22,10 +22,10 @@ from .media_io import (OUT_TB as _OUT_TB, atomic_write, X264_OPTIONS as _X264_OP
                        frame_seconds as _frame_seconds, open_clip as _open, png_bytes as _png_bytes,
                        seek_before as _seek_before, shape as _shape, time_origin as _time_origin, upright as _upright)
 from .paths import ROOT_FOLDER, Refused, Roots, resolve_handle
+from .takes import TAKE_ID, held_files
 
 # Past this length the strip reads keyframes only: quick on a long clip, exact frames on a short one.
 _STRIP_FULL_DECODE_SECONDS = 180
-TAKE_ID = re.compile(r'take-[a-z0-9-]{6,64}')
 RUNS_FOLDER = 'runs'
 CACHE_HANDLE_DIR = 'input/simplijutsu/cache'
 _STRIP_MAX_COUNT, _STRIP_MAX_WIDTH = 64, 16384
@@ -286,8 +286,9 @@ def copy_to_input(path, dir) -> Path:
 
 def delete_take(take_id, roots: Roots) -> int:
     """Delete a take's result folder (output/simplijutsu/<take>) and its working folder
-    (input/simplijutsu/runs/<take>: the clip's own sound, the scene windows and tails). Both are checked before either
-    is touched, so a link at one never leaves the other half deleted. Answers how many files went."""
+    (input/simplijutsu/runs/<take>: the clip's own sound, the scene windows and tails), and the takes it held in the
+    input folder's root. Both folders are checked before either is touched, so a link at one never leaves the other
+    half deleted. Answers how many files went."""
     if not isinstance(take_id, str) or not TAKE_ID.fullmatch(take_id):
         raise Refused('bad take id')
     folders = [roots.output_dir.resolve() / ROOT_FOLDER, roots.input_dir.resolve() / ROOT_FOLDER / RUNS_FOLDER]
@@ -304,6 +305,10 @@ def delete_take(take_id, roots: Roots) -> int:
     for target in targets:
         files += sum(1 for p in target.rglob('*') if p.is_file())
         shutil.rmtree(target)
+    # The takes its scenes were held from, in the input folder's root (takes.hold_take).
+    for held in held_files(take_id, roots):
+        held.unlink()
+        files += 1
     return files
 
 

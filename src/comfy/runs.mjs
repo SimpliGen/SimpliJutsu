@@ -24,7 +24,9 @@ import {
 import { needsTrim } from '../shared/clipWindow.mjs';
 import { cancelFailed, isActiveRun } from '../shared/runProgress.mjs';
 import { viewUrlOf } from './handles.mjs';
-import { jobInputsFor, mediaConfigOf, renderPass, savedVideoOf, scenePrefix, workflowNameOf } from './prepare.mjs';
+import {
+  holdsTakes, jobInputsFor, mediaConfigOf, renderPass, savedTakeOf, savedVideoOf, sceneTakeStage, scenePrefix, workflowNameOf,
+} from './prepare.mjs';
 import { createComfyRunMedia } from './runMedia.mjs';
 
 export const TICK_MS = 1000;
@@ -512,6 +514,24 @@ export function createComfyRunActions({
     let firstFailed;
     const first = new Promise((resolve, reject) => { firstQueued = resolve; firstFailed = reject; });
 
+    // The takes this run held, by their name in the input folder's root: what each holds.
+    const held = new Map();
+
+    /** Put the take a scene saved where the next scene's loader reads it; null leaves that scene to pictures. */
+    async function holdTake(history, index) {
+      const saved = savedTakeOf(history);
+      if (!saved) return null;
+      try {
+        const answer = await api.api('/simplijutsu/api/take/hold', { takeId, saved });
+        if (typeof answer?.file !== 'string' || !answer.file) return null;
+        held.set(answer.file, answer.header ?? null);
+        return answer.file;
+      } catch (err) {
+        console.warn(`SimpliJutsu: scene ${index + 1}'s take could not be held; the next scene gets its last frames as pictures`, err);
+        return null;
+      }
+    }
+
     async function runScene({ index, request: sceneRequest }) {
       // runSceneChain cut each scene's clips already; its reference sounds it leaves alone.
       const { referenceAudios } = await windowReferenceMedia({
@@ -519,7 +539,12 @@ export function createComfyRunActions({
         requestedSeconds: Number(sceneRequest.duration),
         media: runMedia,
       });
-      const graph = await renderPass({ ...pass, request: { ...sceneRequest, referenceAudios }, prefix: scenePrefix(takeId, index) });
+      const graph = await renderPass({
+        ...pass,
+        request: { ...sceneRequest, referenceAudios },
+        prefix: scenePrefix(takeId, index),
+        takeStage: sceneTakeStage(sceneRequest, (file) => held.get(file) ?? null),
+      });
       if (runs.isCancelling(takeId)) throw cancelledError();
       const promptId = await api.queuePrompt(graph, clientId);
       if (!started) {
@@ -533,7 +558,7 @@ export function createComfyRunActions({
       const history = await runs.outcome(takeId, promptId);
       const handle = savedVideoOf(history);
       if (!handle) throw coded('no_output', `ComfyUI finished scene ${index + 1} but saved no video`);
-      return handle;
+      return { file: handle, take: sceneRequest.keepTake ? await holdTake(history, index) : null };
     }
 
     runSceneChain({
@@ -543,6 +568,9 @@ export function createComfyRunActions({
       seedBase: seedOf(request.seed),
       beforeScene: () => { if (runs.isCancelling(takeId)) throw cancelledError(); },
       runScene,
+      // With the hand-off nodes each scene opens on the very frames the scene before made, so
+      // the run does not jump where two parts meet; without them, the tail goes as pictures.
+      holdsTakes: holdsTakes(pass.classes),
     }).then(
       ({ file }) => runs.finish(takeId, file),
       (err) => { if (started) runs.fail(takeId, err); else firstFailed(err); },
