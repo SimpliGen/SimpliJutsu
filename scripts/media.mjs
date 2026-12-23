@@ -2,6 +2,7 @@
 // Each builder is pure and returns the tool and its arguments, so a loop can be made again the same way.
 //   node scripts/media.mjs loop --input a.mp4 --output docs/media/x.gif --start 1 --seconds 3 --width 640
 //   node scripts/media.mjs pair --left a.mp4 --right b.mp4 --output docs/media/x.gif --start 0 --seconds 4 --width 960
+//   node scripts/media.mjs pair --left clip.mp4 --middle picture.png --right take.mp4 --output docs/media/x.gif --start 0 --seconds 4 --width 960 --height 180
 //   node scripts/media.mjs tile --icon icon.png --output docs/media/logo.png
 //   node scripts/media.mjs card --tile docs/media/logo.png --frame frame.png --output docs/media/social.png
 import { execFileSync } from 'node:child_process';
@@ -36,20 +37,23 @@ export function loopArgs({ input, output, start, seconds, width, fps = 12 }) {
 }
 
 /**
- * Two clips (or a picture and a clip) side by side, scaled to one height so each keeps its
- * own shape: a take often differs a little from its source (960x544 in, 864x480 out).
+ * Two clips (or a picture and a clip) side by side, with an optional `middle` between them
+ * (the picture a Motion Transfer take brings to life). All are scaled to one height so each
+ * keeps its own shape: a take often differs a little from its source (960x544 in, 864x480 out).
  * `height` defaults to a 16:9 half of `width`; pass it for clips of another shape.
  */
-export function pairArgs({ left, right, output, start, seconds, width, height, fps = 12 }) {
+export function pairArgs({ left, middle, right, output, start, seconds, width, height, fps = 12 }) {
   need(left, 'left');
   need(right, 'right');
   need(output, 'output');
+  const files = middle ? [left, middle, right] : [left, right];
   const h = height ?? 2 * Math.round((width / 2) * (9 / 16) / 2);
   const side = (i) => `[${i}:v]fps=${fps},scale=-2:${h}:flags=lanczos,setsar=1[v${i}]`;
-  const filter = `${side(0)};${side(1)};[v0][v1]hstack=inputs=2,${PALETTE}`;
+  const labels = files.map((_, i) => `[v${i}]`).join('');
+  const filter = `${files.map((_, i) => side(i)).join(';')};${labels}hstack=inputs=${files.length},${PALETTE}`;
   return {
     tool: 'ffmpeg',
-    args: ['-y', ...source(left, start, seconds), ...source(right, start, seconds), '-filter_complex', filter, '-loop', '0', output],
+    args: ['-y', ...files.flatMap((f) => source(f, start, seconds)), '-filter_complex', filter, '-loop', '0', output],
   };
 }
 

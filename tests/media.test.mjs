@@ -31,6 +31,15 @@ test('pairArgs takes a height for clips that are not 16:9', () => {
   assert.equal(after(args, '-filter_complex').match(/scale=-2:568:/g)?.length, 2);
 });
 
+test('pairArgs puts an optional middle picture between the two clips', () => {
+  const { args } = pairArgs({ left: 'l.mp4', middle: 'm.png', right: 'r.mp4', output: 'p.gif', start: 0, seconds: 4, width: 960, height: 180 });
+  const filter = after(args, '-filter_complex');
+  assert.ok(filter.includes('hstack=inputs=3'));
+  assert.equal(filter.match(/scale=-2:180:/g)?.length, 3);
+  assert.ok(args.includes('m.png'));
+  assert.ok(args.indexOf('l.mp4') < args.indexOf('m.png') && args.indexOf('m.png') < args.indexOf('r.mp4'));
+});
+
 test('tileArgs and cardArgs size their output', () => {
   const tile = tileArgs({ icon: 'icon.png', output: 'logo.png' });
   assert.equal(tile.tool, 'magick');
