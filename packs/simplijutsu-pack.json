@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "simplijutsu-pack",
   "name": "SimpliJutsu",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "addedAt": "2026-11-28",
   "author": "SimpliGen",
-  "description": "Change what is in a video and keep how it moves: swap a person, swap a thing, or rebuild the whole scene around the same motion.",
+  "description": "Change what is in a video and keep how it moves: swap a person, swap a thing, restyle a clip from a picture, or rebuild the whole scene around the same motion.",
   "tags": [
     "Video",
     "Swap"
@@ -772,6 +772,204 @@
               "vramGB": 32,
               "steps": 8,
               "minutes": 1.75
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "simplijutsu-restyle",
+      "i18nId": "simplijutsu-restyle",
+      "name": "Restyle a Clip",
+      "icon": "🎨",
+      "previewImage": "presets/previews/minimax-h3-preview.mp4",
+      "description": "Restyle your clip from a picture: the movement and layout of the clip stay, the look, the style and the character come from the picture",
+      "tagline": "Keep the movement, change the look",
+      "tags": [
+        "Video",
+        "Restyle"
+      ],
+      "template": "sentence",
+      "enabled": true,
+      "video": {
+        "supports": [
+          "local"
+        ],
+        "displayModel": "LTX 2.3 IC-LoRA with Qwen Image 2.1",
+        "baseModels": [
+          "ltx-2"
+        ],
+        "workflow": "workflows/video_simplijutsu_restyle.json",
+        "extensions": [
+          {
+            "name": "rgthree-comfy",
+            "url": "https://github.com/rgthree/rgthree-comfy.git",
+            "commit": "d92cad68a6e92a1c5d4032d3ac53f79ea44b08e4"
+          }
+        ],
+        "reclaimVramBeforeSampling": true,
+        "reclaimVramBeforeDecode": true,
+        "extraModels": [
+          {
+            "dir": "checkpoints",
+            "filename": "ltx-2.3-22b-distilled-fp8.safetensors",
+            "url": "https://huggingface.co/Lightricks/LTX-2.3-fp8/resolve/91eda216f820e5ecb3d17dc9fe3b7cdaf56b587d/ltx-2.3-22b-distilled-fp8.safetensors"
+          },
+          {
+            "dir": "clip",
+            "filename": "gemma_3_12B_it_fp4_mixed.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/ltx-2/resolve/ccde4ba417d7900669fd56dd292a883cee11ff37/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors"
+          },
+          {
+            "dir": "loras",
+            "filename": "ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors",
+            "url": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control/resolve/20a580c8606c06a0988d40375a61309e0fe5893d/ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors"
+          },
+          {
+            "dir": "geometry_estimation",
+            "filename": "moge_2_vitl_normal_fp16.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MoGe/resolve/1484985258ba7ef45c314144fcf0e90924ffbf44/geometry_estimation/moge_2_vitl_normal_fp16.safetensors"
+          },
+          {
+            "dir": "diffusion_models",
+            "filename": "qwen_image_2.1_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/diffusion_models/qwen_image_2.1_int8_convrot.safetensors"
+          },
+          {
+            "dir": "clip",
+            "filename": "qwen3vl_8b_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/text_encoders/qwen3vl_8b_int8_convrot.safetensors"
+          },
+          {
+            "dir": "vae",
+            "filename": "qwen_image_2.1_vae_bf16.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/vae/qwen_image_2.1_vae_bf16.safetensors"
+          }
+        ],
+        "acceptsReferenceImages": {
+          "min": 1,
+          "max": 1,
+          "slotLabels": [
+            "New look"
+          ]
+        },
+        "acceptsReferenceVideos": {
+          "min": 1,
+          "max": 1,
+          "soundtrack": false
+        },
+        "duration": {
+          "type": "slider",
+          "min": 4,
+          "max": 10,
+          "default": 5,
+          "step": 1,
+          "unit": "seconds",
+          "vramScalesWithDuration": true
+        },
+        "resolutionOptions": [
+          {
+            "label": "512p",
+            "minVramGB": 12,
+            "aspects": {
+              "1:1": {
+                "width": 640,
+                "height": 640
+              },
+              "16:9": {
+                "width": 896,
+                "height": 512
+              },
+              "9:16": {
+                "width": 512,
+                "height": 896
+              },
+              "4:3": {
+                "width": 768,
+                "height": 576
+              },
+              "3:4": {
+                "width": 576,
+                "height": 768
+              },
+              "21:9": {
+                "width": 1024,
+                "height": 448
+              }
+            }
+          },
+          {
+            "label": "704p",
+            "minVramGB": 24,
+            "aspects": {
+              "1:1": {
+                "width": 960,
+                "height": 960
+              },
+              "16:9": {
+                "width": 1280,
+                "height": 704
+              },
+              "9:16": {
+                "width": 704,
+                "height": 1280
+              },
+              "4:3": {
+                "width": 1024,
+                "height": 768
+              },
+              "3:4": {
+                "width": 768,
+                "height": 1024
+              },
+              "21:9": {
+                "width": 1600,
+                "height": 704
+              }
+            }
+          }
+        ],
+        "defaultResolutionTier": 0,
+        "requirements": {
+          "minVramGB": 12,
+          "recommendedVramGB": 16,
+          "minRamGB": 48,
+          "sizeGB": 58,
+          "notes": "Edits the first frame of your clip with Qwen Image 2.1, then LTX 2.3 follows the depth of your clip from that frame. Peaked at about 43 GB of system RAM on a 10 s clip."
+        },
+        "sizes": {
+          "https://huggingface.co/Lightricks/LTX-2.3-fp8/resolve/91eda216f820e5ecb3d17dc9fe3b7cdaf56b587d/ltx-2.3-22b-distilled-fp8.safetensors": 29531884062,
+          "https://huggingface.co/Comfy-Org/ltx-2/resolve/ccde4ba417d7900669fd56dd292a883cee11ff37/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors": 9447702218,
+          "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control/resolve/20a580c8606c06a0988d40375a61309e0fe5893d/ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors": 654465352,
+          "https://huggingface.co/Comfy-Org/MoGe/resolve/1484985258ba7ef45c314144fcf0e90924ffbf44/geometry_estimation/moge_2_vitl_normal_fp16.safetensors": 661859924,
+          "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/diffusion_models/qwen_image_2.1_int8_convrot.safetensors": 7256783064,
+          "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/text_encoders/qwen3vl_8b_int8_convrot.safetensors": 9350798360,
+          "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/vae/qwen_image_2.1_vae_bf16.safetensors": 675509688
+        },
+        "checksums": {
+          "https://huggingface.co/Lightricks/LTX-2.3-fp8/resolve/91eda216f820e5ecb3d17dc9fe3b7cdaf56b587d/ltx-2.3-22b-distilled-fp8.safetensors": "d9646b6f2d5c42d337b23671634c43bfeece6989644f51b4a3aa088465ccd3b2",
+          "https://huggingface.co/Comfy-Org/ltx-2/resolve/ccde4ba417d7900669fd56dd292a883cee11ff37/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors": "aaca463d11e6d8d2a4bdb0d6299214c15ef78a3f73e0ef8113d5a9d0219b3f6d",
+          "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control/resolve/20a580c8606c06a0988d40375a61309e0fe5893d/ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors": "a1b888a87f661d27f08b394ae559e8e1050be33900bcc36a5cdf659e48f88d18",
+          "https://huggingface.co/Comfy-Org/MoGe/resolve/1484985258ba7ef45c314144fcf0e90924ffbf44/geometry_estimation/moge_2_vitl_normal_fp16.safetensors": "cb1a692d03235671e959e81360d7b4d9f44aefadb1f852d6ca6aa17799d5e31f",
+          "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/diffusion_models/qwen_image_2.1_int8_convrot.safetensors": "cb74113cb03faecd79611b01fd7fd642f0aa60d6f0b95086abee214d75eaa57d",
+          "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/text_encoders/qwen3vl_8b_int8_convrot.safetensors": "8bfd0f6e12abf2d2d697ecc888e5e90b0d6741d6708f05799f53afa560452e8f",
+          "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/aacf31a6d48e707f352ecba714cee0680da3479b/vae/qwen_image_2.1_vae_bf16.safetensors": "bb21f7473051e1ac368515dd3f2e15cd44d7a11748ee8823e1ddca3e4876b7c9"
+        },
+        "referenceVideoFps": 24,
+        "promptSwitches": {},
+        "simplijutsu": {
+          "mode": "restyle",
+          "credit": null,
+          "passMinutes": [
+            {
+              "gpu": "RTX 3060",
+              "vramGB": 12,
+              "minutes": 7.5
+            },
+            {
+              "gpu": "RTX 5090",
+              "vramGB": 32,
+              "minutes": 1.4
             }
           ]
         }

@@ -1,4 +1,4 @@
-// The three swap modes of the SimpliJutsu Studio. Pure data: every string is an
+// The four modes of the SimpliJutsu Studio. Pure data: every string is an
 // i18n key under `modes.<id>.*` in the pages/simplijutsu namespace.
 
 // `showsPerson`: the slot's picture shows a person (the host offers its characters there).
@@ -34,7 +34,7 @@ const mode = (id, { fallbackLabel, fallbacks, sound, slots, range, compareStart,
   compareStart,
   greenScreen,
   // The mode's pictures can be sent cut out (the host's background removal). A picture's own
-  // backdrop leaks into a people or things swap; motion's picture is the whole new scene.
+  // backdrop leaks into a people or things swap; a restyle or motion picture is the whole new scene.
   removesBackground,
   range: Object.freeze(range),
   // Sentences that point at nobody in particular. The model swaps nobody for them,
@@ -42,7 +42,7 @@ const mode = (id, { fallbackLabel, fallbacks, sound, slots, range, compareStart,
   vagueSentences: Object.freeze(vagueSentences),
 });
 
-export const MODE_ORDER = Object.freeze(['people', 'things', 'motion']);
+export const MODE_ORDER = Object.freeze(['people', 'things', 'restyle', 'motion']);
 
 export const MODES = Object.freeze({
   people: mode('people', {
@@ -84,6 +84,25 @@ export const MODES = Object.freeze({
     greenScreen: false,
     removesBackground: true,
     sentenceNamesClip: true,
+  }),
+  // The clip's layout and movement stay; the look, the style and the character come from the picture.
+  restyle: mode('restyle', {
+    fallbacks: {
+      stepPictures: "New look",
+      stepSentence: "The finished scene",
+      slotHint: "A picture of the look you want: a style, a character or a place.",
+      placeholder: "For example: a knight walks through a snowy forest at dusk",
+      example: "a knight walks",
+      help: "A few words are enough. The clip's movement and layout stay, the look comes from your picture.",
+    },
+    fallbackLabel: 'Restyle a Clip',
+    sound: 'new',
+    slots: [['look', true, true, 'New look']],
+    range: { min: 4, max: 10 },
+    compareStart: 50,
+    greenScreen: false,
+    removesBackground: false,
+    sentenceNamesClip: false,
   }),
   motion: mode('motion', {
     fallbacks: {

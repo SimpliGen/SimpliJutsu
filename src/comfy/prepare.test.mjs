@@ -49,11 +49,13 @@ test('Review Focus 1: a clip with no sound in a mode that keeps sound runs with 
   assert.equal('soundtrack' in inputs.referenceVideos[0], false);
 });
 
-test('a mode that makes a new sound sends the clip without its own', () => {
-  const inputs = jobInputsFor(runInput({ mode: 'motion', recipeId: 'simplijutsu-motion' }), recipeOf('motion'), { ownTrack: OWN });
-  assert.equal(inputs.referenceVideos[0].soundtrackMode, 'none');
-  assert.equal('soundtrack' in inputs.referenceVideos[0], false);
-});
+for (const mode of ['restyle', 'motion']) {
+  test(`a mode that makes a new sound sends the clip without its own (${mode})`, () => {
+    const inputs = jobInputsFor(runInput({ mode, recipeId: `simplijutsu-${mode}` }), recipeOf(mode), { ownTrack: OWN });
+    assert.equal(inputs.referenceVideos[0].soundtrackMode, 'none');
+    assert.equal('soundtrack' in inputs.referenceVideos[0], false);
+  });
+}
 
 test('a quality is sent only when the recipe offers qualities and one is chosen; a set seed is sent', () => {
   const people = recipeOf('people');

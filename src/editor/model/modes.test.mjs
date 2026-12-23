@@ -9,28 +9,38 @@ test('every mode has copy keys and a required first slot', () => {
       assert.ok(MODES[id][k].startsWith(`modes.${id}.`));
     }
   }
-  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].compareStart), [37, 74, 50]);
+  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].compareStart), [37, 74, 50, 50]);
 });
 
 test('slots, ranges, sound, who is shown and green screen follow the spec', () => {
   assert.deepEqual(MODES.people.slots.map((s) => s.id), ['character', 'second']);
   assert.deepEqual(MODES.things.slots.map((s) => s.id), ['thing', 'second']);
+  assert.deepEqual(MODES.restyle.slots.map((s) => s.id), ['look']);
   assert.deepEqual(MODES.motion.slots.map((s) => s.id), ['look']);
   assert.deepEqual(MODES.people.slots.map((s) => s.required), [true, false]);
-  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].range), [{ min: 4, max: 30 }, { min: 4, max: 30 }, { min: 4, max: 10 }]);
-  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].sound), ['kept', 'kept', 'new']);
-  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].slots[0].showsPerson), [true, false, true]);
+  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].range), [{ min: 4, max: 30 }, { min: 4, max: 30 }, { min: 4, max: 10 }, { min: 4, max: 10 }]);
+  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].sound), ['kept', 'kept', 'new', 'new']);
+  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].slots[0].showsPerson), [true, false, true, true]);
   // Every picture of a person asks who is in it, the Second view too (spec, constraint 8).
-  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].slots.map((s) => s.showsPerson)), [[true, true], [false, false], [true]]);
-  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].greenScreen), [true, false, false]);
-  // People and things send their pictures cut out; motion's picture is the whole new scene.
-  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].removesBackground), [true, true, false]);
+  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].slots.map((s) => s.showsPerson)), [[true, true], [false, false], [true], [true]]);
+  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].greenScreen), [true, false, false, false]);
+  // People and things send their pictures cut out; a restyle or motion picture is the whole new scene.
+  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].removesBackground), [true, true, false, false]);
+  // A restyle or motion sentence describes the finished scene, so another clip keeps it.
+  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].sentenceNamesClip), [true, true, false, false]);
   assert.equal(MODES.people.slots[0].labelKey, 'modes.people.slots.character.label');
   assert.equal(MODES.people.slotHintKey, 'modes.people.slotHint');
 });
 
 test('each mode carries its English fallback label', () => {
-  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].fallbackLabel), ['Swap a Person', 'Swap a Thing', 'Motion Transfer']);
+  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].fallbackLabel), ['Swap a Person', 'Swap a Thing', 'Restyle a Clip', 'Motion Transfer']);
+});
+
+test('restyle reads its strings under its own keys and comes before motion', () => {
+  assert.equal(MODES.restyle.labelKey, 'modes.restyle.label');
+  assert.equal(MODES.restyle.slots[0].labelKey, 'modes.restyle.slots.look.label');
+  assert.equal(MODES.restyle.missingSentenceKey, 'modes.restyle.missingSentence');
+  assert.deepEqual(MODE_ORDER, ['people', 'things', 'restyle', 'motion']);
 });
 
 test('the table is frozen', () => {

@@ -16,7 +16,7 @@ const make = (over = {}, answers = {}) => {
     pack,
     translator: createTranslator({ bundles: BUNDLES, language: 'en' }),
     session: { initial: { mode: 'things' } },
-    guides: { things: '# Things guide', motion: '# Motion guide' },
+    guides: { things: '# Things guide', restyle: '# Restyle guide', motion: '# Motion guide' },
     onDropRefused: () => { refused += 1; },
     openGuidePanel: (text) => opened.push(text),
     ...over,
@@ -51,7 +51,8 @@ test('openGuide opens the mode\'s guide, and does nothing for a mode without one
   host.openGuide({ mode: 'things' });
   host.openGuide({ mode: 'people' });
   host.openGuide(null);
-  assert.deepEqual(opened, ['# Things guide']);
+  host.openGuide({ mode: 'restyle' });
+  assert.deepEqual(opened, ['# Things guide', '# Restyle guide']);
   host.dispose();
 });
 

@@ -75,6 +75,7 @@ test('a picture of a person can come from the cast; other modes get nothing', ()
   const out = html(slots.pictureSources({ mode: 'people', slot: 0, onPick: () => {}, disabled: false }));
   assert.match(out, /From your cast/);
   assert.equal(html(slots.pictureSources({ mode: 'things', slot: 0, onPick: () => {}, disabled: false })), '');
+  assert.equal(html(slots.pictureSources({ mode: 'restyle', slot: 0, onPick: () => {}, disabled: false })), '');
   assert.equal(html(slots.pictureSources({ mode: 'motion', slot: 0, onPick: () => {}, disabled: false })), '');
   host.dispose();
 });

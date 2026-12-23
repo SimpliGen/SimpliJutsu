@@ -14,6 +14,7 @@ export const FILES = [
   'packs/simplijutsu-pack.json',
   'workflows/video_simplijutsu_people.json',
   'workflows/video_simplijutsu_things.json',
+  'workflows/video_simplijutsu_restyle.json',
   'workflows/video_simplijutsu_motion.json',
 ];
 

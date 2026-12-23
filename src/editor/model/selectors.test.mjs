@@ -143,7 +143,7 @@ test('run input: motion never removes the background', () => {
   assert.equal(runInputFor(restored, recipe({ mode: 'motion', id: 'simplijutsu:motion' })).removeBackground, false);
 });
 test('run input: Remove background is never a preset switch', () => {
-  for (const mode of ['people', 'things', 'motion']) {
+  for (const mode of ['people', 'things', 'restyle', 'motion']) {
     const s = studioReducer(loaded(), { type: 'MODE_CHANGED', mode });
     assert.equal('removeBackground' in runInputFor(s, recipe({ mode })).switches, false, mode);
   }
@@ -238,7 +238,7 @@ test('missing: the vague words only count in Swap a Person', () => {
 });
 
 test('reason: the missing picture and sentence are named per mode', () => {
-  for (const mode of ['people', 'things', 'motion']) {
+  for (const mode of ['people', 'things', 'restyle', 'motion']) {
     const s = studioReducer(loaded(), { type: 'MODE_CHANGED', mode });
     assert.equal(reasonLine(s).key, `modes.${mode}.missingPicture`);
     const withPic = studioReducer(s, { type: 'PICTURE_SET', slot: 0, picture: { path: 'C:/p.png' } });
@@ -328,4 +328,28 @@ test('recipeWait: no recipe yet is the studio getting ready, a recipe still chec
   assert.equal(recipeWait({ id: 'p', ready: false, checking: false }, 'ready'), null, 'not installed is the install button, not a wait');
   assert.equal(recipeWait({ id: 'p', ready: true, checking: false }, 'ready'), null);
   assert.equal(recipeWait({ id: 'p', ready: true }, 'ready'), null, 'a host that never says checking is never waited on');
+});
+
+// Restyle a Clip: one look picture and the finished scene, like the motion card.
+test('missing: Restyle needs only its look picture and the scene', () => {
+  const s = [
+    { type: 'MODE_CHANGED', mode: 'restyle' },
+    { type: 'PICTURE_SET', slot: 0, picture: { path: 'C:/r.png' } },
+    { type: 'SENTENCE_SET', text: 'anime style' },
+  ].reduce(studioReducer, loaded());
+  assert.deepEqual(missingInputs(s), []);
+});
+test('run input: restyle never removes the background', () => {
+  const restyle = studioReducer(loaded(), { type: 'MODE_CHANGED', mode: 'restyle' });
+  assert.equal(runInputFor(restyle, recipe({ mode: 'restyle', id: 'simplijutsu:restyle' })).removeBackground, false);
+  const restored = studioReducer(initialStudioState(), { type: 'SESSION_RESTORED', state: { ...restyle, inputs: { restyle: { removeBackground: true } } } });
+  assert.equal(runInputFor(restored, recipe({ mode: 'restyle', id: 'simplijutsu:restyle' })).removeBackground, false);
+});
+test('run input: Restyle runs whole seconds inside its 10 s range', () => {
+  const s = [
+    { type: 'MODE_CHANGED', mode: 'restyle' },
+    { type: 'TRIM_SET', trim: { start: 0.3, end: 7.2 } },
+  ].reduce(studioReducer, loaded());
+  assert.deepEqual(runInputFor(s, recipe({ mode: 'restyle', id: 'simplijutsu:restyle', range: { min: 4, max: 10 } })).clip,
+    { path: 'C:/c.mp4', start: 0.3, seconds: 6, width: 1920, height: 1080, hasAudio: true });
 });

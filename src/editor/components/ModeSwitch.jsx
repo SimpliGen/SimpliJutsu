@@ -2,7 +2,7 @@ import React from 'react';
 import { MODE_ORDER, MODES } from '../model/modes.mjs';
 import Segmented from './Segmented.jsx';
 
-// The three modes as one radio group. `disabled` while a run is in progress.
+// The modes as one radio group. `disabled` while a run is in progress.
 export default function ModeSwitch({ mode, onChange, disabled = false, t }) {
   const options = MODE_ORDER.map((id) => ({ id, label: t(MODES[id].labelKey, MODES[id].fallbackLabel) }));
   return (

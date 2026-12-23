@@ -110,6 +110,9 @@
     "people": {
       "body": "Klipteki birinin yerine yeni bir karakter koyun."
     },
+    "restyle": {
+      "body": "Klibin stilini bir resimle değiştirin, hareketini ve düzenini koruyun."
+    },
     "things": {
       "body": "Bir şeyi diğerine dönüştürün, aynı hareketle."
     }
@@ -152,6 +155,22 @@
       },
       "stepPictures": "Yeni karakter",
       "stepSentence": "Kimi değiştirmek gerekir"
+    },
+    "restyle": {
+      "example": "bir şövalye yürüyor",
+      "help": "Birkaç kelime yeter. Klibin hareketi ve düzeni kalır, görünüm resminizden gelir.",
+      "label": "Stil değiştir",
+      "missingPicture": "Yeni görünümün bir resmini ekleyin",
+      "missingSentence": "Bitmiş sahneyi anlatın",
+      "placeholder": "Örneğin: bir şövalye karanlık çöl alacakaranlığında bir ormanın içinde yürüyor",
+      "slotHint": "İstediğiniz görünümün bir resmi: bir stil, bir karakter ya da bir yer.",
+      "slots": {
+        "look": {
+          "label": "Yeni görünüm"
+        }
+      },
+      "stepPictures": "Yeni görünüm",
+      "stepSentence": "Bitmiş sahne"
     },
     "things": {
       "example": "telefonun yanındaki beyaz kahve fincanı",

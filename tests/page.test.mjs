@@ -22,6 +22,7 @@ test('the real bundle carries both prompting guides as text', async () => {
   await bundle({ entry: join(root, 'src/main.jsx'), outdir });
   const js = readFileSync(join(outdir, 'main.js'), 'utf8');
   assert.ok(js.includes('# Swap a thing prompting guide'), 'things guide');
+  assert.ok(js.includes('# Restyle a clip prompting guide'), 'restyle guide');
   assert.ok(js.includes('# Motion transfer prompting guide'), 'motion guide');
   assert.ok(js.includes('simpligen-install-button'), 'install button');
 });
@@ -32,6 +33,7 @@ test('the ComfyUI bundle carries both prompting guides and nothing of the Simpli
   await bundle({ entry: join(root, 'src/comfy/main.jsx'), outdir });
   const js = readFileSync(join(outdir, 'main.js'), 'utf8');
   assert.ok(js.includes('# Swap a thing prompting guide'), 'things guide');
+  assert.ok(js.includes('# Restyle a clip prompting guide'), 'restyle guide');
   assert.ok(js.includes('# Motion transfer prompting guide'), 'motion guide');
   assert.ok(!js.includes('simpligen-install-button'), 'no install button');
 });

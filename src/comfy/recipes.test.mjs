@@ -8,7 +8,7 @@ import { requiredClasses } from './nodePacks.mjs';
 import { createComfyRecipesStore } from './recipes.mjs';
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
-const IDS = ['simplijutsu-people', 'simplijutsu-things', 'simplijutsu-motion'];
+const IDS = ['simplijutsu-people', 'simplijutsu-things', 'simplijutsu-restyle', 'simplijutsu-motion'];
 
 /** A ComfyUI with every node class every recipe needs, and models present unless `missing` names the preset. */
 function setup({ missing = [], without = [], version = '0.42.0' } = {}) {
@@ -36,14 +36,14 @@ function setup({ missing = [], without = [], version = '0.42.0' } = {}) {
 
 const modes = (store) => store.getSnapshot().recipes.map((r) => [r.mode, r.checking ? 'checking' : r.ready ? 'ready' : 'not ready']);
 
-test('three recipes are listed checking, then each turns ready as its answer arrives', async () => {
+test('the four recipes are listed checking, then each turns ready as its answer arrives', async () => {
   const { store } = setup();
   const seen = [];
   store.subscribe(() => seen.push(modes(store)));
-  assert.deepEqual(modes(store), [['people', 'checking'], ['things', 'checking'], ['motion', 'checking']]);
+  assert.deepEqual(modes(store), [['people', 'checking'], ['things', 'checking'], ['restyle', 'checking'], ['motion', 'checking']]);
   await settle();
-  assert.deepEqual(modes(store), [['people', 'ready'], ['things', 'ready'], ['motion', 'ready']]);
-  assert.deepEqual(seen[0], [['people', 'ready'], ['things', 'checking'], ['motion', 'checking']]);
+  assert.deepEqual(modes(store), [['people', 'ready'], ['things', 'ready'], ['restyle', 'ready'], ['motion', 'ready']]);
+  assert.deepEqual(seen[0], [['people', 'ready'], ['things', 'checking'], ['restyle', 'checking'], ['motion', 'checking']]);
   assert.equal(store.getSnapshot().status, 'ready');
 });
 
@@ -51,7 +51,7 @@ test('a recipe whose models are missing is not ready and says what is missing', 
   const { store } = setup({ missing: ['simplijutsu-things'] });
   store.subscribe(() => {});
   await settle();
-  assert.deepEqual(modes(store), [['people', 'ready'], ['things', 'not ready'], ['motion', 'ready']]);
+  assert.deepEqual(modes(store), [['people', 'ready'], ['things', 'not ready'], ['restyle', 'ready'], ['motion', 'ready']]);
   const r = store.readinessOf('simplijutsu-things');
   assert.equal(r.ready, false);
   assert.equal(r.missingFiles.length, 1);
@@ -77,6 +77,7 @@ test('a recipe blocked only by a node pack or an old ComfyUI is marked setup, on
   await settle();
   const byId = (store) => Object.fromEntries(store.getSnapshot().recipes.map((r) => [r.id, r.blocker ?? null]));
   assert.equal(byId(noKj.store)['simplijutsu-people'], 'setup');
+  assert.equal(byId(noKj.store)['simplijutsu-restyle'], null);
   assert.equal(byId(noKj.store)['simplijutsu-motion'], null);
 
   const old = setup({ version: '0.41.0' });
@@ -114,7 +115,7 @@ test('a recipe ComfyUI could not answer for is not ready and says the check fail
   comfy.script('GET /simplijutsu/api/models/simplijutsu-motion', { status: 500, body: { code: 'boom', message: 'no' } });
   store.subscribe(() => {});
   await settle();
-  assert.deepEqual(modes(store), [['people', 'ready'], ['things', 'ready'], ['motion', 'not ready']]);
+  assert.deepEqual(modes(store), [['people', 'ready'], ['things', 'ready'], ['restyle', 'ready'], ['motion', 'not ready']]);
   assert.equal(store.readinessOf('simplijutsu-motion').checkFailed, true);
 });
 

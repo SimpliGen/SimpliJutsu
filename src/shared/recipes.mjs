@@ -8,7 +8,7 @@
 // estimate so the two never disagree.
 
 import { computeSceneChainPlan, resolveSceneChainConfig } from '@simpligen/workflow-core';
-import { MODE_ORDER } from '../editor/model/modes.mjs';
+import { MODES, MODE_ORDER } from '../editor/model/modes.mjs';
 import { nearestAspect } from '../editor/model/clipMath.mjs';
 
 /** The pack every SimpliJutsu preset lives in. */
@@ -56,7 +56,8 @@ function recipeFromPreset(preset, ready, blocker) {
     defaultSize: video.defaultResolutionTier ?? 0,
     qualities: Array.isArray(video.qualities) && video.qualities.length ? video.qualities : null,
     credit: studio.credit ?? null,
-    sound: video.acceptsReferenceVideos?.soundtrack && studio.mode !== 'motion' ? 'kept' : 'new',
+    // Only a mode that keeps the clip's sound plays it; restyle and motion make their own.
+    sound: video.acceptsReferenceVideos?.soundtrack && MODES[studio.mode].sound === 'kept' ? 'kept' : 'new',
     passesFor: (seconds) => passesFor(video, seconds),
     cloud: false,
     ready: ready === true,
@@ -67,7 +68,7 @@ function recipeFromPreset(preset, ready, blocker) {
   };
 }
 
-/** The pack's studio presets, ordered people, things, motion; others are left out. */
+/** The pack's studio presets, in MODE_ORDER (people, things, restyle, motion); others are left out. */
 export function studioPresetsOf(pack) {
   const presets = Array.isArray(pack?.presets) ? pack.presets : [];
   return presets

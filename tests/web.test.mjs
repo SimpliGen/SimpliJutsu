@@ -41,6 +41,7 @@ test('the sources hash reads CRLF as LF and leaves tests out', async () => {
   const files = sourceFiles(root);
   assert.ok(files.includes('src/comfy/main.jsx'));
   assert.ok(files.includes('locales/en.json'));
+  assert.ok(files.includes('guides/restyle.md'));
   assert.ok(files.includes('guides/motion.md'));
   assert.ok(files.includes('package-lock.json'));
   assert.ok(!files.some((f) => f.endsWith('.test.mjs') || f.includes('.fixture.')));

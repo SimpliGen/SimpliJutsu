@@ -10,7 +10,7 @@ const packDir = fileURLToPath(new URL('../packs/', import.meta.url));
 const readText = (rel) => readFileSync(`${packDir}${rel}`, 'utf8');
 const readJson = (rel) => JSON.parse(readText(rel));
 const pack = readJson('simplijutsu-pack.json');
-const MODES = ['people', 'things', 'motion'];
+const MODES = ['people', 'things', 'restyle', 'motion'];
 
 test('the pack passes the structural check and has the agreed identity', () => {
   assert.deepEqual(checkPack(pack), { ok: true, problems: [] });
@@ -50,7 +50,7 @@ for (const mode of MODES) {
     assert.equal(video.workflow, `workflows/video_simplijutsu_${mode}.json`);
     if (mode === 'people') assert.equal(video.promptSwitches.greenScreen, ' Keep the plain green background.');
     else assert.deepEqual(video.promptSwitches ?? {}, {});
-    // The source's qualities are null for things and motion, so none are carried.
+    // The source's qualities are null for things, restyle and motion, so none are carried.
     assert.ok(video.qualities == null);
     for (const q of video.qualities ?? []) assert.equal(typeof stepsForQuality(video, q.id), 'number');
   });
@@ -136,8 +136,8 @@ test('things: a few words naming the thing become the whole swap instruction', (
   assert.equal(thingsPrompt("the woman's black dress."), `Replace only the woman's black dress in <Video 1> with the thing in <Picture 1>.${KEEP_REST}`);
 });
 
-test('motion: the card describes the picture and the shot itself, and the edit reads that text only once cleaned', () => {
-  const wf = JSON.parse(readFileSync(fileURLToPath(new URL('../workflows/video_simplijutsu_motion.json', import.meta.url)), 'utf8'));
+for (const mode of ['restyle', 'motion']) test(`${mode}: the card describes the picture and the shot itself, and the edit reads that text only once cleaned`, () => {
+  const wf = JSON.parse(readFileSync(fileURLToPath(new URL(`../workflows/video_simplijutsu_${mode}.json`, import.meta.url)), 'utf8'));
   const from = (link) => wf[link[0]];
   const edit = wf['edit_459:474'].inputs;
   const cleaner = from(edit.prompt);
@@ -158,6 +158,21 @@ test('motion: the card describes the picture and the shot itself, and the edit r
   assert.deepEqual(described.map((n) => n.inputs.image), [edit['images.image_2'], edit['images.image_1']], 'the look picture, then the first frame');
   for (const n of described) assert.deepEqual(n.inputs.clip, edit.clip, 'the encoder the edit already loads');
   assert.ok(pieces.some((p) => typeof p === 'string' && p.includes('{{prompt}}')), 'the person\'s words reach the edit');
+});
+
+test('restyle: one look picture, 4 to 10 s, its own sound, the two LTX sizes, nothing from KJNodes', () => {
+  const { video } = pack.presets.find((p) => p.id === 'simplijutsu-restyle');
+  assert.deepEqual(video.supports, ['local']);
+  assert.equal(video.acceptsReferenceImages.max, 1);
+  assert.deepEqual(video.acceptsReferenceImages.slotLabels, ['New look']);
+  assert.equal(video.acceptsReferenceVideos.soundtrack, false);
+  assert.deepEqual([video.duration.min, video.duration.max], [4, 10]);
+  assert.deepEqual(video.resolutionOptions.map((o) => o.label), ['512p', '704p']);
+  assert.deepEqual(video.extensions.map((e) => e.name), ['rgthree-comfy']);
+  for (const m of video.extraModels) {
+    assert.ok(video.sizes[m.url] > 0, m.filename);
+    assert.match(video.checksums[m.url], /^[0-9a-f]{64}$/, m.filename);
+  }
 });
 
 test('things: the start or end of the instruction typed by the person is not said twice', () => {

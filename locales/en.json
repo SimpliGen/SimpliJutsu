@@ -110,6 +110,9 @@
     "people": {
       "body": "Put a new character in place of someone in the clip."
     },
+    "restyle": {
+      "body": "Restyle the clip from a picture, keep its movement and layout."
+    },
     "things": {
       "body": "Turn one thing into another, with the same motion."
     }
@@ -152,6 +155,22 @@
       },
       "stepPictures": "New character",
       "stepSentence": "Who to replace"
+    },
+    "restyle": {
+      "example": "a knight walks",
+      "help": "A few words are enough. The clip's movement and layout stay, the look comes from your picture.",
+      "label": "Restyle a Clip",
+      "missingPicture": "Add a picture of the new look",
+      "missingSentence": "Describe the finished scene",
+      "placeholder": "For example: a knight walks through a snowy forest at dusk",
+      "slotHint": "A picture of the look you want: a style, a character or a place.",
+      "slots": {
+        "look": {
+          "label": "New look"
+        }
+      },
+      "stepPictures": "New look",
+      "stepSentence": "The finished scene"
     },
     "things": {
       "example": "the white coffee mug next to the phone",

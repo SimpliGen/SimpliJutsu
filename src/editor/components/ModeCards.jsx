@@ -3,6 +3,7 @@ import React from 'react';
 const BODY = Object.freeze({
   people: 'Put a new character in place of someone in the clip.',
   things: 'Turn one thing into another, with the same motion.',
+  restyle: 'Restyle the clip from a picture, keep its movement and layout.',
   motion: 'Give the whole scene a new look, keep the movement.',
 });
 

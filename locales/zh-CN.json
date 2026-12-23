@@ -110,6 +110,9 @@
     "people": {
       "body": "用新角色替换视频片段中的某个人。"
     },
+    "restyle": {
+      "body": "根据图片改变视频片段的风格，保留其运动和构图。"
+    },
     "things": {
       "body": "将一个东西转换为另一个，保留相同的运动。"
     }
@@ -152,6 +155,22 @@
       },
       "stepPictures": "新角色",
       "stepSentence": "要替换的人"
+    },
+    "restyle": {
+      "example": "一位骑士在行走",
+      "help": "几个词就够了。视频片段的运动和构图保持不变，外观来自你的图片。",
+      "label": "改变风格",
+      "missingPicture": "添加新外观的图片",
+      "missingSentence": "描述最终场景",
+      "placeholder": "例如：一个骑士在黄昏时穿过积雪的森林",
+      "slotHint": "你想要的外观的图片：一种风格、一个角色或一个地方。",
+      "slots": {
+        "look": {
+          "label": "新外观"
+        }
+      },
+      "stepPictures": "新外观",
+      "stepSentence": "最终场景"
     },
     "things": {
       "example": "电话旁的白色咖啡杯",

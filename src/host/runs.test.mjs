@@ -138,13 +138,15 @@ test('a run on the whole clip submits the clip itself and does not trim', async 
   assert.equal(submit.inputs.options.durationSeconds, 12);
 });
 
-test('a mode that makes a new sound sends the clip without its sound', async () => {
-  const { sg, actions } = setup();
-  await actions.startRun(input({ mode: 'motion', recipeId: 'simplijutsu-motion', pictures: [{ path: 'p1' }] }), 'local');
-  const [submit] = sg.callsOf('queue.submit');
-  assert.equal(submit.presetId, 'simplijutsu-pack:simplijutsu-motion');
-  assert.deepEqual(submit.inputs.referenceVideos, [{ handle: 'h-clip-cut', soundtrack: 'none', durationSeconds: 7 }]);
-});
+for (const mode of ['restyle', 'motion']) {
+  test(`a mode that makes a new sound sends the clip without its sound (${mode})`, async () => {
+    const { sg, actions } = setup();
+    await actions.startRun(input({ mode, recipeId: `simplijutsu-${mode}`, pictures: [{ path: 'p1' }] }), 'local');
+    const [submit] = sg.callsOf('queue.submit');
+    assert.equal(submit.presetId, `simplijutsu-pack:simplijutsu-${mode}`);
+    assert.deepEqual(submit.inputs.referenceVideos, [{ handle: 'h-clip-cut', soundtrack: 'none', durationSeconds: 7 }]);
+  });
+}
 
 test('a quality is sent only when the recipe has qualities and the input names one', async () => {
   const plain = setup();

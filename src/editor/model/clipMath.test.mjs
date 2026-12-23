@@ -8,6 +8,11 @@ import {
 test('Motion caps a 20 s trim at 10 s from the same start', () => {
   assert.deepEqual(clampTrim({ start: 3, end: 23 }, 40, MODES.motion.range), { start: 3, end: 13 });
 });
+test('Restyle caps a 20 s trim at 10 s from the same start, and opens a 45 s clip at 10 s', () => {
+  assert.deepEqual(clampTrim({ start: 3, end: 23 }, 40, MODES.restyle.range), { start: 3, end: 13 });
+  assert.deepEqual(initialTrim(45, MODES.restyle.range), { start: 0, end: 10 });
+  assert.equal(runSeconds({ start: 0, end: 40 }, MODES.restyle.range), 10);
+});
 test('the trim stays inside the clip and keeps the minimum', () => {
   assert.deepEqual(clampTrim({ start: -2, end: 50 }, 20, MODES.people.range), { start: 0, end: 20 });
   assert.deepEqual(clampTrim({ start: 18, end: 19 }, 20, MODES.people.range), { start: 16, end: 20 });

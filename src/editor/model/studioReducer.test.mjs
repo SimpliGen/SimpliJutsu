@@ -100,6 +100,7 @@ test('state 1, empty: the studio opens with no clip and a fresh state', () => {
     inputs: {
       people: { pictures: [], sentence: '', greenScreen: false, removeBackground: true },
       things: { pictures: [], sentence: '', greenScreen: false, removeBackground: true },
+      restyle: { pictures: [], sentence: '', greenScreen: false, removeBackground: true },
       motion: { pictures: [], sentence: '', greenScreen: false, removeBackground: true },
     },
     settings: { open: false, size: null, quality: null, snap: true },
@@ -116,6 +117,8 @@ test('state 1, empty: the studio opens with no clip and a fresh state', () => {
 test('state 1, empty: a mode card preselects the mode before a clip', () => {
   const s = go({ type: 'MODE_CHANGED', mode: 'motion' });
   assert.deepEqual([s.screen, s.mode, s.trim, s.compare.position], ['empty', 'motion', null, 50]);
+  const r = go({ type: 'MODE_CHANGED', mode: 'restyle' });
+  assert.deepEqual([r.screen, r.mode, r.trim, r.compare.position], ['empty', 'restyle', null, 50]);
 });
 test('state 1, empty: "Use another clip" clears the clip and keeps the mode', () => {
   const s = studioReducer(studioReducer(withTake(), { type: 'MODE_CHANGED', mode: 'things' }), { type: 'CLIP_CLEARED' });
@@ -250,6 +253,8 @@ test('a picture in the second slot alone leaves a hole before it', () => {
 test('a slot the mode does not have is refused', () => {
   const s = studioReducer(loaded(), { type: 'MODE_CHANGED', mode: 'motion' });
   assert.equal(studioReducer(s, { type: 'PICTURE_SET', slot: 1, picture: { path: 'C:/b.png' } }), s);
+  const r = studioReducer(loaded(), { type: 'MODE_CHANGED', mode: 'restyle' });
+  assert.equal(studioReducer(r, { type: 'PICTURE_SET', slot: 1, picture: { path: 'C:/b.png' } }), r);
 });
 test('a new picture in a slot replaces the one before', () => {
   const s = [
@@ -290,6 +295,8 @@ test('Remove background is a switch of the modes that remove it, kept per mode',
   assert.equal(on.inputs.people.removeBackground, true);
   const motion = studioReducer(loaded(), { type: 'MODE_CHANGED', mode: 'motion' });
   assert.equal(studioReducer(motion, { type: 'REMOVE_BACKGROUND_SET', on: false }), motion);
+  const restyle = studioReducer(loaded(), { type: 'MODE_CHANGED', mode: 'restyle' });
+  assert.equal(studioReducer(restyle, { type: 'REMOVE_BACKGROUND_SET', on: false }), restyle);
 });
 test('Remove background waits while a run goes', () => {
   const running = studioReducer(loaded(), { type: 'RUN_STARTED', takeId: 'g1', where: 'local' });
@@ -300,6 +307,7 @@ test('a saved session keeps Remove background, and one without the field restore
   assert.equal(kept.inputs.people.removeBackground, false);
   const older = restore({ ...savedTakes(), inputs: { people: { pictures: [], sentence: 'the man', greenScreen: true } } });
   assert.equal(older.inputs.people.removeBackground, true);
+  assert.equal(older.inputs.restyle.removeBackground, true);
   assert.equal(older.inputs.motion.removeBackground, true);
 });
 test('an unknown mode is refused', () => {
@@ -579,11 +587,13 @@ test('a different clip clears the sentences that name something in the clip, and
     { type: 'PICTURE_SET', slot: 0, picture: pic }, { type: 'SENTENCE_SET', text: 'woman running' },
     { type: 'MODE_CHANGED', mode: 'things' }, { type: 'SENTENCE_SET', text: 'the white mug becomes this can' },
     { type: 'MODE_CHANGED', mode: 'motion' }, { type: 'SENTENCE_SET', text: 'a knight in a snowy forest' },
+    { type: 'MODE_CHANGED', mode: 'restyle' }, { type: 'SENTENCE_SET', text: 'anime style' },
     { type: 'MODE_CHANGED', mode: 'people' });
   s = studioReducer(s, { type: 'CLIP_LOADED', clip: clip({ path: 'C:/other.mp4' }) });
   assert.equal(s.inputs.people.sentence, '');
   assert.equal(s.inputs.things.sentence, '');
   assert.equal(s.inputs.motion.sentence, 'a knight in a snowy forest', 'the finished scene does not name the clip');
+  assert.equal(s.inputs.restyle.sentence, 'anime style', 'nor does the restyled scene');
   assert.deepEqual(s.inputs.people.pictures, [pic]);
 });
 test('the same clip loaded again keeps the sentences', () => {

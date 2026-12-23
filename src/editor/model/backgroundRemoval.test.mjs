@@ -43,6 +43,7 @@ test('downloading: the label says how far, in whole percent', () => {
 test('the switch shows only in a mode that removes the background, on a SimpliGen that offers it', () => {
   assert.equal(showsRemoveBackground(MODES.people, state()), true);
   assert.equal(showsRemoveBackground(MODES.things, state({ installed: true })), true);
+  assert.equal(showsRemoveBackground(MODES.restyle, state()), false);
   assert.equal(showsRemoveBackground(MODES.motion, state()), false);
   assert.equal(showsRemoveBackground(MODES.people, state({ offered: false })), false);
   assert.equal(showsRemoveBackground(MODES.people, null), false, 'an older host has no such member');

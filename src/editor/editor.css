@@ -148,7 +148,7 @@ html :where(.sj-studio) label { margin: 0; }
 .sj-segmented--video .sj-segmented__btn.is-active { background: var(--sj-overlay-button); color: var(--sg2-text-primary); }
 
 /* Mode cards */
-.sj-modecards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sj-modecards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .sj-modecard { display: flex; flex-direction: column; gap: 6px; padding: 14px; text-align: left; border: 1.5px solid transparent; border-radius: var(--sg2-radius-lg); background: var(--sg2-bg-surface); color: var(--sg2-text-primary); font: inherit; cursor: pointer; }
 .sj-modecard:hover { background: var(--sg2-bg-raised); }
 .sj-modecard.is-preselected { border-color: var(--sg2-accent); }

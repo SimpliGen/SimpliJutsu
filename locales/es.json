@@ -110,6 +110,9 @@
     "people": {
       "body": "Pon un nuevo personaje en lugar de alguien en el clip."
     },
+    "restyle": {
+      "body": "Cambia el estilo del clip a partir de una imagen, mantén su movimiento y su composición."
+    },
     "things": {
       "body": "Convierte una cosa en otra, con el mismo movimiento."
     }
@@ -152,6 +155,22 @@
       },
       "stepPictures": "Nuevo personaje",
       "stepSentence": "A quién reemplazar"
+    },
+    "restyle": {
+      "example": "un caballero camina",
+      "help": "Bastan unas pocas palabras. El movimiento y la composición del clip se mantienen, el aspecto viene de tu imagen.",
+      "label": "Estilo",
+      "missingPicture": "Añade una imagen del nuevo aspecto",
+      "missingSentence": "Describe la escena terminada",
+      "placeholder": "Por ejemplo: un caballero camina a través de un bosque nevado al atardecer",
+      "slotHint": "Una imagen del aspecto que quieres: un estilo, un personaje o un lugar.",
+      "slots": {
+        "look": {
+          "label": "Nuevo aspecto"
+        }
+      },
+      "stepPictures": "Nuevo aspecto",
+      "stepSentence": "La escena terminada"
     },
     "things": {
       "example": "la taza de café blanca junto al teléfono",

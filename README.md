@@ -1,9 +1,10 @@
 # SimpliJutsu
 
-SimpliJutsu is an open-source video swap studio for your own PC. Pick a clip, mark what to change, choose a replacement, and it runs locally. It has three modes:
+SimpliJutsu is an open-source video swap studio for your own PC. Pick a clip, mark what to change, choose a replacement, and it runs locally. It has four modes:
 
 - **People**: swap a person in a clip for someone else (MiniMax H3).
 - **Things**: swap an object or a character in a clip (MiniMax H3).
+- **Restyle**: restyle a clip from a picture: the clip's movement and layout stay, the look comes from the picture (LTX 2.3, with Qwen Image 2.1 for the first frame).
 - **Motion**: give a picture the movement of a clip (LTX 2.3, with Qwen Image 2.1 for the first frame).
 
 Nothing is uploaded to a cloud service. The one network use is the model download you start yourself from the studio.

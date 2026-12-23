@@ -29,7 +29,7 @@ test('front matter goes; headings, paragraphs and lists stay', () => {
 });
 
 test('the shipped guides read without front matter', () => {
-  for (const name of ['things', 'motion']) {
+  for (const name of ['things', 'restyle', 'motion']) {
     const blocks = guideBlocks(readFileSync(new URL(`../../../guides/${name}.md`, import.meta.url), 'utf8'));
     assert.equal(blocks[0].type, 'h1', name);
     assert.ok(!JSON.stringify(blocks).includes('family:'), name);

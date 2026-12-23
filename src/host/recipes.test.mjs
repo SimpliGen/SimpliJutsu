@@ -15,10 +15,11 @@ test('ready mirrors the preset readiness SimpliGen reports', async () => {
   await store.load();
   const snap = store.getSnapshot();
   assert.equal(snap.status, 'ready');
-  assert.deepEqual(snap.recipes.map((r) => [r.mode, r.ready]), [['people', false], ['things', true], ['motion', false]]);
+  assert.deepEqual(snap.recipes.map((r) => [r.mode, r.ready]), [['people', false], ['things', true], ['restyle', false], ['motion', false]]);
   assert.deepEqual(sg.callsOf('presets.readiness'), [
     { presetId: 'simplijutsu-pack:simplijutsu-people', mediaType: 'video' },
     { presetId: 'simplijutsu-pack:simplijutsu-things', mediaType: 'video' },
+    { presetId: 'simplijutsu-pack:simplijutsu-restyle', mediaType: 'video' },
     { presetId: 'simplijutsu-pack:simplijutsu-motion', mediaType: 'video' },
   ]);
 });
@@ -35,22 +36,25 @@ test('every mode is listed at once and each turns usable when its own check answ
   const first = store.getSnapshot();
   assert.equal(first.status, 'ready');
   assert.deepEqual(first.recipes.map((r) => [r.mode, r.checking, r.ready]), [
-    ['people', true, false], ['things', true, false], ['motion', true, false],
+    ['people', true, false], ['things', true, false], ['restyle', true, false], ['motion', true, false],
   ]);
   pending.get('simplijutsu-pack:simplijutsu-people')({ ready: true, missing: [] });
   await settle();
   await settle();
   const second = store.getSnapshot();
   assert.deepEqual(second.recipes.map((r) => [r.mode, r.checking, r.ready]), [
-    ['people', false, true], ['things', true, false], ['motion', true, false],
-  ], 'people is usable while things and motion are still being checked');
+    ['people', false, true], ['things', true, false], ['restyle', true, false], ['motion', true, false],
+  ], 'people is usable while the others are still being checked');
   pending.get('simplijutsu-pack:simplijutsu-things')({ ready: false, missing: ['x'] });
+  await settle();
+  await settle();
+  pending.get('simplijutsu-pack:simplijutsu-restyle')({ ready: true, missing: [] });
   await settle();
   await settle();
   pending.get('simplijutsu-pack:simplijutsu-motion')({ ready: true, missing: [] });
   await store.load();
   assert.deepEqual(store.getSnapshot().recipes.map((r) => [r.mode, r.checking, r.ready]), [
-    ['people', false, true], ['things', false, false], ['motion', false, true],
+    ['people', false, true], ['things', false, false], ['restyle', false, true], ['motion', false, true],
   ]);
   assert.ok(heard >= 4, 'subscribers hear the list, then each answer');
 });
@@ -80,7 +84,7 @@ test('a presets.view event for one of the presets asks its readiness again and t
   assert.ok(heard >= 2);
   sg.emit('presets.view', { id: 'other-pack:other', mediaType: 'video', view: {} });
   await settle();
-  assert.equal(sg.callsOf('presets.readiness').length, 4, 'another plugin\'s preset is not asked about');
+  assert.equal(sg.callsOf('presets.readiness').length, 5, 'another plugin\'s preset is not asked about');
   unsubscribe();
   assert.equal(sg.listenerCount('presets.view'), 0);
 });
@@ -93,7 +97,7 @@ test('the first subscriber starts the load and watches the presets', async () =>
   await settle();
   assert.equal(store.getSnapshot().status, 'ready');
   assert.deepEqual(sg.callsOf('presets.watch').map((a) => a.presetId), [
-    'simplijutsu-pack:simplijutsu-people', 'simplijutsu-pack:simplijutsu-things', 'simplijutsu-pack:simplijutsu-motion',
+    'simplijutsu-pack:simplijutsu-people', 'simplijutsu-pack:simplijutsu-things', 'simplijutsu-pack:simplijutsu-restyle', 'simplijutsu-pack:simplijutsu-motion',
   ]);
   unsubscribe();
 });
@@ -104,25 +108,26 @@ test('the presets are unwatched when the last listener leaves, and on dispose', 
   const a = store.subscribe(() => {});
   const b = store.subscribe(() => {});
   await settle();
-  assert.equal(sg.callsOf('presets.watch').length, 3, 'one watch per preset, however many listen');
+  assert.equal(sg.callsOf('presets.watch').length, 4, 'one watch per preset, however many listen');
   a();
   assert.equal(sg.callsOf('presets.unwatch').length, 0);
   b();
   assert.deepEqual(sg.callsOf('presets.unwatch'), [
     { presetId: 'simplijutsu-pack:simplijutsu-people', mediaType: 'video' },
     { presetId: 'simplijutsu-pack:simplijutsu-things', mediaType: 'video' },
+    { presetId: 'simplijutsu-pack:simplijutsu-restyle', mediaType: 'video' },
     { presetId: 'simplijutsu-pack:simplijutsu-motion', mediaType: 'video' },
   ]);
 
   store.subscribe(() => {});
   await settle();
-  assert.equal(sg.callsOf('presets.watch').length, 6);
+  assert.equal(sg.callsOf('presets.watch').length, 8);
   assert.equal(sg.listenerCount('presets.view'), 1);
   store.dispose();
-  assert.equal(sg.callsOf('presets.unwatch').length, 6);
+  assert.equal(sg.callsOf('presets.unwatch').length, 8);
   assert.equal(sg.listenerCount('presets.view'), 0);
   store.dispose();
-  assert.equal(sg.callsOf('presets.unwatch').length, 6, 'a second dispose unwatches nothing');
+  assert.equal(sg.callsOf('presets.unwatch').length, 8, 'a second dispose unwatches nothing');
 });
 
 test('a listener that comes back reads readiness again, so an install finished meanwhile shows ready', async () => {

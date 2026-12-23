@@ -30,16 +30,18 @@ test('a node pack that is not installed is named with its link', () => {
   assert.deepEqual(r.missingClasses, []);
 });
 
-test('motion needs nothing from KJNodes, so without that pack it is ready', () => {
-  const motion = pack.presets.find((p) => p.id === 'simplijutsu-motion').video;
-  const text = readFileSync(new URL(`../../workflows/${workflowNameOf(motion)}`, import.meta.url), 'utf8');
-  const all = new Set(requiredClasses(motion, text));
-  const objectInfo = new Set(all);
-  objectInfo.delete('GetImageSizeAndCount');
-  const r = readinessOf({ video: motion, workflowText: text, objectInfo, comfyVersion: '0.45.0', models: modelsReady });
-  assert.equal(r.ready, true);
-  assert.deepEqual(r.missingPacks, []);
-});
+for (const mode of ['restyle', 'motion']) {
+  test(`${mode} needs nothing from KJNodes, so without that pack it is ready`, () => {
+    const video = pack.presets.find((p) => p.id === `simplijutsu-${mode}`).video;
+    const text = readFileSync(new URL(`../../workflows/${workflowNameOf(video)}`, import.meta.url), 'utf8');
+    const all = new Set(requiredClasses(video, text));
+    const objectInfo = new Set(all);
+    objectInfo.delete('GetImageSizeAndCount');
+    const r = readinessOf({ video, workflowText: text, objectInfo, comfyVersion: '0.45.0', models: modelsReady });
+    assert.equal(r.ready, true);
+    assert.deepEqual(r.missingPacks, []);
+  });
+}
 
 test('a missing class no pack provides means ComfyUI needs an update', () => {
   const objectInfo = new Set(everything);

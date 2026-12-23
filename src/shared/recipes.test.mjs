@@ -13,10 +13,10 @@ test('a preset id is the pack id and the recipe id', () => {
   assert.equal(presetIdOf('simplijutsu-things'), 'simplijutsu-pack:simplijutsu-things');
 });
 
-test('the three recipes come people, things, motion, never offered in the cloud', () => {
+test('the four recipes come people, things, restyle, motion, never offered in the cloud', () => {
   const recipes = recipesFromPack(pack);
-  assert.deepEqual(recipes.map((r) => r.mode), ['people', 'things', 'motion']);
-  assert.deepEqual(recipes.map((r) => r.id), ['simplijutsu-people', 'simplijutsu-things', 'simplijutsu-motion']);
+  assert.deepEqual(recipes.map((r) => r.mode), ['people', 'things', 'restyle', 'motion']);
+  assert.deepEqual(recipes.map((r) => r.id), ['simplijutsu-people', 'simplijutsu-things', 'simplijutsu-restyle', 'simplijutsu-motion']);
   for (const r of recipes) {
     assert.equal(r.cloud, false);
     assert.equal(r.ready, false);
@@ -25,7 +25,7 @@ test('the three recipes come people, things, motion, never offered in the cloud'
 });
 
 test('a recipe reads the preset: range, slots, sizes, credit, qualities, sound', () => {
-  const [people, things, motion] = recipesFromPack(pack);
+  const [people, things, restyle, motion] = recipesFromPack(pack);
   const video = presetOf('simplijutsu-people').video;
   assert.equal(people.name, presetOf('simplijutsu-people').name);
   assert.deepEqual(people.range, { min: video.duration.min, max: video.duration.max });
@@ -36,11 +36,28 @@ test('a recipe reads the preset: range, slots, sizes, credit, qualities, sound',
   assert.equal(people.defaultSize, video.defaultResolutionTier);
   assert.equal(people.credit, video.simplijutsu.credit);
   assert.equal(people.credit, 'MiniMax H3');
+  assert.equal(restyle.credit, null);
   assert.equal(motion.credit, null);
   assert.equal(people.qualities, null);
   assert.equal(people.sound, 'kept');
   assert.equal(things.sound, 'kept');
+  assert.equal(restyle.sound, 'new');
   assert.equal(motion.sound, 'new');
+});
+
+test('restyle reads its own preset: one look picture, 4 to 10 s, two sizes, its own sound', () => {
+  const restyle = recipesFromPack(pack).find((r) => r.mode === 'restyle');
+  const video = presetOf('simplijutsu-restyle').video;
+  assert.equal(restyle.id, 'simplijutsu-restyle');
+  assert.equal(restyle.name, 'Restyle a Clip');
+  assert.deepEqual(restyle.range, { min: 4, max: 10 });
+  assert.equal(restyle.slots, 1);
+  assert.deepEqual(restyle.sizes.map((s) => s.label), ['512p', '704p']);
+  assert.deepEqual(restyle.sizes[0].aspects, Object.keys(video.resolutionOptions[0].aspects));
+  assert.equal(restyle.defaultSize, 0);
+  assert.equal(restyle.qualities, null);
+  assert.equal(restyle.sound, 'new');
+  for (const seconds of [4, 5, 10]) assert.equal(restyle.passesFor(seconds), 1);
 });
 
 test('qualities are the preset video block\'s qualities when it has some', () => {
@@ -54,13 +71,14 @@ test('qualities are the preset video block\'s qualities when it has some', () =>
 });
 
 test('passesFor counts the scene chain plan the render splits the clip by', () => {
-  const [people, , motion] = recipesFromPack(pack);
+  const [people, , restyle, motion] = recipesFromPack(pack);
   const chain = resolveSceneChainConfig(presetOf('simplijutsu-people').video, 'video');
   for (const seconds of [4, 5, 6, 12, 30]) {
     assert.equal(people.passesFor(seconds), computeSceneChainPlan({ durationSeconds: seconds, config: chain }).scenes.length);
   }
   assert.equal(people.passesFor(12), 2);
   assert.equal(people.passesFor(30), 6);
+  assert.equal(restyle.passesFor(10), 1);
   assert.equal(motion.passesFor(10), 1);
   assert.equal(passesFor(presetOf('simplijutsu-people').video, 0), 1);
 });

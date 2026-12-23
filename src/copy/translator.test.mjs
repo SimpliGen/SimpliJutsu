@@ -48,7 +48,7 @@ test('no locale value has a dash aside', () => {
 });
 
 test('guides exist, are non-empty and have no dash asides', () => {
-  for (const name of ['things', 'motion']) {
+  for (const name of ['things', 'restyle', 'motion']) {
     const p = new URL(`../../guides/${name}.md`, import.meta.url);
     assert.ok(existsSync(p), name);
     const text = readFileSync(p, 'utf8');

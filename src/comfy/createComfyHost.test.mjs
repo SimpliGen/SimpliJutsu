@@ -42,7 +42,7 @@ function make({ storage = memoryStorage(), clientId = 'page-7' } = {}) {
     api,
     pack,
     translator: createTranslator({ bundles: BUNDLES, language: 'en' }),
-    guides: { things: '# Things guide', motion: '# Motion guide' },
+    guides: { things: '# Things guide', restyle: '# Restyle guide', motion: '# Motion guide' },
     openGuidePanel: (text) => opened.push(text),
     storage,
     clientId,
@@ -119,7 +119,8 @@ test('openGuide opens the mode\'s guide; people has none', () => {
   const { host, opened } = make();
   host.openGuide({ mode: 'things' });
   host.openGuide({ mode: 'people' });
-  assert.deepEqual(opened, ['# Things guide']);
+  host.openGuide({ mode: 'restyle' });
+  assert.deepEqual(opened, ['# Things guide', '# Restyle guide']);
   host.dispose();
 });
 
@@ -156,6 +157,18 @@ test('the run queues its prompt under the page\'s client id, the one the socket 
     assert.equal(comfy.queued[0].clientId, 'kept-id');
     await until(() => comfy.sockets.length > 0);
     assert.match(comfy.sockets[0].url, /clientId=kept-id/);
+  } finally {
+    host.dispose();
+  }
+});
+
+test('a restyle run queues one prompt from its own workflow', async () => {
+  const { comfy, host } = make();
+  try {
+    const { takeId } = await host.startRun({ ...motionRun, recipeId: 'simplijutsu-restyle', mode: 'restyle' }, 'local');
+    assert.ok(takeId);
+    assert.equal(comfy.queued.length, 1);
+    assert.ok(comfy.requests.some((r) => r.path === '/simplijutsu/api/workflow/video_simplijutsu_restyle.json'), 'the restyle workflow is read');
   } finally {
     host.dispose();
   }
