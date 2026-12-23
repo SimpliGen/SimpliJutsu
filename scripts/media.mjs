@@ -67,11 +67,11 @@ export function tileArgs({ icon, output, size = 128 }) {
   return {
     tool: 'magick',
     args: [
-      '-size', box, '-define', 'gradient:direction=SouthEast', `gradient:${VIOLET}-${CYAN}`,
+      '-size', box, '-define', 'gradient:direction=SouthEast', `gradient:${VIOLET}-${CYAN}`, '-alpha', 'set',
       '(', '-size', box, 'xc:none', '-fill', 'white', '-draw', `roundrectangle 0,0,${size - 1},${size - 1},${radius},${radius}`, ')',
       '-compose', 'DstIn', '-composite',
       '(', icon, '-resize', `${inner}x${inner}`, ')', '-gravity', 'center', '-compose', 'Over', '-composite',
-      output,
+      `PNG32:${output}`,
     ],
   };
 }
@@ -89,9 +89,9 @@ export function cardArgs({ tile, frame, output, bold = 'C:/Windows/Fonts/segoeui
       '-gravity', 'east', '-composite',
       '(', tile, '-resize', '120x120', ')', '-gravity', 'northwest', '-geometry', '+72+150', '-composite',
       '-fill', TEXT, '-font', bold, '-pointsize', '68', '-annotate', '+72+300', 'SimpliJutsu',
-      '-font', regular, '-pointsize', '30', '-annotate', '+72+410', 'Swap people, things and motion\nin your videos.',
+      '-font', regular, '-pointsize', '30', '-annotate', '+72+410', 'Swap people and things, restyle a clip,\nor bring a picture to life.',
       '-pointsize', '24', '-fill', '#8b949e', '-annotate', '+72+520', 'Open source. Runs on your own GPU in ComfyUI.',
-      output,
+      '-depth', '8', output,
     ],
   };
 }

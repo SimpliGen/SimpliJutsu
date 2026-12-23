@@ -49,6 +49,22 @@ test('tileArgs and cardArgs size their output', () => {
   assert.ok(card.args.includes('1280x640'));
 });
 
+test('the logo tile keeps its rounded corners see-through', () => {
+  const { args } = tileArgs({ icon: 'icon.png', output: 'logo.png' });
+  // Without an alpha channel the corners cut away by the rounded mask come out black.
+  assert.ok(args.indexOf('-alpha') > -1 && args[args.indexOf('-alpha') + 1] === 'set');
+  assert.equal(args.at(-1), 'PNG32:logo.png');
+});
+
+test('the social card is 8 bit and names all four cards', () => {
+  const { args } = cardArgs({ tile: 'logo.png', frame: 'f.png', output: 's.png' });
+  // GitHub takes a social preview of at most 1 MB; 16 bit doubles the file.
+  assert.equal(args[args.indexOf('-depth') + 1], '8');
+  const text = args.join(' ');
+  assert.match(text, /restyle/i);
+  assert.match(text, /to life/);
+});
+
 test('every builder refuses a missing input', () => {
   assert.throws(() => loopArgs({ input: '', output: 'a.gif', start: 0, seconds: 1, width: 10 }));
   assert.throws(() => pairArgs({ left: '', right: 'r', output: 'p.gif', start: 0, seconds: 1, width: 10 }));
