@@ -119,7 +119,8 @@ test('a run on part of the clip trims it first and submits the cut', async () =>
       references: [{ handle: 'p1', label: 'Picture 1' }, { handle: 'p2', label: 'Picture 2' }],
       referenceVideos: [{ handle: 'h-clip-cut', soundtrack: 'own', durationSeconds: 7 }],
       switches: { greenScreen: true },
-      options: { resolution: '480p', aspectRatio: '16:9', durationSeconds: 7 },
+      // A run that splits into parts asks for the frames the clip holds whole: 158 of 7 s.
+      options: { resolution: '480p', aspectRatio: '16:9', durationSeconds: (158 - 0.5) / 24 },
     },
   }]);
   assert.deepEqual(sg.callsOf('queue.watch'), [{ jobId: 'j1' }]);
@@ -135,7 +136,7 @@ test('a run on the whole clip submits the clip itself and does not trim', async 
   assert.deepEqual(submit.inputs.referenceVideos, [{ handle: 'h-clip', soundtrack: 'own', durationSeconds: 12 }]);
   assert.equal('video' in submit.inputs, false, 'every mode reads the clip as a reference clip, never the main video');
   assert.equal(submit.inputs.options.aspectRatio, '9:16');
-  assert.equal(submit.inputs.options.durationSeconds, 12);
+  assert.equal(submit.inputs.options.durationSeconds, (277 - 0.5) / 24, 'the 277 frames 12 s holds whole');
 });
 
 test('a mode that makes a new sound sends the clip without its sound', async () => {

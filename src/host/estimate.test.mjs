@@ -25,7 +25,7 @@ test('estimateFor asks SimpliGen with the run\'s own options', async () => {
   assert.deepEqual(sg.callsOf('presets.estimate'), [{
     presetId: 'simplijutsu-pack:simplijutsu-people',
     mediaType: 'video',
-    inputs: { options: { resolution: '608p', aspectRatio: '9:16', durationSeconds: 9 } },
+    inputs: { options: { resolution: '608p', aspectRatio: '9:16', durationSeconds: (209 - 0.5) / 24 } },
   }]);
 });
 

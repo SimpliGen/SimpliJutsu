@@ -49,6 +49,8 @@ export const HOST_CODES = Object.freeze({
  * @property {string | null} credit
  * @property {'kept'|'new'} sound
  * @property {(seconds: number) => number} passesFor
+ * @property {(seconds: number) => number} [runSecondsFor]  the seconds a run of a clip asks for
+ *   (a host-side detail: a run that splits into parts asks for no more than the clip holds)
  * @property {boolean} cloud  Cloud runs this recipe (the host's cloud offer); the editor
  *   offers a Cloud way out only when this is true and the host has a cloud slot
  * @property {boolean} ready  the local models are ready, so "Run again" may start at once

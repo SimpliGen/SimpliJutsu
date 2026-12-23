@@ -52,12 +52,19 @@ function setup({ classes = [], silent = false, clipSeconds = 20, storage = memor
   const plan = chainPlan(runSeconds);
   comfy.script('POST /simplijutsu/api/clip/probe', { seconds: clipSeconds, width: 1920, height: 1080, hasAudio: !silent });
   comfy.script('POST /simplijutsu/api/clip/trim', { handle: 'input/simplijutsu/cache/trim_1.mp4' });
+  // A scene's workflow cuts its result to the frames of the clip window it was given,
+  // so a scene file holds as many frames as its window does, as in ComfyUI.
+  const windows = new Map();
   comfy.script('POST /simplijutsu/api/media/probe', (body) => {
     const scene = /scene_(\d+)_/.exec(body.args[0]);
-    if (scene) return { result: { fps: 24, frameCount: plan.scenes[Number(scene[1])].sampleFrames, hasAudio: !silent } };
+    if (scene) return { result: { fps: 24, frameCount: Math.round(24 * windows.get(Number(scene[1]))), hasAudio: !silent } };
     return { result: { fps: 24, frameCount: 24 * clipSeconds, hasAudio: !silent } };
   });
-  comfy.script('POST /simplijutsu/api/media/cutWindow', (body) => ({ result: `${body.dir}/${body.args[2]}.mp4` }));
+  comfy.script('POST /simplijutsu/api/media/cutWindow', (body) => {
+    const scene = /^ref0_scene(\d+)$/.exec(body.args[2]);
+    if (scene) windows.set(Number(scene[1]), body.args[1].durationSeconds);
+    return { result: `${body.dir}/${body.args[2]}.mp4` };
+  });
   comfy.script('POST /simplijutsu/api/media/cutSound', (body) => ({ result: silent ? null : `${body.dir}/${body.args[2]}.wav` }));
   comfy.script('POST /simplijutsu/api/media/lastFrames', (body) => ({ result: `${body.dir}/${body.args[2]}.mp4` }));
   comfy.script('POST /simplijutsu/api/media/join', (body) => ({ result: `${body.dir}/${body.args[2]}.mp4` }));
@@ -190,6 +197,25 @@ test('a 14 s people run with the scene guide node chains three prompts, one afte
   assert.equal(store.getRun(takeId).resultPath, `output/simplijutsu/${takeId}/chained.mp4`);
   assert.deepEqual(records.get(takeId).promptIds, ['prompt-1', 'prompt-2', 'prompt-3']);
   assert.equal(records.get(takeId).resultHandle, `output/simplijutsu/${takeId}/chained.mp4`);
+});
+
+test('a 10 s chained run ends on the join: its last scene gets a whole window of the clip', async () => {
+  const { comfy, store, actions } = setup({ classes: [SCENE_GUIDE_NODE_CLASS], runSeconds: 10 });
+  const clip = { ...input().clip, seconds: 10 };
+  const { takeId } = await actions.startRun(input({ clip }), 'local');
+  const passes = store.getRun(takeId).passes;
+  assert.ok(passes >= 2);
+  for (let i = 0; i < passes; i += 1) {
+    assert.ok(await until(() => comfy.queued.length === i + 1), `scene ${i} queued`);
+    assert.ok(comfy.queued[i].prompt.sgopt_ref_video_1__load.inputs.file.endsWith(`ref0_scene${i}.mp4`), 'each scene loads its own window');
+    await until(() => comfy.socket);
+    comfy.finish(comfy.queued[i].promptId, 'success', sceneOutput(takeId, i));
+  }
+  assert.ok(await until(() => ['done', 'failed'].includes(store.getRun(takeId).status)));
+  assert.equal(store.getRun(takeId).status, 'done', store.getRun(takeId).error?.message);
+  const cuts = mediaCalls(comfy, 'cutWindow').filter((c) => /^ref0_scene\d+$/.test(c.body.args[2]));
+  assert.equal(cuts.length, passes);
+  for (const cut of cuts) assert.ok(cut.body.args[1].startSeconds + cut.body.args[1].durationSeconds <= clip.seconds, 'no window runs past the clip');
 });
 
 test('a chained run on Windows, whose history subfolders have backslashes, hands forward-slash handles on and ends on the join', async () => {

@@ -84,6 +84,27 @@ test('passesFor counts the scene chain plan the render splits the clip by', () =
   assert.equal(passesFor(presetOf('simplijutsu-people').video, 0), 1);
 });
 
+test('a run that splits into parts asks for no more than its clip holds, and loses at most one block', () => {
+  const [people, things, restyle, motion] = recipesFromPack(pack);
+  const chain = resolveSceneChainConfig(presetOf('simplijutsu-people').video, 'video');
+  const clipOf = (seconds) => ({ path: 'h-clip', start: 0, seconds, width: 1920, height: 1080, hasAudio: true });
+  for (const recipe of [people, things, motion]) {
+    for (const seconds of [5.2, 7, 10, 10.125, 14, 20, 29.9, 30]) {
+      const { durationSeconds } = runOptions({ clip: clipOf(seconds), size: 1 }, recipe);
+      const plan = computeSceneChainPlan({ durationSeconds, config: chain });
+      const last = plan.scenes.at(-1);
+      if (plan.chained) {
+        assert.ok(last.refWindowStartSeconds + last.refWindowDurationSeconds <= seconds, `${recipe.mode} ${seconds} s: the last window fits the clip`);
+        assert.ok(seconds * 24 - plan.totalFrames <= 17, `${recipe.mode} ${seconds} s: at most one block shorter`);
+      }
+      assert.equal(recipe.passesFor(seconds), plan.scenes.length, 'the pass count is the plan the run asks for');
+    }
+  }
+  // A single pass and restyle keep the clip's own seconds.
+  assert.equal(runOptions({ clip: clipOf(4), size: 1 }, people).durationSeconds, 4);
+  assert.equal(runOptions({ clip: clipOf(10), size: 0 }, restyle).durationSeconds, 10);
+});
+
 const input = (over = {}) => ({
   mode: 'people',
   recipeId: 'simplijutsu-people',
@@ -107,6 +128,7 @@ test('runAspect is the chosen size\'s offered ratio nearest the clip, else 16:9'
 
 test('runOptions carry the size label, the ratio and the run seconds', () => {
   const [people] = recipesFromPack(pack);
-  assert.deepEqual(runOptions(input(), people), { resolution: '544p', aspectRatio: '16:9', durationSeconds: 7 });
-  assert.deepEqual(runOptions(input({ seed: 42 }), people), { resolution: '544p', aspectRatio: '16:9', durationSeconds: 7, seed: 42 });
+  // 7 s splits into parts, so it asks for the 158 frames (6.56 s) the clip holds whole.
+  assert.deepEqual(runOptions(input(), people), { resolution: '544p', aspectRatio: '16:9', durationSeconds: 6.5625 });
+  assert.deepEqual(runOptions(input({ seed: 42 }), people), { resolution: '544p', aspectRatio: '16:9', durationSeconds: 6.5625, seed: 42 });
 });
