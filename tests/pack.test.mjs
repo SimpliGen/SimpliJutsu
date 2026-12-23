@@ -78,10 +78,10 @@ for (const mode of MODES) {
   });
 }
 
-// A swap keeps the clip's own sound and its length: the result is the clip with someone
+// A swap (and a motion transfer, so a dance stays in time) keeps the clip's own sound and its length: the result is the clip with someone
 // else in it, so it plays the clip's track, cut to the clip's frames at the clip's own
 // frame rate. H3's own sound is not used (it drifted from the picture).
-for (const mode of ['people', 'things']) {
+for (const mode of ['people', 'things', 'motion']) {
   const load = () => parseWorkflowTemplate(readFileSync(fileURLToPath(new URL(`../workflows/video_simplijutsu_${mode}.json`, import.meta.url)), 'utf8'));
   const nodeAt = (workflow, link) => (Array.isArray(link) ? workflow[link[0]] : undefined);
   const outputOf = (workflow) => Object.values(workflow).find((n) => n?.class_type === 'CreateVideo');
@@ -136,7 +136,7 @@ test('things: a few words naming the thing become the whole swap instruction', (
   assert.equal(thingsPrompt("the woman's black dress."), `Replace only the woman's black dress in <Video 1> with the thing in <Picture 1>.${KEEP_REST}`);
 });
 
-for (const mode of ['restyle', 'motion']) test(`${mode}: the card describes the picture and the shot itself, and the edit reads that text only once cleaned`, () => {
+for (const mode of ['restyle']) test(`${mode}: the card describes the picture and the shot itself, and the edit reads that text only once cleaned`, () => {
   const wf = JSON.parse(readFileSync(fileURLToPath(new URL(`../workflows/video_simplijutsu_${mode}.json`, import.meta.url)), 'utf8'));
   const from = (link) => wf[link[0]];
   const edit = wf['edit_459:474'].inputs;
@@ -158,6 +158,86 @@ for (const mode of ['restyle', 'motion']) test(`${mode}: the card describes the 
   assert.deepEqual(described.map((n) => n.inputs.image), [edit['images.image_2'], edit['images.image_1']], 'the look picture, then the first frame');
   for (const n of described) assert.deepEqual(n.inputs.clip, edit.clip, 'the encoder the edit already loads');
   assert.ok(pieces.some((p) => typeof p === 'string' && p.includes('{{prompt}}')), 'the person\'s words reach the edit');
+});
+
+// Motion Transfer: MiniMax H3 with the motion transfer LoRA. The clip is the motion guide from
+// frame 0, never a native reference clip; the picture is the first look and stays.
+const MOTION_LORA = {
+  filename: 'minimax_h3_motion_transfer_v1.0_ref2va.safetensors',
+  url: 'https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/resolve/54518712e6e2f23a97c048e6f3d7e3a84aa93fb1/loras/minimax_h3_motion_transfer_v1.0_ref2va.safetensors',
+  bytes: 184840504,
+  sha256: '7512973749c3658e0fa2b398b5810dfc8666a32aba6262cf689d407e297076da',
+};
+const TURBO_LORA = 'minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors';
+const motionPreset = () => pack.presets.find((p) => p.id === 'simplijutsu-motion');
+const motionWorkflow = () => parseWorkflowTemplate(readFileSync(fileURLToPath(new URL('../workflows/video_simplijutsu_motion.json', import.meta.url)), 'utf8'));
+
+test('motion: the clip is the guide from frame 0, fed its own frames and sound, and the guider reads it', () => {
+  const wf = motionWorkflow();
+  const guides = Object.entries(wf).filter(([, n]) => n.class_type === 'MiniMaxH3AddGuide');
+  assert.equal(guides.length, 1, 'one guide: the clip');
+  const [guideId, guide] = guides[0];
+  assert.ok(!guideId.startsWith('sgopt_'), 'the guide is always there, not an optional group');
+  assert.equal(guide.inputs.frame_idx, 0);
+  assert.deepEqual(guide.inputs.image, ['sgopt_ref_video_1__components', 0]);
+  assert.deepEqual(guide.inputs.audio, ['sgopt_ref_video_1__components', 1]);
+  assert.deepEqual(guide.inputs.positive, ['h3_conditioning', 0]);
+  assert.deepEqual(guide.inputs.latent, ['h3_conditioning', 1]);
+  assert.deepEqual(wf.sgopt_ref_video_1__components.inputs.video, ['sgopt_ref_video_1__trim', 0], 'the trimmed clip');
+  assert.deepEqual(wf.h3_guider.inputs.conditioning, [guideId, 0]);
+  assert.deepEqual(wf.h3_sampling.inputs.latent_image, ['h3_conditioning', 1]);
+  assert.ok(!Object.keys(wf).some((id) => id.startsWith('sgopt_guide_tail__')), 'a later scene\'s tail is pinned by workflow-core after the clip guide');
+});
+
+test('motion: the clip is never a native reference clip in the conditioning', () => {
+  const wf = motionWorkflow();
+  const keys = Object.keys(wf.h3_conditioning.inputs);
+  assert.deepEqual(keys.filter((k) => k.startsWith('ref_videos.') || k.startsWith('ref_video_audios.')), []);
+  assert.deepEqual(wf.h3_conditioning.inputs['ref_images.ref_image_0'], ['sgopt_ref_image_1__scale', 0], 'the character picture');
+  assert.ok(!Object.keys(wf).some((id) => /^sgopt_ref_video_[23]__|^sgopt_ref_video_audio_[23]__/.test(id)), 'one clip only');
+  assert.equal(wf.h3_save.inputs.filename_prefix, 'video/SimpliJutsu_motion');
+});
+
+test('motion: the motion LoRA runs at full strength after the turbo LoRA', () => {
+  const wf = motionWorkflow();
+  const loraOf = (link) => wf[link[0]];
+  const user = wf.simpligen_lora_1;
+  const motion = loraOf(user.inputs.model);
+  assert.equal(motion.class_type, 'LoraLoaderModelOnly');
+  assert.equal(motion.inputs.lora_name, MOTION_LORA.filename);
+  assert.equal(motion.inputs.strength_model, 1);
+  const turbo = loraOf(motion.inputs.model);
+  assert.equal(turbo.inputs.lora_name, TURBO_LORA);
+  assert.deepEqual(turbo.inputs.model, ['h3_unet', 0]);
+  assert.ok(!JSON.stringify(wf).includes('h3_character_swap'), 'no swap LoRA');
+});
+
+test('motion: the prompt is the motion transfer instruction around the sentence', () => {
+  const preset = motionPreset();
+  const prompt = assemblePrompt({ userPrompt: 'a knight walks down a sunny medieval street.', presetConfig: { ...preset.video, template: preset.template }, mediaType: 'video' });
+  assert.equal(prompt, 'motion_transfer: subject_definitions: <Picture 1> is the character. summary: The character from <Picture 1> moves exactly as the person in the guide video moves. retention_analysis: The face, hair, clothing, the place and the look of <Picture 1> stay exactly as in <Picture 1>; only the motion and its timing come from the guide video. detailed_description: a knight walks down a sunny medieval street. overall_soundscape: Silent. non_diegetic_music: None.');
+});
+
+test('motion: the preset declares the motion LoRA with its size and checksum, and no restyle model', () => {
+  const { video } = motionPreset();
+  const lora = video.loras.find((l) => l.filename === MOTION_LORA.filename);
+  assert.equal(lora.url, MOTION_LORA.url);
+  assert.equal(lora.strength, 1);
+  assert.equal(video.sizes[MOTION_LORA.url], MOTION_LORA.bytes);
+  assert.equal(video.checksums[MOTION_LORA.url], MOTION_LORA.sha256);
+  assert.deepEqual(video.loras.map((l) => l.filename), [TURBO_LORA, MOTION_LORA.filename]);
+  const people = pack.presets.find((p) => p.id === 'simplijutsu-people').video;
+  assert.deepEqual([video.unet, video.clip, video.vae, video.audio_vae], [people.unet, people.clip, people.vae, people.audio_vae]);
+  const text = JSON.stringify(video);
+  for (const gone of ['h3_character_swap', 'qwen_image', 'ltx-2.3', 'moge', 'gemma']) assert.ok(!text.includes(gone), gone);
+  assert.equal(Object.keys(video.sizes).length, Object.keys(video.checksums).length);
+  assert.deepEqual(video.supports, ['local'], 'the LoRA licence forbids a hosted service');
+  assert.equal(video.guides, 'minimax-h3');
+  assert.equal(video.acceptsReferenceVideos.soundtrack, true);
+  assert.deepEqual(video.acceptsReferenceImages, { min: 1, max: 1, slotLabels: ['Character'] });
+  assert.deepEqual(video.sceneChain, people.sceneChain);
+  assert.deepEqual([video.duration.min, video.duration.max], [4, 30]);
+  assert.equal(video.steps, 8);
 });
 
 test('restyle: one look picture, 4 to 10 s, its own sound, the two LTX sizes, nothing from KJNodes', () => {

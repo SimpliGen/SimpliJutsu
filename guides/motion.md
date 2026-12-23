@@ -1,54 +1,53 @@
 ---
 family: simplijutsu-motion
 name: Motion transfer for a video
-version: 4
-updated: 2026-12-22
+version: 5
+updated: 2026-12-23
 ---
 
 # Motion transfer prompting guide
 
-How to rebuild a clip as a new scene that keeps its motion and camera: a new character, a new place or a whole new look.
+How to bring a picture to life with the moves of a clip: the character, the place and the style of your picture stay, and it moves exactly like the person in your clip.
 
 ## In short
 
-- A few words are enough: `a knight walks`, `a neon city at night`, `anime style`.
-- Your picture gives the new look: a character, a place or a style. The card looks at it and describes it for you.
-- The clip gives the motion, the camera and the framing. The card reads the shot itself; you do not need to describe the movement or the framing.
-- Say more only to change something the picture does not show, such as the place: `a knight walks through a snowy forest at dusk`.
-- Keep the description close to the clip's layout: a dance stays a dance, a street stays a street.
-- Short clips of one continuous take work best.
+- Your picture is the first look of the result: its character, its place and its style all stay.
+- The clip only gives the movement and its timing. Nothing else of the clip shows up in the result.
+- Say where the character is and what it looks like: `walks down a busy city street`, `dances on a beach at sunset`.
+- When your picture already shows a place, a few words about it are enough. On a plain backdrop, your words set the place.
+- One clear person in the clip and one character in the picture work best.
 
 ## How this card works
 
-The Motion Transfer card works in two steps. First it repaints the first frame of your clip into the new scene. Before it does, it looks at your picture and at that frame and writes down what the new look is (the style, such as a photograph or an oil painting, the character, and the place when the picture shows one) and how the shot is framed. The repaint takes the look from your picture and keeps the framing and every pose of your clip. When your picture has a plain backdrop, the place of your clip stays. Your words set the scene. Then LTX 2.3 makes the clip from that frame, following the depth of your clip frame by frame, so the motion and the camera stay as they were.
+The Motion Transfer card runs MiniMax H3 with a motion transfer LoRA. Your clip goes in as a guide from its first frame, and the card reads only its motion from it: every step, every turn and when it happens. Your picture gives everything you see. The card writes the instruction itself: the character from your picture moves exactly as the person in the clip moves, and the face, hair, clothing, place and look of your picture stay. Your words describe the scene.
 
 ## Good descriptions
 
-Short ones work, because the card describes your picture itself:
+- `a knight walks down a sunny medieval street`
+- `walks down a busy city street`
+- `dances on a wooden stage under warm spotlights`
+- `runs along a beach at sunset, waves in the background`
 
-- `a knight walks`
-- `a neon city at night`
-- `anime style`
-
-Longer ones change more than the picture shows. These come from the cases this card was chosen on:
-
-- `A cartoon raccoon in a blue hoodie breakdancing in a basement with colourful graffiti walls`
-- `The camera moves slowly through a narrow futuristic neon city street at night, wet reflective pavement, pink and blue neon signs, light rain`
-- `A white humanoid robot with orange stripes dunking a basketball on an outdoor court under a blue sky`
-- `The camera moves slowly through a bedroom in a medieval castle, stone walls, a wooden four poster bed, warm candle light`
+You do not need to describe the movement. It comes from the clip.
 
 ## The picture
 
-For a new character in the same place, use a clean full body picture of them on a plain background: the place of your clip stays. For a whole new scene, use a picture of the character in that place and style, such as a painting: the place and the style come along. The card reads one picture. A picture of a place with nobody in it can lose the people of your clip; put the character in the picture too.
+Use a picture with one character, seen well, ideally in a pose close to the first frame of your clip. When the picture shows a place, that place stays; when it has a plain backdrop, say where they are. Paintings, drawings and 3D renders keep their style.
+
+## The clip
+
+One clear person, in one continuous shot, works best. The clearer their movement, the better it carries over: dances, walks and gestures read well. Several people in the clip, or a person who is small in the frame, give a weaker result.
 
 ## What changes and what stays
 
-The motion, the camera, the timing and the layout of the scene stay. The people, the place, the light and the look change into what you describe. The card makes its own sound for the new scene; the sound of your clip is not kept.
+The character, the place and the look come from your picture. The movement and its timing come from your clip. The result plays your clip's own sound, so a dance stays in time with its music.
 
-## Clips that work best
+## Speed
 
-Short shots of one continuous take, up to 10 seconds. A cut in the clip breaks the depth it follows: after the cut, the clip's own people and place come back. Very fast motion can blur, and over 10 seconds the new look can soften towards the clip's.
+On a 32 GB card at 544p, 5 seconds take about 3 to 4 minutes. Longer clips run in parts of 5 seconds, one after another.
 
-On a 12 GB card at the first size, 5 seconds take about 9 minutes and 10 seconds about 13.
+## Credits and licence
+
+The motion comes from the Motion Transfer LoRA for MiniMax H3 by Alissonerdx, under the BFS Motion Transfer Community License 1.0. It allows personal and commercial use of the videos you make. It does not allow running the LoRA as a hosted service, which is why this card runs only on your own PC.
 
 Keep people adult, and use pictures of real people only with their consent.

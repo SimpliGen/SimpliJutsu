@@ -27,11 +27,11 @@ function reasonText(key, t) {
     case 'modes.people.missingPicture': return t(key, 'Add a picture of the new character');
     case 'modes.things.missingPicture': return t(key, 'Add a picture of the new thing');
     case 'modes.restyle.missingPicture': return t(key, 'Add a picture of the new look');
-    case 'modes.motion.missingPicture': return t(key, 'Add a picture of the new look');
+    case 'modes.motion.missingPicture': return t(key, 'Add a picture of your character');
     case 'modes.people.missingSentence': return t(key, 'Say which person to replace, by how they look');
     case 'modes.things.missingSentence': return t(key, 'Say which thing to replace, by how it looks');
     case 'modes.restyle.missingSentence': return t(key, 'Describe the finished scene');
-    case 'modes.motion.missingSentence': return t(key, 'Describe the finished scene');
+    case 'modes.motion.missingSentence': return t(key, 'Say where they are');
     default: return null;
   }
 }

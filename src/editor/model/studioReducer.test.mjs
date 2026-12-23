@@ -29,10 +29,10 @@ test('a clip under 4 s is too short and cannot run', () => {
 });
 test('switching mode keeps the clip and each mode its own inputs', () => {
   const s = go({ type: 'CLIP_LOADED', clip: clip({ seconds: 25 }) }, { type: 'CONSENT_CONFIRMED' },
-    { type: 'SENTENCE_SET', text: 'the man in the green cap' }, { type: 'MODE_CHANGED', mode: 'motion' });
+    { type: 'SENTENCE_SET', text: 'the man in the green cap' }, { type: 'MODE_CHANGED', mode: 'restyle' });
   assert.equal(s.clip.path, 'C:/c.mp4');
   assert.deepEqual(s.trim, { start: 0, end: 10 });
-  assert.equal(s.inputs.motion.sentence, '');
+  assert.equal(s.inputs.restyle.sentence, '');
   const back = studioReducer(s, { type: 'MODE_CHANGED', mode: 'people' });
   assert.equal(back.inputs.people.sentence, 'the man in the green cap');
 });
@@ -116,7 +116,7 @@ test('state 1, empty: the studio opens with no clip and a fresh state', () => {
 });
 test('state 1, empty: a mode card preselects the mode before a clip', () => {
   const s = go({ type: 'MODE_CHANGED', mode: 'motion' });
-  assert.deepEqual([s.screen, s.mode, s.trim, s.compare.position], ['empty', 'motion', null, 50]);
+  assert.deepEqual([s.screen, s.mode, s.trim, s.compare.position], ['empty', 'motion', null, 37]);
   const r = go({ type: 'MODE_CHANGED', mode: 'restyle' });
   assert.deepEqual([r.screen, r.mode, r.trim, r.compare.position], ['empty', 'restyle', null, 50]);
 });
@@ -586,13 +586,13 @@ test('a different clip clears the sentences that name something in the clip, and
   let s = go({ type: 'CLIP_LOADED', clip: clip({ seconds: 25 }) }, { type: 'CONSENT_CONFIRMED' },
     { type: 'PICTURE_SET', slot: 0, picture: pic }, { type: 'SENTENCE_SET', text: 'woman running' },
     { type: 'MODE_CHANGED', mode: 'things' }, { type: 'SENTENCE_SET', text: 'the white mug becomes this can' },
-    { type: 'MODE_CHANGED', mode: 'motion' }, { type: 'SENTENCE_SET', text: 'a knight in a snowy forest' },
+    { type: 'MODE_CHANGED', mode: 'motion' }, { type: 'SENTENCE_SET', text: 'walks through a snowy forest' },
     { type: 'MODE_CHANGED', mode: 'restyle' }, { type: 'SENTENCE_SET', text: 'anime style' },
     { type: 'MODE_CHANGED', mode: 'people' });
   s = studioReducer(s, { type: 'CLIP_LOADED', clip: clip({ path: 'C:/other.mp4' }) });
   assert.equal(s.inputs.people.sentence, '');
   assert.equal(s.inputs.things.sentence, '');
-  assert.equal(s.inputs.motion.sentence, 'a knight in a snowy forest', 'the finished scene does not name the clip');
+  assert.equal(s.inputs.motion.sentence, 'walks through a snowy forest', 'where they are does not name the clip');
   assert.equal(s.inputs.restyle.sentence, 'anime style', 'nor does the restyled scene');
   assert.deepEqual(s.inputs.people.pictures, [pic]);
 });

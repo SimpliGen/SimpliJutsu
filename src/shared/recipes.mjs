@@ -56,7 +56,7 @@ function recipeFromPreset(preset, ready, blocker) {
     defaultSize: video.defaultResolutionTier ?? 0,
     qualities: Array.isArray(video.qualities) && video.qualities.length ? video.qualities : null,
     credit: studio.credit ?? null,
-    // Only a mode that keeps the clip's sound plays it; restyle and motion make their own.
+    // Only a mode that keeps the clip's sound plays it; restyle makes its own.
     sound: video.acceptsReferenceVideos?.soundtrack && MODES[studio.mode].sound === 'kept' ? 'kept' : 'new',
     passesFor: (seconds) => passesFor(video, seconds),
     cloud: false,

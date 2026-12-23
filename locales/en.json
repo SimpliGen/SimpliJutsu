@@ -105,7 +105,7 @@
   "modeCards": {
     "label": "Choose what to do",
     "motion": {
-      "body": "Give the whole scene a new look, keep the movement."
+      "body": "Bring a picture to life with the moves of your clip."
     },
     "people": {
       "body": "Put a new character in place of someone in the clip."
@@ -122,20 +122,20 @@
   },
   "modes": {
     "motion": {
-      "example": "a knight walks",
-      "help": "A few words are enough. The card looks at your picture and the clip itself.",
+      "example": "a knight walks down a sunny medieval street",
+      "help": "Say where they are and what it looks like. The moves come from your clip.",
       "label": "Motion Transfer",
-      "missingPicture": "Add a picture of the new look",
-      "missingSentence": "Describe the finished scene",
-      "placeholder": "For example: a knight walks through a snowy forest at dusk",
-      "slotHint": "A picture of how the finished scene looks.",
+      "missingPicture": "Add a picture of your character",
+      "missingSentence": "Say where they are",
+      "placeholder": "For example: walks down a busy city street",
+      "slotHint": "A picture of your character. Its place and style come along; on a plain background, say where they are.",
       "slots": {
-        "look": {
-          "label": "New look"
+        "character": {
+          "label": "Character"
         }
       },
-      "stepPictures": "New look",
-      "stepSentence": "The finished scene"
+      "stepPictures": "Your character",
+      "stepSentence": "Where they are"
     },
     "people": {
       "example": "the man in the green cap with the backpack",

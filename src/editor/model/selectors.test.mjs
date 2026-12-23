@@ -47,11 +47,11 @@ test('missing: a picture of a person asks nothing more, the consent at the clip 
   assert.deepEqual(missingInputs(s), []);
   assert.equal(canRun(s), true);
 });
-test('missing: Motion needs only its look picture and the scene', () => {
+test('missing: Motion needs only its character picture and where they are', () => {
   const s = [
     { type: 'MODE_CHANGED', mode: 'motion' },
     { type: 'PICTURE_SET', slot: 0, picture: { path: 'C:/r.png' } },
-    { type: 'SENTENCE_SET', text: 'A raccoon breakdancing' },
+    { type: 'SENTENCE_SET', text: 'in a basement with graffiti walls' },
   ].reduce(studioReducer, loaded());
   assert.deepEqual(missingInputs(s), []);
 });
@@ -160,12 +160,12 @@ test('run input: no qualities means quality null; no default quality takes none'
   assert.equal(runInputFor(s, recipe({ qualities: null })).quality, null);
   assert.equal(runInputFor(s, recipe({ qualities: [{ id: 'a' }, { id: 'b' }] })).quality, null);
 });
-test('run input: Motion runs whole seconds inside its 10 s range', () => {
+test('run input: Motion runs whole seconds inside its range', () => {
   const s = [
     { type: 'MODE_CHANGED', mode: 'motion' },
     { type: 'TRIM_SET', trim: { start: 0.3, end: 7.2 } },
   ].reduce(studioReducer, loaded());
-  assert.deepEqual(runInputFor(s, recipe({ mode: 'motion', id: 'simplijutsu:motion', range: { min: 4, max: 10 } })).clip,
+  assert.deepEqual(runInputFor(s, recipe({ mode: 'motion', id: 'simplijutsu:motion', range: { min: 4, max: 30 } })).clip,
     { path: 'C:/c.mp4', start: 0.3, seconds: 6, width: 1920, height: 1080, hasAudio: true });
 });
 
@@ -330,7 +330,7 @@ test('recipeWait: no recipe yet is the studio getting ready, a recipe still chec
   assert.equal(recipeWait({ id: 'p', ready: true }, 'ready'), null, 'a host that never says checking is never waited on');
 });
 
-// Restyle a Clip: one look picture and the finished scene, like the motion card.
+// Restyle a Clip: one look picture and the finished scene.
 test('missing: Restyle needs only its look picture and the scene', () => {
   const s = [
     { type: 'MODE_CHANGED', mode: 'restyle' },

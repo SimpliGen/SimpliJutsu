@@ -105,7 +105,7 @@
   "modeCards": {
     "label": "选择你要做的事",
     "motion": {
-      "body": "赋予整个场景新的外观，保留运动效果。"
+      "body": "用视频片段的动作让图片动起来。"
     },
     "people": {
       "body": "用新角色替换视频片段中的某个人。"
@@ -122,20 +122,20 @@
   },
   "modes": {
     "motion": {
-      "example": "一位骑士在行走",
-      "help": "几个词就够了。卡片会自己查看你的图片和视频片段。",
+      "example": "一位骑士走在阳光明媚的中世纪街道上",
+      "help": "说明角色在哪里、那里是什么样子。动作来自你的视频片段。",
       "label": "运动转移",
-      "missingPicture": "添加新外观的图片",
-      "missingSentence": "描述最终场景",
-      "placeholder": "例如：一个骑士在黄昏时穿过积雪的森林",
-      "slotHint": "显示最终场景外观的图片。",
+      "missingPicture": "添加你的角色的图片",
+      "missingSentence": "说明角色在哪里",
+      "placeholder": "例如：走在繁忙的城市街道上",
+      "slotHint": "你的角色的图片。图片里的地点和风格也会保留；如果是纯色背景，请说明角色在哪里。",
       "slots": {
-        "look": {
-          "label": "新外观"
+        "character": {
+          "label": "角色"
         }
       },
-      "stepPictures": "新外观",
-      "stepSentence": "最终场景"
+      "stepPictures": "你的角色",
+      "stepSentence": "角色在哪里"
     },
     "people": {
       "example": "戴着绿色帽子背着背包的男人",

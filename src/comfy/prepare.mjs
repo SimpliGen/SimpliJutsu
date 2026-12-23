@@ -16,6 +16,15 @@ export function workflowNameOf(video) {
   return String(video?.workflow ?? '').split('/').pop();
 }
 
+/**
+ * The preset's media config as jobDataFor reads it. The prompt template (`sentence`) sits on
+ * the preset, not in its video block: without it the wording around the sentence would be
+ * read as a style and the instruction would come out garbled.
+ */
+export function mediaConfigOf(preset) {
+  return preset?.template ? { ...preset.video, template: preset.template } : preset?.video;
+}
+
 /** Where scene `index` of a take saves (a single pass is scene 0). */
 export function scenePrefix(takeId, index) {
   return `simplijutsu/${takeId}/scene_${index}`;

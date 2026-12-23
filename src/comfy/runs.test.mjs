@@ -562,3 +562,26 @@ test('cut-outs: the model install starts before any await, then the pictures are
   assert.ok(images.includes('simplijutsu/cutouts/cut_0.png'));
   assert.equal(images.includes('simplijutsu/uploads/hero.png'), false);
 });
+
+test('a 14 s motion run chains three prompts: the clip guides every scene, and a later scene pins the tail after it', async () => {
+  const { comfy, store, actions } = setup({ classes: [SCENE_GUIDE_NODE_CLASS], runSeconds: 14 });
+  const { takeId } = await actions.startRun(input({ mode: 'motion', recipeId: 'simplijutsu-motion', sentence: 'dances on a beach', clip: { ...input().clip, seconds: 14 } }), 'local');
+  assert.equal(store.getRun(takeId).passes, 3);
+  for (let i = 0; i < 3; i += 1) {
+    assert.ok(await until(() => comfy.queued.length === i + 1), `scene ${i} queued`);
+    const graph = comfy.queued[i].prompt;
+    assert.equal(JSON.stringify(graph).includes('{{'), false);
+    assert.ok(graph.h3_conditioning.inputs.prompt.includes('detailed_description: dances on a beach.'));
+    const guides = Object.keys(graph).filter((id) => graph[id].class_type === 'MiniMaxH3AddGuide');
+    assert.ok(guides.includes('h3_motion_guide'));
+    assert.equal(guides.length, i === 0 ? 1 : 2);
+    if (i > 0) {
+      const tail = guides.find((id) => id !== 'h3_motion_guide');
+      assert.deepEqual(graph[tail].inputs.positive, ['h3_motion_guide', 0]);
+      assert.deepEqual(graph.h3_guider.inputs.conditioning, [tail, 0]);
+    }
+    await until(() => comfy.socket);
+    comfy.finish(comfy.queued[i].promptId, 'success', sceneOutput(takeId, i));
+  }
+  assert.ok(await until(() => store.getRun(takeId).status === 'done'));
+});

@@ -105,7 +105,7 @@
   "modeCards": {
     "label": "할 일을 선택하세요",
     "motion": {
-      "body": "전체 장면에 새로운 모습을 주고 움직임은 유지하세요."
+      "body": "클립의 움직임으로 사진에 생명을 불어넣으세요."
     },
     "people": {
       "body": "클립의 누군가를 대신할 새 캐릭터를 배치하세요."
@@ -122,20 +122,20 @@
   },
   "modes": {
     "motion": {
-      "example": "기사가 걷는다",
-      "help": "몇 단어면 충분합니다. 카드가 사진과 클립을 직접 살펴봅니다.",
+      "example": "기사가 햇살 가득한 중세 거리를 걷는다",
+      "help": "어디에 있는지, 그곳이 어떻게 보이는지 적으세요. 움직임은 클립에서 가져옵니다.",
       "label": "동작 전송",
-      "missingPicture": "새로운 모습의 사진을 추가하세요",
-      "missingSentence": "완성된 장면을 설명하세요",
-      "placeholder": "예: 기사가 황혼의 눈 덮인 숲을 걷고 있습니다",
-      "slotHint": "완성된 장면이 어떻게 보이는지를 나타내는 사진입니다.",
+      "missingPicture": "캐릭터 사진을 추가하세요",
+      "missingSentence": "어디에 있는지 적으세요",
+      "placeholder": "예: 붐비는 도시 거리를 걷는다",
+      "slotHint": "캐릭터 사진입니다. 장소와 스타일도 함께 옵니다. 단색 배경이면 어디에 있는지 적으세요.",
       "slots": {
-        "look": {
-          "label": "새로운 모습"
+        "character": {
+          "label": "캐릭터"
         }
       },
-      "stepPictures": "새로운 모습",
-      "stepSentence": "완성된 장면"
+      "stepPictures": "내 캐릭터",
+      "stepSentence": "있는 곳"
     },
     "people": {
       "example": "녹색 모자를 쓰고 배낭을 메고 있는 남자",

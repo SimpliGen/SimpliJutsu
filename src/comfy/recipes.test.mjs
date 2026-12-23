@@ -78,7 +78,7 @@ test('a recipe blocked only by a node pack or an old ComfyUI is marked setup, on
   const byId = (store) => Object.fromEntries(store.getSnapshot().recipes.map((r) => [r.id, r.blocker ?? null]));
   assert.equal(byId(noKj.store)['simplijutsu-people'], 'setup');
   assert.equal(byId(noKj.store)['simplijutsu-restyle'], null);
-  assert.equal(byId(noKj.store)['simplijutsu-motion'], null);
+  assert.equal(byId(noKj.store)['simplijutsu-motion'], 'setup');
 
   const old = setup({ version: '0.41.0' });
   old.store.subscribe(() => {});

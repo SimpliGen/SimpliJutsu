@@ -5,7 +5,7 @@ SimpliJutsu is an open-source video swap studio for your own PC. Pick a clip, ma
 - **People**: swap a person in a clip for someone else (MiniMax H3).
 - **Things**: swap an object or a character in a clip (MiniMax H3).
 - **Restyle**: restyle a clip from a picture: the clip's movement and layout stay, the look comes from the picture (LTX 2.3, with Qwen Image 2.1 for the first frame).
-- **Motion**: give a picture the movement of a clip (LTX 2.3, with Qwen Image 2.1 for the first frame).
+- **Motion**: bring a picture to life with the moves of a clip: the picture's character, place and style stay, the motion and its timing come from the clip, and the clip's sound is kept (MiniMax H3, with the Motion Transfer LoRA).
 
 Nothing is uploaded to a cloud service. The one network use is the model download you start yourself from the studio.
 
@@ -16,7 +16,7 @@ It runs two ways: standalone as a ComfyUI custom node (Option A), or as a Simpli
 You need:
 
 - ComfyUI v0.42.0 or later.
-- The node pack rgthree-comfy for every mode, and ComfyUI-KJNodes for People and Things. The studio shows what is missing, with a link to each. Install them with ComfyUI Manager.
+- The node pack rgthree-comfy for every mode, and ComfyUI-KJNodes for People, Things and Motion. The studio shows what is missing, with a link to each. Install them with ComfyUI Manager.
 - A GPU that runs MiniMax H3 and LTX 2.3. Each mode asks for at least 12 GB of VRAM (16 GB recommended) and 48 GB of system RAM, and downloads 40 to 58 GB of model files.
 
 Install:
@@ -61,3 +61,5 @@ npm run test:py
 ## Licence
 
 Apache License 2.0, copyright 2026 SimpliGen. See `LICENSE`.
+
+The model files the studio downloads are not part of SimpliJutsu and keep their own licences. Motion uses the [Motion Transfer LoRA for MiniMax H3](https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI) by Alissonerdx, under the BFS Motion Transfer Community License 1.0: the videos you make may be used personally and commercially, but the LoRA may not be run as a hosted service. Motion therefore runs only on your own PC.

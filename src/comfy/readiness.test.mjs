@@ -30,7 +30,18 @@ test('a node pack that is not installed is named with its link', () => {
   assert.deepEqual(r.missingClasses, []);
 });
 
-for (const mode of ['restyle', 'motion']) {
+test('motion runs on MiniMax H3 like people, so without KJNodes it names that pack', () => {
+  const motion = pack.presets.find((p) => p.id === 'simplijutsu-motion').video;
+  const text = readFileSync(new URL(`../../workflows/${workflowNameOf(motion)}`, import.meta.url), 'utf8');
+  const objectInfo = new Set(requiredClasses(motion, text));
+  assert.ok(objectInfo.has('MiniMaxH3AddGuide'), 'the clip guide node is required');
+  objectInfo.delete('GetImageSizeAndCount');
+  const r = readinessOf({ video: motion, workflowText: text, objectInfo, comfyVersion: '0.45.0', models: modelsReady });
+  assert.equal(r.ready, false);
+  assert.deepEqual(r.missingPacks, [{ name: 'ComfyUI-KJNodes', url: 'https://github.com/kijai/ComfyUI-KJNodes.git' }]);
+});
+
+for (const mode of ['restyle']) {
   test(`${mode} needs nothing from KJNodes, so without that pack it is ready`, () => {
     const video = pack.presets.find((p) => p.id === `simplijutsu-${mode}`).video;
     const text = readFileSync(new URL(`../../workflows/${workflowNameOf(video)}`, import.meta.url), 'utf8');

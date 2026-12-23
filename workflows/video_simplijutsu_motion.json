@@ -1,835 +1,73 @@
 {
-  "68": {
+  "h3_width": {
     "inputs": {
-      "filename_prefix": "video/SimpliJutsu_motion",
-      "format": "auto",
-      "format.codec": "auto",
-      "codec": "auto",
-      "video": [
-        "129:122",
-        0
-      ]
-    },
-    "class_type": "SaveVideo",
-    "_meta": {
-      "title": "Save Video",
-      "cnr_id": "comfy-core",
-      "ver": "0.14.1"
-    }
-  },
-  "199": {
-    "inputs": {
-      "file": "{{ref_video_1}}"
-    },
-    "class_type": "LoadVideo",
-    "_meta": {
-      "title": "Load Video",
-      "cnr_id": "comfy-core",
-      "ver": "0.5.1"
-    }
-  },
-  "692": {
-    "inputs": {
-      "start_time": 0,
-      "duration": "{{duration}}",
-      "strict_duration": false,
-      "video": [
-        "199",
-        0
-      ]
-    },
-    "class_type": "Video Slice",
-    "_meta": {
-      "title": "Trim Video",
-      "cnr_id": "comfy-core",
-      "ver": "0.22.0"
-    }
-  },
-  "697:13": {
-    "inputs": {
-      "resolution_level": 9,
-      "fov_x_degrees": 0,
-      "batch_size": 4,
-      "force_projection": true,
-      "apply_mask": true,
-      "refine_steps": 3,
-      "moge_model": [
-        "697:32",
-        0
-      ],
-      "image": [
-        "697:53",
-        0
-      ]
-    },
-    "class_type": "MoGeInference",
-    "_meta": {
-      "title": "Run MoGe Inference",
-      "cnr_id": "comfy-core",
-      "ver": "0.21.1"
-    }
-  },
-  "697:25": {
-    "inputs": {
-      "output": "depth",
-      "moge_geometry": [
-        "697:13",
-        0
-      ]
-    },
-    "class_type": "MoGeRender",
-    "_meta": {
-      "title": "Render MoGe Geometry",
-      "cnr_id": "comfy-core",
-      "ver": "0.21.1"
-    }
-  },
-  "697:32": {
-    "inputs": {
-      "model_name": "moge_2_vitl_normal_fp16.safetensors"
-    },
-    "class_type": "LoadMoGeModel",
-    "_meta": {
-      "title": "Load MoGe Model",
-      "cnr_id": "comfy-core",
-      "ver": "0.21.1"
-    }
-  },
-  "697:36": {
-    "inputs": {
-      "expression": "a > 768",
-      "values.a": [
-        "697:37",
-        0
-      ]
-    },
-    "class_type": "ComfyMathExpression",
-    "_meta": {
-      "title": "Math Expression",
-      "cnr_id": "comfy-core",
-      "ver": "0.21.1"
-    }
-  },
-  "697:37": {
-    "inputs": {
-      "image": [
-        "697:70",
-        0
-      ]
-    },
-    "class_type": "GetImageSize",
-    "_meta": {
-      "title": "Get Image Size",
-      "cnr_id": "comfy-core",
-      "ver": "0.21.1"
-    }
-  },
-  "697:42": {
-    "inputs": {
-      "switch": [
-        "697:36",
-        2
-      ],
-      "on_false": [
-        "697:70",
-        0
-      ],
-      "on_true": [
-        "697:705",
-        0
-      ]
-    },
-    "class_type": "ComfySwitchNode",
-    "_meta": {
-      "title": "If/Else Switch",
-      "cnr_id": "comfy-core",
-      "ver": "0.21.1"
-    }
-  },
-  "697:53": {
-    "inputs": {
-      "switch": true,
-      "on_false": [
-        "697:70",
-        0
-      ],
-      "on_true": [
-        "697:42",
-        0
-      ]
-    },
-    "class_type": "ComfySwitchNode",
-    "_meta": {
-      "title": "If/Else Switch",
-      "cnr_id": "comfy-core",
-      "ver": "0.21.1"
-    }
-  },
-  "697:70": {
-    "inputs": {
-      "video": [
-        "692",
-        0
-      ]
-    },
-    "class_type": "GetVideoComponents",
-    "_meta": {
-      "title": "Get Video Components",
-      "cnr_id": "comfy-core",
-      "ver": "0.22.0"
-    }
-  },
-  "697:705": {
-    "inputs": {
-      "resize_type": "scale longer dimension",
-      "resize_type.longer_size": 768,
-      "scale_method": "area",
-      "input": [
-        "697:70",
-        0
-      ]
-    },
-    "class_type": "ResizeImageMaskNode",
-    "_meta": {
-      "title": "Resize Image/Mask"
-    }
-  },
-  "129:101": {
-    "inputs": {
-      "frames_number": [
-        "129:694",
-        2
-      ],
-      "frame_rate": [
-        "129:114",
-        0
-      ],
-      "batch_size": 1,
-      "audio_vae": [
-        "129:126",
-        0
-      ]
-    },
-    "class_type": "LTXVEmptyLatentAudio",
-    "_meta": {
-      "title": "Empty LTXV Latent Audio",
-      "cnr_id": "comfy-core",
-      "ver": "0.3.68"
-    }
-  },
-  "129:106": {
-    "inputs": {
-      "positive": [
-        "129:115",
-        0
-      ],
-      "negative": [
-        "129:115",
-        1
-      ],
-      "latent": [
-        "129:121",
-        0
-      ]
-    },
-    "class_type": "LTXVCropGuides",
-    "_meta": {
-      "title": "LTXVCropGuides",
-      "cnr_id": "comfy-core",
-      "ver": "0.8.2"
-    }
-  },
-  "129:108": {
-    "inputs": {
-      "width": [
-        "129:113",
-        0
-      ],
-      "height": [
-        "129:98",
-        0
-      ],
-      "length": [
-        "129:694",
-        2
-      ],
-      "batch_size": 1
-    },
-    "class_type": "EmptyLTXVLatentVideo",
-    "_meta": {
-      "title": "Empty LTXV Latent Video",
-      "cnr_id": "comfy-core",
-      "ver": "0.3.60"
-    }
-  },
-  "129:109": {
-    "inputs": {
-      "frame_rate": [
-        "129:123",
-        0
-      ],
-      "positive": [
-        "129:128",
-        0
-      ],
-      "negative": [
-        "129:112",
-        0
-      ]
-    },
-    "class_type": "LTXVConditioning",
-    "_meta": {
-      "title": "LTXVConditioning",
-      "cnr_id": "comfy-core",
-      "ver": "0.3.56"
-    }
-  },
-  "129:114": {
-    "inputs": {
-      "value": 24
+      "value": {{width}}
     },
     "class_type": "PrimitiveInt",
     "_meta": {
-      "title": "Frame Rate(int)",
-      "cnr_id": "comfy-core",
-      "ver": "0.7.0"
+      "title": "Canvas width (linked, so a reloaded video re-runs)"
     }
   },
-  "129:115": {
+  "h3_height": {
     "inputs": {
-      "frame_idx": 0,
-      "strength": 1,
-      "positive": [
-        "129:109",
-        0
-      ],
-      "negative": [
-        "129:109",
-        1
-      ],
-      "vae": [
-        "129:127",
-        2
-      ],
-      "latent": [
-        "129:198",
-        0
-      ],
-      "image": [
-        "simplijutsu_depth_scale",
-        0
-      ],
-      "iclora_parameters": [
-        "129:196",
-        0
-      ]
-    },
-    "class_type": "LTXVAddGuide",
-    "_meta": {
-      "title": "LTXVAddGuide",
-      "cnr_id": "comfy-core",
-      "ver": "0.12.3"
-    }
-  },
-  "129:119": {
-    "inputs": {
-      "video_latent": [
-        "129:115",
-        2
-      ],
-      "audio_latent": [
-        "129:101",
-        0
-      ]
-    },
-    "class_type": "LTXVConcatAVLatent",
-    "_meta": {
-      "title": "Concat AV Latent",
-      "cnr_id": "comfy-core",
-      "ver": "0.7.0"
-    }
-  },
-  "129:123": {
-    "inputs": {
-      "expression": "a",
-      "values.a": [
-        "129:114",
-        0
-      ]
-    },
-    "class_type": "ComfyMathExpression",
-    "_meta": {
-      "title": "Math Expression",
-      "cnr_id": "comfy-core",
-      "ver": "0.17.0"
-    }
-  },
-  "129:113": {
-    "inputs": {
-      "value": "{{width}}"
+      "value": {{height}}
     },
     "class_type": "PrimitiveInt",
     "_meta": {
-      "title": "Width",
-      "cnr_id": "comfy-core",
-      "ver": "0.7.0"
+      "title": "Canvas height"
     }
   },
-  "129:98": {
+  "h3_unet": {
     "inputs": {
-      "value": "{{height}}"
-    },
-    "class_type": "PrimitiveInt",
-    "_meta": {
-      "title": "height",
-      "cnr_id": "comfy-core",
-      "ver": "0.7.0"
-    }
-  },
-  "129:112": {
-    "inputs": {
-      "text": "blurry, out of focus, overexposed, underexposed, low contrast, washed out colors, excessive noise, grainy texture, poor lighting, flickering, motion blur, distorted proportions, unnatural skin tones, deformed facial features, asymmetrical face, missing facial features, extra limbs, disfigured hands, wrong hand count, artifacts around text, unreadable text on shirt or hat, incorrect lettering on cap (“PNTR”), incorrect t-shirt slogan (“JUST DO IT”), missing microphone, misplaced microphone, inconsistent perspective, camera shake, incorrect depth of field, background too sharp, background clutter, distracting reflections, harsh shadows, inconsistent lighting direction, color banding, cartoonish rendering, 3D CGI look, unrealistic materials, uncanny valley effect, incorrect ethnicity, wrong gender, exaggerated expressions, smiling, laughing, exaggerated sadness, wrong gaze direction, eyes looking at camera, mismatched lip sync, silent or muted audio, distorted voice, robotic voice, echo, background noise, off-sync audio, missing sniff sounds, incorrect dialogue, added dialogue, repetitive speech, jittery movement, awkward pauses, incorrect timing, unnatural transitions, inconsistent framing, tilted camera, missing door or shelves, missing shallow depth of field, flat lighting, inconsistent tone, cinematic oversaturation, stylized filters, or AI artifacts.",
-      "clip": [
-        "129:simpligen_lora_1",
-        1
-      ]
-    },
-    "class_type": "CLIPTextEncode",
-    "_meta": {
-      "title": "CLIP Text Encode (Prompt)",
-      "cnr_id": "comfy-core",
-      "ver": "0.3.56"
-    }
-  },
-  "129:122": {
-    "inputs": {
-      "fps": [
-        "129:123",
-        0
-      ],
-      "bit_depth": "auto",
-      "color_space": "sRGB",
-      "chroma_subsampling": "auto",
-      "codec": "none",
-      "images": [
-        "129:105",
-        0
-      ],
-      "audio": [
-        "129:107",
-        0
-      ]
-    },
-    "class_type": "CreateVideo",
-    "_meta": {
-      "title": "Create Video",
-      "cnr_id": "comfy-core",
-      "ver": "0.14.1"
-    }
-  },
-  "129:105": {
-    "inputs": {
-      "tile_size": 768,
-      "overlap": 64,
-      "temporal_size": 4096,
-      "temporal_overlap": 64,
-      "samples": [
-        "129:106",
-        2
-      ],
-      "vae": [
-        "129:127",
-        2
-      ]
-    },
-    "class_type": "VAEDecodeTiled",
-    "_meta": {
-      "title": "VAE Decode (Tiled)",
-      "cnr_id": "comfy-core",
-      "ver": "0.7.0"
-    }
-  },
-  "129:107": {
-    "inputs": {
-      "samples": [
-        "129:121",
-        1
-      ],
-      "audio_vae": [
-        "129:126",
-        0
-      ]
-    },
-    "class_type": "LTXVAudioVAEDecode",
-    "_meta": {
-      "title": "LTXV Audio VAE Decode",
-      "cnr_id": "comfy-core",
-      "ver": "0.7.0"
-    }
-  },
-  "129:121": {
-    "inputs": {
-      "av_latent": [
-        "129:704",
-        0
-      ]
-    },
-    "class_type": "LTXVSeparateAVLatent",
-    "_meta": {
-      "title": "Separate AV Latent",
-      "cnr_id": "comfy-core",
-      "ver": "0.5.1"
-    }
-  },
-  "129:128": {
-    "inputs": {
-      "text": "{{prompt}}",
-      "clip": [
-        "129:simpligen_lora_1",
-        1
-      ]
-    },
-    "class_type": "CLIPTextEncode",
-    "_meta": {
-      "title": "CLIP Text Encode (Prompt)",
-      "cnr_id": "comfy-core",
-      "ver": "0.3.56"
-    }
-  },
-  "129:127": {
-    "inputs": {
-      "ckpt_name": "ltx-2.3-22b-distilled-fp8.safetensors"
-    },
-    "class_type": "CheckpointLoaderSimple",
-    "_meta": {
-      "title": "Load Checkpoint",
-      "cnr_id": "comfy-core",
-      "ver": "0.10.0"
-    }
-  },
-  "129:126": {
-    "inputs": {
-      "ckpt_name": "ltx-2.3-22b-distilled-fp8.safetensors"
-    },
-    "class_type": "LTXVAudioVAELoader",
-    "_meta": {
-      "title": "Load LTXV Audio VAE",
-      "cnr_id": "comfy-core",
-      "ver": "0.10.0"
-    }
-  },
-  "129:103": {
-    "inputs": {
-      "text_encoder": "gemma_3_12B_it_fp4_mixed.safetensors",
-      "ckpt_name": "ltx-2.3-22b-distilled-fp8.safetensors",
-      "device": "default"
-    },
-    "class_type": "LTXAVTextEncoderLoader",
-    "_meta": {
-      "title": "Load LTXV Audio Text Encoder",
-      "cnr_id": "comfy-core",
-      "ver": "0.10.0"
-    }
-  },
-  "129:195": {
-    "inputs": {
-      "lora_name": "ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors",
-      "strength_model": 1,
-      "model": [
-        "129:simpligen_lora_1",
-        0
-      ]
-    },
-    "class_type": "LoraLoaderModelOnly",
-    "_meta": {
-      "title": "Load LoRA",
-      "cnr_id": "comfy-core",
-      "ver": "0.22.0"
-    }
-  },
-  "129:196": {
-    "inputs": {
-      "iclora_model": [
-        "129:195",
-        0
-      ]
-    },
-    "class_type": "GetICLoRAParameters",
-    "_meta": {
-      "title": "Get IC-LoRA Parameters",
-      "cnr_id": "comfy-core",
-      "ver": "0.22.0"
-    }
-  },
-  "129:198": {
-    "inputs": {
-      "strength": 1,
-      "bypass": false,
-      "vae": [
-        "129:127",
-        2
-      ],
-      "image": [
-        "edit_459:457",
-        0
-      ],
-      "latent": [
-        "129:108",
-        0
-      ]
-    },
-    "class_type": "LTXVImgToVideoInplace",
-    "_meta": {
-      "title": "LTXVImgToVideoInplace",
-      "cnr_id": "comfy-core",
-      "ver": "0.22.0"
-    }
-  },
-  "129:694": {
-    "inputs": {
-      "image": [
-        "simplijutsu_depth_scale",
-        0
-      ]
-    },
-    "class_type": "GetImageSize",
-    "_meta": {
-      "title": "Get Image Size",
-      "cnr_id": "comfy-core",
-      "ver": "0.22.0"
-    }
-  },
-  "129:704": {
-    "inputs": {
-      "seed": "{{seed}}",
-      "steps": 8,
-      "cfg": 1,
-      "sampler_name": "euler_ancestral",
-      "scheduler": "linear_quadratic",
-      "denoise": 1,
-      "model": [
-        "129:195",
-        0
-      ],
-      "positive": [
-        "129:115",
-        0
-      ],
-      "negative": [
-        "129:115",
-        1
-      ],
-      "latent_image": [
-        "129:119",
-        0
-      ]
-    },
-    "class_type": "KSampler",
-    "_meta": {
-      "title": "KSampler",
-      "cnr_id": "comfy-core",
-      "ver": "0.22.0"
-    }
-  },
-  "edit_475": {
-    "inputs": {
-      "image": "{{ref_image_1}}"
-    },
-    "class_type": "LoadImage",
-    "_meta": {
-      "title": "Load Image"
-    }
-  },
-  "edit_459:451": {
-    "inputs": {
-      "unet_name": "qwen_image_2.1_int8_convrot.safetensors",
+      "unet_name": "{{unet}}",
       "weight_dtype": "default"
     },
     "class_type": "UNETLoader",
     "_meta": {
-      "title": "Load Diffusion Model"
+      "title": "MiniMax H3 Diffusion Model"
     }
   },
-  "edit_459:453": {
+  "h3_clip": {
     "inputs": {
-      "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
-      "type": "qwen_image",
+      "clip_name": "{{clip}}",
+      "type": "minimax",
       "device": "default"
     },
     "class_type": "CLIPLoader",
     "_meta": {
-      "title": "Load CLIP"
+      "title": "Qwen3-VL Text Encoder (MiniMax)"
     }
   },
-  "edit_459:454": {
+  "h3_video_vae": {
     "inputs": {
-      "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+      "vae_name": "{{vae}}"
     },
     "class_type": "VAELoader",
     "_meta": {
-      "title": "Load VAE"
+      "title": "Video VAE"
     }
   },
-  "edit_459:456": {
+  "h3_audio_vae": {
     "inputs": {
-      "width": 1024,
-      "height": 1024,
-      "batch_size": 1
+      "vae_name": "{{audio_vae}}"
     },
-    "class_type": "EmptyLatentImage",
+    "class_type": "VAELoader",
     "_meta": {
-      "title": "Empty Latent Image"
+      "title": "Audio VAE"
     }
   },
-  "edit_459:457": {
-    "inputs": {
-      "samples": [
-        "edit_459:458",
-        0
-      ],
-      "vae": [
-        "edit_459:454",
-        0
-      ]
-    },
-    "class_type": "VAEDecode",
-    "_meta": {
-      "title": "VAE Decode"
-    }
-  },
-  "edit_459:458": {
-    "inputs": {
-      "seed": "{{seed}}",
-      "steps": 25,
-      "cfg": 1,
-      "sampler_name": "euler",
-      "scheduler": "simple",
-      "denoise": 1,
-      "model": [
-        "edit_459:469",
-        0
-      ],
-      "positive": [
-        "edit_459:474",
-        0
-      ],
-      "negative": [
-        "edit_459:474",
-        1
-      ],
-      "latent_image": [
-        "edit_459:468",
-        0
-      ]
-    },
-    "class_type": "KSampler",
-    "_meta": {
-      "title": "KSampler"
-    }
-  },
-  "edit_459:468": {
-    "inputs": {
-      "switch": false,
-      "on_false": [
-        "edit_459:474",
-        2
-      ],
-      "on_true": [
-        "edit_459:456",
-        0
-      ]
-    },
-    "class_type": "ComfySwitchNode",
-    "_meta": {
-      "title": "If/Else Switch"
-    }
-  },
-  "edit_459:469": {
-    "inputs": {
-      "device": "auto",
-      "dtype": "default",
-      "model": [
-        "edit_459:451",
-        0
-      ]
-    },
-    "class_type": "QwenImage21Cache",
-    "_meta": {
-      "title": "Qwen Image 2.1 Cache"
-    }
-  },
-  "edit_459:474": {
-    "inputs": {
-      "prompt": [
-        "simplijutsu_edit_text",
-        0
-      ],
-      "negative_prompt": "",
-      "resolution": 0,
-      "clip": [
-        "edit_459:453",
-        0
-      ],
-      "images.image_1": [
-        "simplijutsu_first_frame",
-        0
-      ],
-      "vae": [
-        "edit_459:454",
-        0
-      ],
-      "images.image_2": [
-        "edit_475",
-        0
-      ]
-    },
-    "class_type": "TextEncodeQwenImage21",
-    "_meta": {
-      "title": "Text Encode Qwen Image 2.1"
-    }
-  },
-  "simplijutsu_first_frame": {
-    "class_type": "ImageFromBatch",
-    "inputs": {
-      "batch_index": 0,
-      "length": 1,
-      "image": [
-        "697:70",
-        0
-      ]
-    },
-    "_meta": {
-      "title": "First frame of the clip"
-    }
-  },
-  "simplijutsu_depth_scale": {
-    "class_type": "ImageScale",
-    "inputs": {
-      "upscale_method": "bilinear",
-      "width": "{{width}}",
-      "height": "{{height}}",
-      "crop": "disabled",
-      "image": [
-        "697:25",
-        0
-      ]
-    },
-    "_meta": {
-      "title": "Depth at the output size"
-    }
-  },
-  "129:simpligen_lora_1": {
+  "simpligen_lora_1": {
     "inputs": {
       "PowerLoraLoaderHeaderWidget": {
         "type": "PowerLoraLoaderHeaderWidget"
       },
       "➕ Add Lora": "",
       "model": [
-        "129:127",
+        "simplijutsu_motion_lora",
         0
       ],
       "clip": [
-        "129:103",
+        "h3_clip",
         0
       ]
     },
@@ -838,123 +76,1007 @@
       "title": "SimpliGen User LoRAs"
     }
   },
-  "simplijutsu_describe_look": {
+  "h3_conditioning": {
     "inputs": {
       "clip": [
-        "edit_459:453",
+        "simpligen_lora_1",
+        1
+      ],
+      "vae": [
+        "h3_video_vae",
         0
+      ],
+      "audio_vae": [
+        "h3_audio_vae",
+        0
+      ],
+      "prompt": "{{prompt}}",
+      "width": "{{width}}",
+      "height": "{{height}}",
+      "length": [
+        "h3_length",
+        1
+      ],
+      "ref_image_size": "match",
+      "ref_images.ref_image_0": [
+        "sgopt_ref_image_1__scale",
+        0
+      ],
+      "ref_images.ref_image_1": [
+        "sgopt_ref_image_2__scale",
+        0
+      ],
+      "ref_images.ref_image_2": [
+        "sgopt_ref_image_3__scale",
+        0
+      ],
+      "ref_images.ref_image_3": [
+        "sgopt_ref_image_4__scale",
+        0
+      ],
+      "ref_images.ref_image_4": [
+        "sgopt_ref_image_5__scale",
+        0
+      ],
+      "ref_images.ref_image_5": [
+        "sgopt_ref_image_6__scale",
+        0
+      ],
+      "ref_images.ref_image_6": [
+        "sgopt_ref_image_7__scale",
+        0
+      ],
+      "ref_images.ref_image_7": [
+        "sgopt_ref_image_8__scale",
+        0
+      ],
+      "ref_images.ref_image_8": [
+        "sgopt_ref_image_9__scale",
+        0
+      ],
+      "ref_audios.ref_audio_0": [
+        "sgopt_ref_audio_1__load",
+        0
+      ],
+      "ref_audios.ref_audio_1": [
+        "sgopt_ref_audio_2__load",
+        0
+      ],
+      "ref_audios.ref_audio_2": [
+        "sgopt_ref_audio_3__load",
+        0
+      ]
+    },
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "_meta": {
+      "title": "MiniMax H3 Reference to Video"
+    }
+  },
+  "sgopt_ref_video_1__size": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_video_1__components",
+        0
+      ]
+    },
+    "class_type": "GetImageSizeAndCount",
+    "_meta": {
+      "title": "Reference Clip 1 size"
+    }
+  },
+  "h3_motion_guide": {
+    "inputs": {
+      "positive": [
+        "h3_conditioning",
+        0
+      ],
+      "vae": [
+        "h3_video_vae",
+        0
+      ],
+      "audio_vae": [
+        "h3_audio_vae",
+        0
+      ],
+      "latent": [
+        "h3_conditioning",
+        1
       ],
       "image": [
-        "edit_475",
+        "sgopt_ref_video_1__components",
         0
       ],
-      "prompt": "Describe this picture in at most two short sentences. First name its medium or art style (for example a photograph, an oil painting, anime, a 3D render) and describe its main character: hair, face, clothing and colours. Then, only if it shows a real place behind them, not a plain or studio backdrop, describe that place and its colours; otherwise write nothing more.",
-      "max_length": 160,
-      "sampling_mode": "off",
-      "thinking": false,
-      "use_default_template": true
+      "audio": [
+        "sgopt_ref_video_1__components",
+        1
+      ],
+      "frame_idx": 0
     },
-    "class_type": "TextGenerate",
+    "class_type": "MiniMaxH3AddGuide",
     "_meta": {
-      "title": "Describe the new look"
+      "title": "The clip as the motion guide, from frame 0"
     }
   },
-  "simplijutsu_describe_shot": {
+  "sgopt_ref_video_1__load": {
     "inputs": {
-      "clip": [
-        "edit_459:453",
+      "file": "{{ref_video_1}}"
+    },
+    "class_type": "LoadVideo",
+    "_meta": {
+      "title": "Reference Clip 1"
+    }
+  },
+  "sgopt_ref_video_1__trim": {
+    "inputs": {
+      "video": [
+        "sgopt_ref_video_1__load",
         0
       ],
+      "start_time": 0,
+      "duration": 15,
+      "strict_duration": false
+    },
+    "class_type": "Video Slice",
+    "_meta": {
+      "title": "Trim Reference Clip 1 to 15s"
+    }
+  },
+  "sgopt_ref_video_1__components": {
+    "inputs": {
+      "video": [
+        "sgopt_ref_video_1__trim",
+        0
+      ]
+    },
+    "class_type": "GetVideoComponents",
+    "_meta": {
+      "title": "Reference Clip 1 frames + sound"
+    }
+  },
+  "sgopt_ref_video_audio_1__load": {
+    "inputs": {
+      "audio": "{{ref_video_audio_1}}"
+    },
+    "class_type": "LoadAudio",
+    "_meta": {
+      "title": "Reference Clip 1 soundtrack"
+    }
+  },
+  "sgopt_ref_audio_1__load": {
+    "inputs": {
+      "audio": "{{ref_audio_1}}"
+    },
+    "class_type": "LoadAudio",
+    "_meta": {
+      "title": "Reference Sound 1"
+    }
+  },
+  "sgopt_ref_audio_2__load": {
+    "inputs": {
+      "audio": "{{ref_audio_2}}"
+    },
+    "class_type": "LoadAudio",
+    "_meta": {
+      "title": "Reference Sound 2"
+    }
+  },
+  "sgopt_ref_audio_3__load": {
+    "inputs": {
+      "audio": "{{ref_audio_3}}"
+    },
+    "class_type": "LoadAudio",
+    "_meta": {
+      "title": "Reference Sound 3"
+    }
+  },
+  "h3_noise": {
+    "inputs": {
+      "noise_seed": "{{seed}}"
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "Random Noise"
+    }
+  },
+  "h3_guider": {
+    "inputs": {
+      "model": [
+        "simpligen_lora_1",
+        0
+      ],
+      "conditioning": [
+        "h3_motion_guide",
+        0
+      ]
+    },
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "Basic Guider"
+    }
+  },
+  "h3_sampler": {
+    "inputs": {
+      "sampler_name": "res_multistep"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSampler Select"
+    }
+  },
+  "h3_sigmas": {
+    "inputs": {
+      "model": [
+        "simpligen_lora_1",
+        0
+      ],
+      "scheduler": "simple",
+      "steps": "{{steps}}",
+      "denoise": 1
+    },
+    "class_type": "BasicScheduler",
+    "_meta": {
+      "title": "Basic Scheduler"
+    }
+  },
+  "h3_sampling": {
+    "inputs": {
+      "noise": [
+        "h3_noise",
+        0
+      ],
+      "guider": [
+        "h3_guider",
+        0
+      ],
+      "sampler": [
+        "h3_sampler",
+        0
+      ],
+      "sigmas": [
+        "h3_sigmas",
+        0
+      ],
+      "latent_image": [
+        "h3_conditioning",
+        1
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced"
+    }
+  },
+  "h3_decode_video": {
+    "inputs": {
+      "samples": [
+        "h3_sampling",
+        0
+      ],
+      "vae": [
+        "h3_video_vae",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "sgopt_ref_image_1__size": {
+    "inputs": {
       "image": [
-        "simplijutsu_first_frame",
+        "sgopt_ref_image_1__load",
         0
-      ],
-      "prompt": "In one short sentence, say only the shot size of this video frame (close-up, medium shot or wide shot) and where each person stands in the frame. Do not describe clothing or the place.",
-      "max_length": 160,
-      "sampling_mode": "off",
-      "thinking": false,
-      "use_default_template": true
+      ]
     },
-    "class_type": "TextGenerate",
+    "class_type": "GetImageSizeAndCount",
     "_meta": {
-      "title": "Describe the shot"
+      "title": "Reference Image 1 size"
     }
   },
-  "simplijutsu_edit_text_1": {
+  "sgopt_ref_image_1__mp": {
     "inputs": {
-      "string_a": "Turn <Picture 1>, the first frame of a video, into this scene: {{prompt}}. Redraw the frame in the look of <Picture 2>: ",
-      "string_b": [
-        "simplijutsu_describe_look",
+      "expression": "max(0.01, min(a * b, c * d) / 1000000)",
+      "values.c": [
+        "h3_width",
         0
       ],
-      "delimiter": ""
+      "values.d": [
+        "h3_height",
+        0
+      ],
+      "values.a": [
+        "sgopt_ref_image_1__size",
+        1
+      ],
+      "values.b": [
+        "sgopt_ref_image_1__size",
+        2
+      ]
     },
-    "class_type": "StringConcatenate",
+    "class_type": "ComfyMathExpression",
     "_meta": {
-      "title": "Edit instruction: scene and look"
+      "title": "Ref image 1 conditioning budget (MP)"
     }
   },
-  "simplijutsu_edit_text_2": {
+  "sgopt_ref_image_1__scale": {
     "inputs": {
-      "string_a": [
-        "simplijutsu_edit_text_1",
+      "image": [
+        "sgopt_ref_image_1__size",
         0
       ],
-      "string_b": " Keep the shot exactly as in <Picture 1>: ",
-      "delimiter": ""
+      "upscale_method": "lanczos",
+      "megapixels": [
+        "sgopt_ref_image_1__mp",
+        0
+      ],
+      "resolution_steps": 1
     },
-    "class_type": "StringConcatenate",
+    "class_type": "ImageScaleToTotalPixels",
     "_meta": {
-      "title": "Edit instruction: keep the shot"
+      "title": "Cap ref image 1 tokens"
     }
   },
-  "simplijutsu_edit_text_3": {
+  "sgopt_ref_image_2__size": {
     "inputs": {
-      "string_a": [
-        "simplijutsu_edit_text_2",
+      "image": [
+        "sgopt_ref_image_2__load",
         0
-      ],
-      "string_b": [
-        "simplijutsu_describe_shot",
-        0
-      ],
-      "delimiter": ""
+      ]
     },
-    "class_type": "StringConcatenate",
+    "class_type": "GetImageSizeAndCount",
     "_meta": {
-      "title": "Edit instruction: the shot"
+      "title": "Reference Image 2 size"
     }
   },
-  "simplijutsu_edit_text_4": {
+  "sgopt_ref_image_2__mp": {
     "inputs": {
-      "string_a": [
-        "simplijutsu_edit_text_3",
+      "expression": "max(0.01, min(a * b, c * d) / 1000000)",
+      "values.c": [
+        "h3_width",
         0
       ],
-      "string_b": " Keep the camera angle, the crop, and the size, place and pose of everyone exactly as they are. Take only the look from <Picture 2>, never its framing or a plain backdrop: where it shows no place, keep the place from <Picture 1>. Nobody is added.",
-      "delimiter": ""
+      "values.d": [
+        "h3_height",
+        0
+      ],
+      "values.a": [
+        "sgopt_ref_image_2__size",
+        1
+      ],
+      "values.b": [
+        "sgopt_ref_image_2__size",
+        2
+      ]
     },
-    "class_type": "StringConcatenate",
+    "class_type": "ComfyMathExpression",
     "_meta": {
-      "title": "Edit instruction: what stays"
+      "title": "Ref image 2 conditioning budget (MP)"
     }
   },
-  "simplijutsu_edit_text": {
+  "sgopt_ref_image_2__scale": {
     "inputs": {
-      "string": [
-        "simplijutsu_edit_text_4",
+      "image": [
+        "sgopt_ref_image_2__size",
         0
       ],
-      "regex_pattern": "embedding\\s*:",
-      "replace": "embedding ",
-      "case_insensitive": true,
-      "multiline": false,
-      "dotall": false,
-      "count": 0
+      "upscale_method": "lanczos",
+      "megapixels": [
+        "sgopt_ref_image_2__mp",
+        0
+      ],
+      "resolution_steps": 1
     },
-    "class_type": "RegexReplace",
+    "class_type": "ImageScaleToTotalPixels",
     "_meta": {
-      "title": "Edit instruction (cleaned)"
+      "title": "Cap ref image 2 tokens"
+    }
+  },
+  "sgopt_ref_image_3__size": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_image_3__load",
+        0
+      ]
+    },
+    "class_type": "GetImageSizeAndCount",
+    "_meta": {
+      "title": "Reference Image 3 size"
+    }
+  },
+  "sgopt_ref_image_3__mp": {
+    "inputs": {
+      "expression": "max(0.01, min(a * b, c * d) / 1000000)",
+      "values.c": [
+        "h3_width",
+        0
+      ],
+      "values.d": [
+        "h3_height",
+        0
+      ],
+      "values.a": [
+        "sgopt_ref_image_3__size",
+        1
+      ],
+      "values.b": [
+        "sgopt_ref_image_3__size",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Ref image 3 conditioning budget (MP)"
+    }
+  },
+  "sgopt_ref_image_3__scale": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_image_3__size",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "megapixels": [
+        "sgopt_ref_image_3__mp",
+        0
+      ],
+      "resolution_steps": 1
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Cap ref image 3 tokens"
+    }
+  },
+  "sgopt_ref_image_4__size": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_image_4__load",
+        0
+      ]
+    },
+    "class_type": "GetImageSizeAndCount",
+    "_meta": {
+      "title": "Reference Image 4 size"
+    }
+  },
+  "sgopt_ref_image_4__mp": {
+    "inputs": {
+      "expression": "max(0.01, min(a * b, c * d) / 1000000)",
+      "values.c": [
+        "h3_width",
+        0
+      ],
+      "values.d": [
+        "h3_height",
+        0
+      ],
+      "values.a": [
+        "sgopt_ref_image_4__size",
+        1
+      ],
+      "values.b": [
+        "sgopt_ref_image_4__size",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Ref image 4 conditioning budget (MP)"
+    }
+  },
+  "sgopt_ref_image_4__scale": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_image_4__size",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "megapixels": [
+        "sgopt_ref_image_4__mp",
+        0
+      ],
+      "resolution_steps": 1
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Cap ref image 4 tokens"
+    }
+  },
+  "sgopt_ref_image_5__size": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_image_5__load",
+        0
+      ]
+    },
+    "class_type": "GetImageSizeAndCount",
+    "_meta": {
+      "title": "Reference Image 5 size"
+    }
+  },
+  "sgopt_ref_image_5__mp": {
+    "inputs": {
+      "expression": "max(0.01, min(a * b, c * d) / 1000000)",
+      "values.c": [
+        "h3_width",
+        0
+      ],
+      "values.d": [
+        "h3_height",
+        0
+      ],
+      "values.a": [
+        "sgopt_ref_image_5__size",
+        1
+      ],
+      "values.b": [
+        "sgopt_ref_image_5__size",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Ref image 5 conditioning budget (MP)"
+    }
+  },
+  "sgopt_ref_image_5__scale": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_image_5__size",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "megapixels": [
+        "sgopt_ref_image_5__mp",
+        0
+      ],
+      "resolution_steps": 1
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Cap ref image 5 tokens"
+    }
+  },
+  "sgopt_ref_image_6__size": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_image_6__load",
+        0
+      ]
+    },
+    "class_type": "GetImageSizeAndCount",
+    "_meta": {
+      "title": "Reference Image 6 size"
+    }
+  },
+  "sgopt_ref_image_6__mp": {
+    "inputs": {
+      "expression": "max(0.01, min(a * b, c * d) / 1000000)",
+      "values.c": [
+        "h3_width",
+        0
+      ],
+      "values.d": [
+        "h3_height",
+        0
+      ],
+      "values.a": [
+        "sgopt_ref_image_6__size",
+        1
+      ],
+      "values.b": [
+        "sgopt_ref_image_6__size",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Ref image 6 conditioning budget (MP)"
+    }
+  },
+  "sgopt_ref_image_6__scale": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_image_6__size",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "megapixels": [
+        "sgopt_ref_image_6__mp",
+        0
+      ],
+      "resolution_steps": 1
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Cap ref image 6 tokens"
+    }
+  },
+  "sgopt_ref_image_7__size": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_image_7__load",
+        0
+      ]
+    },
+    "class_type": "GetImageSizeAndCount",
+    "_meta": {
+      "title": "Reference Image 7 size"
+    }
+  },
+  "sgopt_ref_image_7__mp": {
+    "inputs": {
+      "expression": "max(0.01, min(a * b, c * d) / 1000000)",
+      "values.c": [
+        "h3_width",
+        0
+      ],
+      "values.d": [
+        "h3_height",
+        0
+      ],
+      "values.a": [
+        "sgopt_ref_image_7__size",
+        1
+      ],
+      "values.b": [
+        "sgopt_ref_image_7__size",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Ref image 7 conditioning budget (MP)"
+    }
+  },
+  "sgopt_ref_image_7__scale": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_image_7__size",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "megapixels": [
+        "sgopt_ref_image_7__mp",
+        0
+      ],
+      "resolution_steps": 1
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Cap ref image 7 tokens"
+    }
+  },
+  "sgopt_ref_image_8__size": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_image_8__load",
+        0
+      ]
+    },
+    "class_type": "GetImageSizeAndCount",
+    "_meta": {
+      "title": "Reference Image 8 size"
+    }
+  },
+  "sgopt_ref_image_8__mp": {
+    "inputs": {
+      "expression": "max(0.01, min(a * b, c * d) / 1000000)",
+      "values.c": [
+        "h3_width",
+        0
+      ],
+      "values.d": [
+        "h3_height",
+        0
+      ],
+      "values.a": [
+        "sgopt_ref_image_8__size",
+        1
+      ],
+      "values.b": [
+        "sgopt_ref_image_8__size",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Ref image 8 conditioning budget (MP)"
+    }
+  },
+  "sgopt_ref_image_8__scale": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_image_8__size",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "megapixels": [
+        "sgopt_ref_image_8__mp",
+        0
+      ],
+      "resolution_steps": 1
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Cap ref image 8 tokens"
+    }
+  },
+  "sgopt_ref_image_9__size": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_image_9__load",
+        0
+      ]
+    },
+    "class_type": "GetImageSizeAndCount",
+    "_meta": {
+      "title": "Reference Image 9 size"
+    }
+  },
+  "sgopt_ref_image_9__mp": {
+    "inputs": {
+      "expression": "max(0.01, min(a * b, c * d) / 1000000)",
+      "values.c": [
+        "h3_width",
+        0
+      ],
+      "values.d": [
+        "h3_height",
+        0
+      ],
+      "values.a": [
+        "sgopt_ref_image_9__size",
+        1
+      ],
+      "values.b": [
+        "sgopt_ref_image_9__size",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Ref image 9 conditioning budget (MP)"
+    }
+  },
+  "sgopt_ref_image_9__scale": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_image_9__size",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "megapixels": [
+        "sgopt_ref_image_9__mp",
+        0
+      ],
+      "resolution_steps": 1
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Cap ref image 9 tokens"
+    }
+  },
+  "sgopt_ref_image_1__load": {
+    "inputs": {
+      "image": "{{ref_image_1}}",
+      "upload": "image"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Reference Image 1"
+    }
+  },
+  "sgopt_ref_image_2__load": {
+    "inputs": {
+      "image": "{{ref_image_2}}",
+      "upload": "image"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Reference Image 2"
+    }
+  },
+  "sgopt_ref_image_3__load": {
+    "inputs": {
+      "image": "{{ref_image_3}}",
+      "upload": "image"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Reference Image 3"
+    }
+  },
+  "sgopt_ref_image_4__load": {
+    "inputs": {
+      "image": "{{ref_image_4}}",
+      "upload": "image"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Reference Image 4"
+    }
+  },
+  "sgopt_ref_image_5__load": {
+    "inputs": {
+      "image": "{{ref_image_5}}",
+      "upload": "image"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Reference Image 5"
+    }
+  },
+  "sgopt_ref_image_6__load": {
+    "inputs": {
+      "image": "{{ref_image_6}}",
+      "upload": "image"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Reference Image 6"
+    }
+  },
+  "sgopt_ref_image_7__load": {
+    "inputs": {
+      "image": "{{ref_image_7}}",
+      "upload": "image"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Reference Image 7"
+    }
+  },
+  "sgopt_ref_image_8__load": {
+    "inputs": {
+      "image": "{{ref_image_8}}",
+      "upload": "image"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Reference Image 8"
+    }
+  },
+  "sgopt_ref_image_9__load": {
+    "inputs": {
+      "image": "{{ref_image_9}}",
+      "upload": "image"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Reference Image 9"
+    }
+  },
+  "h3_length": {
+    "inputs": {
+      "expression": "min(362, max(124, max(5, a) + (17 - (max(5, a) - 5) % 17) % 17))",
+      "values.a": [
+        "sgopt_ref_video_1__size",
+        3
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "Snap the clip's frame count to the 17k+5 grid"
+    }
+  },
+  "simplijutsu_turbo_lora": {
+    "inputs": {
+      "lora_name": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+      "strength_model": 1,
+      "model": [
+        "h3_unet",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "MiniMax H3 ref2v Turbo LoRA (4 step)"
+    }
+  },
+  "simplijutsu_motion_lora": {
+    "inputs": {
+      "lora_name": "minimax_h3_motion_transfer_v1.0_ref2va.safetensors",
+      "strength_model": 1,
+      "model": [
+        "simplijutsu_turbo_lora",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "MiniMax H3 Motion Transfer LoRA"
+    }
+  },
+  "h3_clip_frames": {
+    "inputs": {
+      "image": [
+        "h3_decode_video",
+        0
+      ],
+      "batch_index": 0,
+      "length": [
+        "sgopt_ref_video_1__size",
+        3
+      ]
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "Cut to the clip's frames"
+    }
+  },
+  "h3_clip_seconds": {
+    "inputs": {
+      "expression": "min(a, b) / c",
+      "values.a": [
+        "sgopt_ref_video_1__size",
+        3
+      ],
+      "values.b": [
+        "h3_length",
+        1
+      ],
+      "values.c": [
+        "sgopt_ref_video_1__components",
+        2
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "The result's length in seconds"
+    }
+  },
+  "sgopt_ref_video_audio_1__fit": {
+    "inputs": {
+      "audio": [
+        "sgopt_ref_video_audio_1__load",
+        0
+      ],
+      "start_index": 0,
+      "duration": [
+        "h3_clip_seconds",
+        0
+      ]
+    },
+    "class_type": "TrimAudioDuration",
+    "_meta": {
+      "title": "The clip's own sound, cut to the result"
+    }
+  },
+  "h3_create_video": {
+    "inputs": {
+      "images": [
+        "h3_clip_frames",
+        0
+      ],
+      "fps": [
+        "sgopt_ref_video_1__components",
+        2
+      ],
+      "audio": [
+        "sgopt_ref_video_audio_1__fit",
+        0
+      ],
+      "bit_depth": 8
+    },
+    "class_type": "CreateVideo",
+    "_meta": {
+      "title": "Create Video"
+    }
+  },
+  "h3_save": {
+    "inputs": {
+      "video": [
+        "h3_create_video",
+        0
+      ],
+      "filename_prefix": "video/SimpliJutsu_motion",
+      "format": "auto",
+      "codec": "auto"
+    },
+    "class_type": "SaveVideo",
+    "_meta": {
+      "title": "Save Video"
     }
   }
 }

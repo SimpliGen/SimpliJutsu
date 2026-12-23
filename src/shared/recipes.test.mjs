@@ -37,12 +37,12 @@ test('a recipe reads the preset: range, slots, sizes, credit, qualities, sound',
   assert.equal(people.credit, video.simplijutsu.credit);
   assert.equal(people.credit, 'MiniMax H3');
   assert.equal(restyle.credit, null);
-  assert.equal(motion.credit, null);
+  assert.equal(motion.credit, 'MiniMax H3');
   assert.equal(people.qualities, null);
   assert.equal(people.sound, 'kept');
   assert.equal(things.sound, 'kept');
   assert.equal(restyle.sound, 'new');
-  assert.equal(motion.sound, 'new');
+  assert.equal(motion.sound, 'kept');
 });
 
 test('restyle reads its own preset: one look picture, 4 to 10 s, two sizes, its own sound', () => {
@@ -79,7 +79,8 @@ test('passesFor counts the scene chain plan the render splits the clip by', () =
   assert.equal(people.passesFor(12), 2);
   assert.equal(people.passesFor(30), 6);
   assert.equal(restyle.passesFor(10), 1);
-  assert.equal(motion.passesFor(10), 1);
+  // Motion runs in the same 5 s scenes as a people swap.
+  for (const seconds of [4, 5, 10, 30]) assert.equal(motion.passesFor(seconds), people.passesFor(seconds));
   assert.equal(passesFor(presetOf('simplijutsu-people').video, 0), 1);
 });
 

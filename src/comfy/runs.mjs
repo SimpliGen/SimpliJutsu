@@ -24,7 +24,7 @@ import {
 import { needsTrim } from '../shared/clipWindow.mjs';
 import { cancelFailed, isActiveRun } from '../shared/runProgress.mjs';
 import { viewUrlOf } from './handles.mjs';
-import { jobInputsFor, renderPass, savedVideoOf, scenePrefix, workflowNameOf } from './prepare.mjs';
+import { jobInputsFor, mediaConfigOf, renderPass, savedVideoOf, scenePrefix, workflowNameOf } from './prepare.mjs';
 import { createComfyRunMedia } from './runMedia.mjs';
 
 export const TICK_MS = 1000;
@@ -580,7 +580,7 @@ export function createComfyRunActions({
       const runMedia = media(takeId);
       const ownTrack = recipe.sound === 'kept' ? await ownTrackOf(runMedia, video, clip.seconds) : null;
       const inputs = jobInputsFor({ ...input, pictures, clip: { ...clip, path: video } }, recipe, { ownTrack });
-      const { mediaConfig, prompt, request } = jobDataFor({ id: preset.id, mediaType: 'video', config: preset.video }, inputs);
+      const { mediaConfig, prompt, request } = jobDataFor({ id: preset.id, mediaType: 'video', config: mediaConfigOf(preset) }, inputs);
       const [workflowJson, classes] = await Promise.all([workflowText(preset.video), objectInfo()]);
       const pass = { presetId: preset.id, mediaConfig, prompt, workflowJson, classes };
       const setup = classes.has(SCENE_GUIDE_NODE_CLASS) ? sceneChainSetup(request, mediaConfig) : null;

@@ -105,7 +105,7 @@
   "modeCards": {
     "label": "Scegli cosa fare",
     "motion": {
-      "body": "Dai una nuova prospettiva all'intera scena, mantieni il movimento."
+      "body": "Dai vita a un'immagine con i movimenti della tua clip."
     },
     "people": {
       "body": "Sostituisci un personaggio al posto di qualcuno nella clip."
@@ -122,20 +122,20 @@
   },
   "modes": {
     "motion": {
-      "example": "un cavaliere cammina",
-      "help": "Bastano poche parole. La scheda guarda da sola la tua immagine e la clip.",
+      "example": "un cavaliere cammina lungo una soleggiata strada medievale",
+      "help": "Di dove si trova e che aspetto ha il luogo. I movimenti vengono dalla tua clip.",
       "label": "Movimento",
-      "missingPicture": "Aggiungi un'immagine del nuovo aspetto",
-      "missingSentence": "Descrivi la scena finita",
-      "placeholder": "Ad esempio: un cavaliere cammina attraverso una foresta innevata al tramonto",
-      "slotHint": "Un'immagine di come appare la scena finita.",
+      "missingPicture": "Aggiungi un'immagine del tuo personaggio",
+      "missingSentence": "Di dove si trova",
+      "placeholder": "Ad esempio: cammina lungo una strada affollata della città",
+      "slotHint": "Un'immagine del tuo personaggio. Il luogo e lo stile vengono con lui; su uno sfondo semplice, di dove si trova.",
       "slots": {
-        "look": {
-          "label": "Nuovo aspetto"
+        "character": {
+          "label": "Personaggio"
         }
       },
-      "stepPictures": "Nuovo aspetto",
-      "stepSentence": "La scena finita"
+      "stepPictures": "Il tuo personaggio",
+      "stepSentence": "Dove si trova"
     },
     "people": {
       "example": "l'uomo nella cuffia verde con lo zaino",

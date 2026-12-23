@@ -105,7 +105,7 @@
   "modeCards": {
     "label": "Wähle aus, was du tun möchtest",
     "motion": {
-      "body": "Gib der ganzen Szene ein neues Aussehen, behalte die Bewegung."
+      "body": "Erwecke ein Bild mit den Bewegungen deines Clips zum Leben."
     },
     "people": {
       "body": "Ersetze eine Person im Clip durch einen neuen Charakter."
@@ -122,20 +122,20 @@
   },
   "modes": {
     "motion": {
-      "example": "ein Ritter geht",
-      "help": "Ein paar Wörter reichen. Die Karte sieht sich dein Bild und den Clip selbst an.",
+      "example": "ein Ritter geht eine sonnige mittelalterliche Straße entlang",
+      "help": "Sag, wo er ist und wie es dort aussieht. Die Bewegungen kommen aus deinem Clip.",
       "label": "Bewegung",
-      "missingPicture": "Füge ein Bild des neuen Aussehens hinzu",
-      "missingSentence": "Beschreibe die fertige Szene",
-      "placeholder": "Zum Beispiel: ein Ritter geht bei Einbruch der Dunkelheit durch einen verschneiten Wald",
-      "slotHint": "Ein Bild davon, wie die fertige Szene aussieht.",
+      "missingPicture": "Füge ein Bild deines Charakters hinzu",
+      "missingSentence": "Sag, wo er ist",
+      "placeholder": "Zum Beispiel: geht eine belebte Straße in der Stadt entlang",
+      "slotHint": "Ein Bild deines Charakters. Ort und Stil kommen mit; bei neutralem Hintergrund sag, wo er ist.",
       "slots": {
-        "look": {
-          "label": "Neues Aussehen"
+        "character": {
+          "label": "Charakter"
         }
       },
-      "stepPictures": "Neues Aussehen",
-      "stepSentence": "Die fertige Szene"
+      "stepPictures": "Dein Charakter",
+      "stepSentence": "Wo er ist"
     },
     "people": {
       "example": "der Mann mit der grünen Mütze und dem Rucksack",

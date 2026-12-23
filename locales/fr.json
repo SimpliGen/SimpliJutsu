@@ -105,7 +105,7 @@
   "modeCards": {
     "label": "Choisissez ce que vous voulez faire",
     "motion": {
-      "body": "Donnez au scène entière un nouveau look, gardez le mouvement."
+      "body": "Donnez vie à une image avec les mouvements de votre clip."
     },
     "people": {
       "body": "Mettez un nouveau personnage à la place de quelqu'un dans le clip."
@@ -122,20 +122,20 @@
   },
   "modes": {
     "motion": {
-      "example": "un chevalier marche",
-      "help": "Quelques mots suffisent. La carte regarde elle-même ton image et le clip.",
+      "example": "un chevalier marche dans une rue médiévale ensoleillée",
+      "help": "Dites où il se trouve et à quoi ressemble le lieu. Les mouvements viennent de votre clip.",
       "label": "Mouvement",
-      "missingPicture": "Ajoutez une image du nouveau look",
-      "missingSentence": "Décrivez la scène finale",
-      "placeholder": "Par exemple : un chevalier marche à travers une forêt enneigée au crépuscule",
-      "slotHint": "Une image de comment la scène finale ressemble.",
+      "missingPicture": "Ajoutez une image de votre personnage",
+      "missingSentence": "Dites où il se trouve",
+      "placeholder": "Par exemple : marche dans une rue animée de la ville",
+      "slotHint": "Une image de votre personnage. Son lieu et son style viennent avec lui ; sur un fond uni, dites où il se trouve.",
       "slots": {
-        "look": {
-          "label": "Nouveau look"
+        "character": {
+          "label": "Personnage"
         }
       },
-      "stepPictures": "Nouveau look",
-      "stepSentence": "La scène finale"
+      "stepPictures": "Votre personnage",
+      "stepSentence": "Où il se trouve"
     },
     "people": {
       "example": "l'homme au chapeau vert avec le sac à dos",

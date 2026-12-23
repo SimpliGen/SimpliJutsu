@@ -105,7 +105,7 @@
   "modeCards": {
     "label": "Ne yapmak istediğinizi seçin",
     "motion": {
-      "body": "Sahneye yeni bir görünüm verin, hareketi koruyun."
+      "body": "Bir resmi klibinizin hareketleriyle canlandırın."
     },
     "people": {
       "body": "Klipteki birinin yerine yeni bir karakter koyun."
@@ -122,20 +122,20 @@
   },
   "modes": {
     "motion": {
-      "example": "bir şövalye yürüyor",
-      "help": "Birkaç kelime yeter. Kart resmine ve klibe kendisi bakar.",
+      "example": "bir şövalye güneşli bir ortaçağ sokağında yürüyor",
+      "help": "Nerede olduğunu ve oranın neye benzediğini yazın. Hareketler klibinizden gelir.",
       "label": "Hareket aktar",
-      "missingPicture": "Yeni görünümün bir resmini ekleyin",
-      "missingSentence": "Bitmiş sahneyi anlatın",
-      "placeholder": "Örneğin: bir şövalye karanlık çöl alacakaranlığında bir ormanın içinde yürüyor",
-      "slotHint": "Bitmiş sahnenin nasıl göründüğünün bir resmi.",
+      "missingPicture": "Karakterinizin bir resmini ekleyin",
+      "missingSentence": "Nerede olduğunu yazın",
+      "placeholder": "Örneğin: kalabalık bir şehir sokağında yürüyor",
+      "slotHint": "Karakterinizin bir resmi. Yeri ve stili de onunla gelir; arka plan düzse nerede olduğunu yazın.",
       "slots": {
-        "look": {
-          "label": "Yeni görünüm"
+        "character": {
+          "label": "Karakter"
         }
       },
-      "stepPictures": "Yeni görünüm",
-      "stepSentence": "Bitmiş sahne"
+      "stepPictures": "Karakteriniz",
+      "stepSentence": "Nerede olduğu"
     },
     "people": {
       "example": "yeşil şapkalı ve sırt çantası olan adam",

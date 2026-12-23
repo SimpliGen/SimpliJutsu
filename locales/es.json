@@ -105,7 +105,7 @@
   "modeCards": {
     "label": "Elige qué hacer",
     "motion": {
-      "body": "Dale al escenario completo un aspecto nuevo, mantén el movimiento."
+      "body": "Da vida a una imagen con los movimientos de tu clip."
     },
     "people": {
       "body": "Pon un nuevo personaje en lugar de alguien en el clip."
@@ -122,20 +122,20 @@
   },
   "modes": {
     "motion": {
-      "example": "un caballero camina",
-      "help": "Bastan unas pocas palabras. La tarjeta mira tu imagen y el clip por sí misma.",
+      "example": "un caballero camina por una soleada calle medieval",
+      "help": "Di dónde está y cómo es el lugar. Los movimientos vienen de tu clip.",
       "label": "Movimiento",
-      "missingPicture": "Añade una imagen del nuevo aspecto",
-      "missingSentence": "Describe la escena terminada",
-      "placeholder": "Por ejemplo: un caballero camina a través de un bosque nevado al atardecer",
-      "slotHint": "Una imagen de cómo se ve la escena terminada.",
+      "missingPicture": "Añade una imagen de tu personaje",
+      "missingSentence": "Di dónde está",
+      "placeholder": "Por ejemplo: camina por una calle concurrida de la ciudad",
+      "slotHint": "Una imagen de tu personaje. Su lugar y su estilo vienen con él; si el fondo es liso, di dónde está.",
       "slots": {
-        "look": {
-          "label": "Nuevo aspecto"
+        "character": {
+          "label": "Personaje"
         }
       },
-      "stepPictures": "Nuevo aspecto",
-      "stepSentence": "La escena terminada"
+      "stepPictures": "Tu personaje",
+      "stepSentence": "Dónde está"
     },
     "people": {
       "example": "el hombre con la gorra verde y la mochila",
