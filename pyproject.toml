@@ -1,7 +1,7 @@
 [project]
 name = "simplijutsu"
 version = "0.1.0"
-description = "Swap people, things and motion in your videos. Open source, runs locally inside ComfyUI."
+description = "Swap people and things, restyle a clip, or bring a picture to life. Open source, runs locally inside ComfyUI."
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 dependencies = []

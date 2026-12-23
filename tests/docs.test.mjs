@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (file) => readFileSync(`${root}${file}`, 'utf8');
 
 export const DOC_FILES = ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', '.github/ISSUE_TEMPLATE/bug.yml', '.github/ISSUE_TEMPLATE/idea.yml'];
-const DESCRIPTION = 'Swap people, things and motion in your videos. Open source, runs locally inside ComfyUI.';
+const DESCRIPTION = 'Swap people and things, restyle a clip, or bring a picture to life. Open source, runs locally inside ComfyUI.';
 
 test('no doc uses em dashes, en dashes or double-dash asides', () => {
   for (const file of DOC_FILES) {

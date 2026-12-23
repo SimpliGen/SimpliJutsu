@@ -5,7 +5,7 @@
 <h1 align="center">SimpliJutsu</h1>
 
 <p align="center">
-  Swap people, things and motion in your videos. Open source, and it runs on your own GPU inside ComfyUI.
+  Swap people and things, restyle a clip, or bring a picture to life. Open source, and it runs on your own GPU inside ComfyUI.
 </p>
 
 <p align="center">
@@ -175,6 +175,6 @@ The model files the studio downloads are not part of SimpliJutsu and keep their 
 
 - Swap a Person, Swap a Thing and Motion Transfer run [MiniMax H3](https://huggingface.co/Comfy-Org/MiniMax-H3) with its 4 step turbo LoRA, under the MiniMax H3 Community License.
 - Swap a Person adds the [Character Swap LoRA](https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA) by akatz-ai, under the MiniMax H3 Community License.
-- Motion Transfer adds the [Motion Transfer LoRA for MiniMax H3](https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI) by Alissonerdx, under the BFS Motion Transfer Community License 1.0: the videos you make may be used personally and commercially, but the LoRA may not be offered as a hosted service. That is one reason Motion Transfer runs only on your own PC.
+- Motion Transfer adds the [Motion Transfer LoRA for MiniMax H3](https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI) by Alissonerdx, under the BFS Motion Transfer Community License 1.0: the videos you make may be used personally and commercially, but the LoRA may not be offered as a hosted service.
 - Restyle a Clip runs [LTX 2.3](https://huggingface.co/Lightricks/LTX-2.3-fp8) with its [IC-LoRA union control](https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control) by Lightricks and [Qwen Image 2.1](https://huggingface.co/Comfy-Org/Qwen-Image-2.1) for the first frame, each under the licence on its model page.
 - Background removal uses BiRefNet, under the MIT licence.
