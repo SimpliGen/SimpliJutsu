@@ -108,7 +108,12 @@ export function sceneTakeStage(request, headerOf) {
       const fit = h3TakeFit(h3TakeFactsFromHeader(headerOf(handoff.path)), {
         width: info.width, height: info.height, startFrame: handoff.startFrame, soundFrames: handoff.soundFrames,
       });
-      if (fit.ok) from = { file: handoff.path, startFrame: fit.startFrame, soundFrames: fit.soundFrames };
+      if (fit.ok) {
+        from = {
+          file: handoff.path, startFrame: fit.startFrame, soundFrames: fit.soundFrames,
+          ...(handoff.pictureRelease ? { pictureRelease: handoff.pictureRelease } : {}),
+        };
+      }
     }
     return { continues: injectH3Handoff(workflow, { save: request.keepTake === true, from }).continues };
   };

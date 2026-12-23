@@ -133,7 +133,7 @@ def nested(video, audio):
     return comfy.nested_tensor.NestedTensor((video, audio))
 
 
-def hold(video, audio, prev_video, prev_audio, start_frame, frames, sound_frames, sound_release):
+def hold(video, audio, prev_video, prev_audio, start_frame, frames, sound_frames, sound_release, picture_release=0):
     """This take's latent with a stretch of the take before written into its head.
 
     Returns (video, audio, video mask, audio mask). Pure tensor work, so it can be tested
@@ -149,6 +149,13 @@ def hold(video, audio, prev_video, prev_audio, start_frame, frames, sound_frames
                    picture only.
     sound_release  over how many audio steps the held sound is let go, at its end and never
                    before the join. A hard switch pops on noisy sound (water, wind).
+    picture_release  over how many of the last held latent steps the picture is let go (0
+                   locks them all). Locked to the end, the model's first own frames jump
+                   away from the held ones; let go over the last two steps (frames 17..21
+                   of 22), it settles inside the hand-over, and a film that switches to this
+                   take at frame 17 shows no jump (measured on a 10 s Motion Transfer,
+                   2026-12-23: the join's change 3.1 against 5.8, a normal frame 2.8). The
+                   first held step is always locked.
     """
     if start_frame < 0 or start_frame % CYCLE_FRAMES:
         raise ValueError("simpligen_h3_handoff: the hand-over has to start on a multiple of %d frames, got %d"
@@ -171,11 +178,15 @@ def hold(video, audio, prev_video, prev_audio, start_frame, frames, sound_frames
     held[:, :, :steps] = prev_video[:1, :, first:first + steps].to(device=video.device, dtype=video.dtype)
     video_mask = torch.ones(tuple(held.shape), dtype=torch.float32)
     video_mask[:, :, :steps] = 0.0
+    picture_release = max(0, min(int(picture_release), steps - 1))
+    for k in range(picture_release):
+        video_mask[:, :, steps - picture_release + k] = (k + 1.0) / (picture_release + 1.0)
 
     if sound_frames <= 0:
         # the picture only: this take's sound is driven by something else (a track it is lip-synced to)
         return held, audio, video_mask, torch.ones(tuple(audio.shape), dtype=torch.float32), {
-            "steps": steps, "first": first, "a_first": 0, "a_steps": 0, "release": 0}
+            "steps": steps, "first": first, "a_first": 0, "a_steps": 0, "release": 0,
+            "picture_release": picture_release}
 
     # The sound of the same stretch, and on to where the old take's sound is still wanted.
     a_first = audio_steps(start_frame)
@@ -197,7 +208,8 @@ def hold(video, audio, prev_video, prev_audio, start_frame, frames, sound_frames
     release = max(0, min(int(sound_release), a_steps - join))
     for k in range(release):
         audio_mask[..., a_steps - release + k] = (k + 1.0) / (release + 1.0)
-    return held, sound, video_mask, audio_mask, {"steps": steps, "first": first, "a_first": a_first, "a_steps": a_steps, "release": release}
+    return held, sound, video_mask, audio_mask, {"steps": steps, "first": first, "a_first": a_first, "a_steps": a_steps, "release": release,
+                                                "picture_release": picture_release}
 
 
 def _fine(x):
@@ -461,6 +473,11 @@ class SimpliGenH3ContinueFrom:
                                      "tooltip": "How many frames of the old take's sound are held, from start_frame. 0 holds the picture only."}),
             "sound_release": ("INT", {"default": 12, "min": 0, "max": 64,
                                       "tooltip": "Audio steps over which the held sound is let go, never before the join."}),
+        }, "optional": {
+            # Optional, so a graph written before it renders as it did.
+            "picture_release": ("INT", {"default": 0, "min": 0, "max": 16,
+                                        "tooltip": "The last this many held latent steps are only partly locked, so the model "
+                                                   "settles inside the hand-over. 0 locks them all."}),
         }}
 
     RETURN_TYPES = ("LATENT",)
@@ -469,19 +486,19 @@ class SimpliGenH3ContinueFrom:
     DESCRIPTION = ("Writes a stretch of the take before into the head of this take and locks it, picture and sound, "
                    "so this take continues from the very frames the old one made. Wire the result into the sampler's latent_image.")
 
-    def continue_from(self, latent, previous, start_frame, frames=22, sound_frames=22, sound_release=12):
+    def continue_from(self, latent, previous, start_frame, frames=22, sound_frames=22, sound_release=12, picture_release=0):
         video, audio = streams(latent, "this take")
         prev_video, prev_audio = streams(previous, "the take before")
         held, sound, video_mask, audio_mask, info = hold(video, audio, prev_video, prev_audio, int(start_frame), int(frames),
-                                                         int(sound_frames), int(sound_release))
+                                                         int(sound_frames), int(sound_release), int(picture_release))
         out = dict(latent)
         out["samples"] = nested(held, sound)
         # the sampler unpacks a nested mask the way it unpacks the nested latent, video first
         out["noise_mask"] = nested(video_mask, audio_mask)
         LOG.info("simpligen_h3_handoff: frames 0..%d held from frames %d..%d of the take before (steps %d..%d); "
-                 "sound steps 0..%d held from step %d, let go over the last %d",
+                 "picture let go over the last %d steps; sound steps 0..%d held from step %d, let go over the last %d",
                  frames - 1, start_frame, start_frame + frames - 1, info["first"], info["first"] + info["steps"] - 1,
-                 info["a_steps"] - 1, info["a_first"], info["release"])
+                 info["picture_release"], info["a_steps"] - 1, info["a_first"], info["release"])
         return (out,)
 
 

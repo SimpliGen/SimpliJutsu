@@ -652,6 +652,8 @@ test('a 14 s motion run on an engine with the hand-off nodes holds each scene fr
       assert.equal(loads[0].inputs.file, `simplijutsu_${takeId}_scene_${i - 1}_00002_.safetensors`);
       assert.equal(holds[0].inputs.start_frame, 102);
       assert.equal(holds[0].inputs.frames, 22);
+      // The held picture is let go over its last two steps, so the model settles inside the hand-over.
+      assert.equal(holds[0].inputs.picture_release, 2);
       // Held from latents, so the tail is not pinned as pictures: the clip's own guide alone.
       assert.deepEqual(ofClass(graph, 'MiniMaxH3AddGuide').length, 1);
     }
@@ -664,6 +666,8 @@ test('a 14 s motion run on an engine with the hand-off nodes holds each scene fr
     takeId, saved: { filename: `scene_${i}_00002_.safetensors`, subfolder: `simplijutsu/${takeId}`, type: 'output' },
   })));
   assert.equal(store.getRun(takeId).resultPath, `output/simplijutsu/${takeId}/chained.mp4`);
+  // Each held scene takes over at handed-over frame 17, where its picture is still the take before's.
+  assert.deepEqual(mediaCalls(comfy, 'join')[0].body.args[1].parts.map((p) => p.trimHeadFrames), [0, 17, 17]);
 });
 
 test('a take that could not be held hands the next scene over as pictures, and the run goes on', async () => {
@@ -679,6 +683,8 @@ test('a take that could not be held hands the next scene over as pictures, and t
   assert.equal(ofClass(graph, 'MiniMaxH3AddGuide').length, 2, 'the tail is pinned as pictures');
   comfy.finish(comfy.queued[1].promptId, 'success', withTake(takeId, 1));
   assert.ok(await until(() => store.getRun(takeId).status === 'done'));
+  // and is joined where a picture join always was
+  assert.deepEqual(mediaCalls(comfy, 'join')[0].body.args[1].parts.map((p) => p.trimHeadFrames), [0, 22]);
 });
 
 test('a take of another size is handed over as pictures', async () => {

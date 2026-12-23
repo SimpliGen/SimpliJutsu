@@ -12,6 +12,7 @@
 // run to hear its end.
 
 import {
+  continuesFromH3Take,
   jobDataFor,
   REF_SOUND_CHANNELS,
   REF_SOUND_SAMPLE_RATE,
@@ -558,7 +559,8 @@ export function createComfyRunActions({
       const history = await runs.outcome(takeId, promptId);
       const handle = savedVideoOf(history);
       if (!handle) throw coded('no_output', `ComfyUI finished scene ${index + 1} but saved no video`);
-      return { file: handle, take: sceneRequest.keepTake ? await holdTake(history, index) : null };
+      // A held scene says so: core then joins it where its picture is still the take before's.
+      return { file: handle, take: sceneRequest.keepTake ? await holdTake(history, index) : null, held: continuesFromH3Take(graph) };
     }
 
     runSceneChain({
