@@ -20,7 +20,7 @@
   <br>
   <sub><b>Swap a Person</b>: put another person into a clip. Both people here are AI-made.</sub>
 </p>
-<!-- launch: the Motion Transfer MP4 goes here -->
+https://github.com/user-attachments/assets/0a8a4e33-3da1-451e-a76f-a901db80227e
 
 <table>
   <tr>
