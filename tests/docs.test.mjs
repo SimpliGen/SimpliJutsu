@@ -57,7 +57,7 @@ test('the README shows all four cards, People first', () => {
   assert.ok(at('docs/media/motion.gif') < at('## Install'), 'every loop shows before the install');
   assert.match(text, /docs\/media\/studio\.png/);
   assert.match(text, /Both people here are AI-made/);
-  assert.match(text, /<!-- launch: the Motion Transfer MP4 goes here -->/);
+  assert.doesNotMatch(text, /user-attachments\/assets|<!-- launch:/, 'the GIFs carry the page: no video, no placeholder for one');
   for (const card of ['Swap a Person', 'Swap a Thing', 'Restyle a Clip', 'Motion Transfer']) assert.match(text, new RegExp(card), card);
   assert.doesNotMatch(text, /three (modes|cards)/i);
 });
