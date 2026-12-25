@@ -21,8 +21,6 @@
   <sub><b>Swap a Person</b>: put another person into a clip. Both people here are AI-made.</sub>
 </p>
 
-https://github.com/user-attachments/assets/0a8a4e33-3da1-451e-a76f-a901db80227e
-
 <table>
   <tr>
     <td width="50%" align="center">
