@@ -97,6 +97,34 @@ Already use SimpliGen? You need SimpliGen 1.103.0 or later. Open Settings, Plugi
 
 To load a build from a folder instead: run `npm install` and `npm run build`, then in SimpliGen open Settings, Plugins, Load from folder, and pick this folder.
 
+## Use it as nodes
+
+The same clone also adds nodes to ComfyUI's node list, under SimpliJutsu, for wiring the cards into your own graphs. They do only SimpliJutsu's part of a card: the card's wording around your words, the clip brought to one pass at 24 fps, the sizes and the frame count. You bring everything else from ComfyUI's own nodes, so you can use any model, LoRA, sampler and step count you like. One pass covers up to 5 seconds of the clip; the studio is the way to make longer clips.
+
+- **SimpliJutsu: Swap a Person**, **Swap a Thing** and **Motion Transfer** take your MiniMax H3 text encoder and VAEs, the clip, the picture and your words, and give your sampler its conditioning and latent.
+- **SimpliJutsu: Finish Clip** takes the decoded frames and the same clip, cuts the frames to the clip's length and puts its sound back, for Save Video.
+
+```
+UNETLoader -> LoraLoaderModelOnly (turbo LoRA) -> BasicGuider
+CLIPLoader (type minimax), VAELoader (video), VAELoader (audio) -> SimpliJutsu: Swap a Person
+LoadVideo -> Swap a Person and Finish Clip
+LoadImage -> Swap a Person
+Swap a Person: positive -> BasicGuider, latent -> SamplerCustomAdvanced
+RandomNoise, KSamplerSelect (res_multistep), BasicScheduler (simple, 8 steps) -> SamplerCustomAdvanced
+SamplerCustomAdvanced -> VAE Decode -> SimpliJutsu: Finish Clip -> Save Video
+```
+
+What the cards use, as a starting point:
+
+| | Swap a Person | Swap a Thing | Motion Transfer |
+| --- | --- | --- | --- |
+| Model | `minimax_h3_ref2va_pruned_int8_convrot.safetensors` | the same | the same |
+| Text encoder | `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | the same | the same |
+| VAEs | `minimax_h3_video_vae_fp16.safetensors`, `minimax_h3_audio_vae_fp32.safetensors` | the same | the same |
+| LoRAs on the model | `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors`, `h3_character_swap_pro4500_1000.safetensors` | the turbo LoRA | the turbo LoRA, `minimax_h3_motion_transfer_v1.0_ref2va.safetensors` |
+
+The studio installs these files for you. The nodes use your picture as given: the studio cuts its background out onto light grey first, so wire a background removal node before the card node to do the same.
+
 ## Only swap people who agreed
 
 > [!IMPORTANT]
@@ -119,9 +147,9 @@ Into `output/simplijutsu/` in ComfyUI, one folder per take.
 </details>
 
 <details>
-<summary><b>Why does it not show up as a node?</b></summary>
+<summary><b>Is it a page or a node?</b></summary>
 
-SimpliJutsu is a page, not a node. It defines no ComfyUI nodes: it serves its studio at `/simplijutsu` and queues its workflows in ComfyUI from there.
+Both. The studio is a page at `/simplijutsu` that queues its workflows in ComfyUI. SimpliJutsu also adds nodes: the four card nodes (see [Use it as nodes](#use-it-as-nodes)) and four MiniMax H3 hand-off nodes the studio holds a long clip together with.
 
 </details>
 
@@ -141,7 +169,7 @@ No. Your clips, pictures and results stay on your PC. The one network use is the
 
 ## More details
 
-- SimpliJutsu defines no ComfyUI nodes, installs no Python packages and runs no shell commands.
+- SimpliJutsu adds the nodes named above, installs no Python packages and runs no shell commands.
 - Model downloads go into ComfyUI's own model folders. They run one at a time, resume after an interruption, and never replace a file you already have.
 - Clips of any size upload through SimpliJutsu's own streamed upload (up to 8 GB), so you do not need ComfyUI's `--max-upload-size` flag.
 - Background removal is optional. It uses ComfyUI's own RemoveBackground node and a model (BiRefNet, MIT) that the studio offers to install.
