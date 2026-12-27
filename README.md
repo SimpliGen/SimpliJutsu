@@ -106,15 +106,11 @@ The same clone also adds nodes to ComfyUI's node list, under SimpliJutsu, for wi
 - **SimpliJutsu: Swap a Person**, **Swap a Thing** and **Motion Transfer** take your MiniMax H3 text encoder and VAEs, the clip, the picture and your words, and give your sampler its conditioning and latent.
 - **SimpliJutsu: Finish Clip** takes the decoded frames and the same clip, cuts the frames to the clip's length and puts its sound back, for Save Video.
 
-```
-UNETLoader -> LoraLoaderModelOnly (turbo LoRA) -> BasicGuider
-CLIPLoader (type minimax), VAELoader (video), VAELoader (audio) -> SimpliJutsu: Swap a Person
-LoadVideo -> Swap a Person and Finish Clip
-LoadImage -> Swap a Person
-Swap a Person: positive -> BasicGuider, latent -> SamplerCustomAdvanced
-RandomNoise, KSamplerSelect (res_multistep), BasicScheduler (simple, 8 steps) -> SamplerCustomAdvanced
-SamplerCustomAdvanced -> VAE Decode -> SimpliJutsu: Finish Clip -> Save Video
-```
+<p align="center">
+  <img src="docs/media/nodes.png" width="100%" alt="A Swap a Person graph in ComfyUI: MiniMax H3 loaders and two LoRAs, the clip and the picture into SimpliJutsu: Swap a Person, its conditioning and latent into the sampler, then VAE Decode, SimpliJutsu: Finish Clip and Save Video with the result">
+  <br>
+  <sub>Swap a Person wired in ComfyUI, with the result in Save Video. Everything outside the two SimpliJutsu nodes is ComfyUI's own.</sub>
+</p>
 
 What the cards use, as a starting point:
 
