@@ -71,6 +71,11 @@ def size_labels(card):
     return [option['label'] for option in card_config(card).get('resolutionOptions', [])]
 
 
+def picture_slots(card):
+    """How many pictures the card takes (its acceptsReferenceImages.max)."""
+    return int((card_config(card).get('acceptsReferenceImages') or {}).get('max', 1))
+
+
 def default_size(card):
     labels = size_labels(card)
     tier = card_config(card).get('defaultResolutionTier', 0)

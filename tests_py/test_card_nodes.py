@@ -230,3 +230,30 @@ def test_finish_clip_registers():
     assert cn.NODE_DISPLAY_NAME_MAPPINGS['SimpliJutsuFinishClip'] == 'SimpliJutsu: Finish Clip'
     assert cn.SimpliJutsuFinishClip.RETURN_TYPES == ('VIDEO',) and cn.SimpliJutsuFinishClip.RETURN_NAMES == ('video',)
     assert cn.SimpliJutsuFinishClip.INPUT_TYPES()['required']['keep_sound'][1]['default'] is True
+
+
+def test_prepare_clip_trims_to_one_pass_before_decoding():
+    whole = clip(frames=900, fps=30)  # 30 s: decoding all of it would hold every frame in memory
+    asked = []
+
+    def as_trimmed(start_time=None, duration=None, strict_duration=True):
+        asked.append((start_time, duration, strict_duration))
+        return clip(frames=150, fps=30)
+
+    whole.as_trimmed = as_trimmed
+    whole.get_components = lambda: pytest.fail('decoded the whole clip')
+    prepared = cn.prepare_clip(whole)
+    assert asked == [(0, 5, False)]
+    assert prepared.frame_count == 120
+
+
+def test_prepare_clip_uses_the_clip_when_it_cannot_be_trimmed():
+    short = clip(frames=48, fps=24)
+    short.as_trimmed = lambda **kw: None  # ComfyUI answers None for a clip shorter than the cut
+    assert cn.prepare_clip(short).frame_count == 48
+
+
+def test_second_view_only_on_cards_that_take_two_pictures():
+    assert 'second_view' in cn.SimpliJutsuSwapPerson.INPUT_TYPES()['optional']
+    assert 'second_view' in cn.SimpliJutsuSwapThing.INPUT_TYPES()['optional']
+    assert 'second_view' not in cn.SimpliJutsuMotionTransfer.INPUT_TYPES()['optional']

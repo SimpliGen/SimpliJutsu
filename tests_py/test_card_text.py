@@ -52,3 +52,9 @@ def test_unknown_card_raises():
     import pytest
     with pytest.raises(ValueError):
         ct.card_config('restyle')
+
+
+def test_picture_slots_come_from_the_pack():
+    assert ct.picture_slots('people') == 2
+    assert ct.picture_slots('things') == 2
+    assert ct.picture_slots('motion') == 1

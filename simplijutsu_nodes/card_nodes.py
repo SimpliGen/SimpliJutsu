@@ -77,7 +77,11 @@ class PreparedClip:
 def prepare_clip(video):
     """The clip as one pass sees it: at most the first 5 seconds, at 24 fps, with its own sound cut to match."""
     max_seconds, fps = card_text.single_pass_limits()
-    components = video.get_components()
+    # Cut to one pass before decoding: get_components() holds every frame it decodes in memory, so a
+    # long clip decoded whole would need tens of GB. The card workflows trim first the same way.
+    trim = getattr(video, 'as_trimmed', None)
+    trimmed = trim(start_time=0, duration=max_seconds, strict_duration=False) if trim else None
+    components = (trimmed or video).get_components()
     images = components.images
     indices = card_math.resample_indices(int(images.shape[0]), components.frame_rate, fps, max_seconds)
     frames = images[indices]
@@ -102,7 +106,6 @@ class _CardNode:
     NAME = ''
     PICTURE_TOOLTIP = ''
     VIDEO_TOOLTIP = ''
-    SECOND_VIEW = True
     GREEN_SCREEN = False
 
     RETURN_TYPES = ('CONDITIONING', 'LATENT', 'STRING')
@@ -134,7 +137,7 @@ class _CardNode:
                 'tooltip': "The output size. The shape (wide, tall or square) follows the clip."}),
         }
         optional = {}
-        if cls.SECOND_VIEW:
+        if card_text.picture_slots(cls.CARD) >= 2:
             optional['second_view'] = ('IMAGE', {'tooltip': 'Optional: a second picture of the same '
                                                             'subject, from another side.'})
         if cls.GREEN_SCREEN:

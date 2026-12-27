@@ -53,12 +53,14 @@ def output_size(card, label, clip_w, clip_h):
 
 
 def source_rate(fps):
-    """The clip's frame rate, read as 30 when missing or outside 1 to 240 (as clips.cut_to does)."""
+    """The clip's frame rate, read as 30 when missing or outside 1 to 240 (as clips.cut_to does).
+
+    A rate of exactly 1 counts as missing too: ComfyUI reports Fraction(1) for a file that carries none."""
     try:
         rate = float(fps)
     except (TypeError, ValueError):
         return 30.0
-    return rate if 1 <= rate <= 240 else 30.0
+    return rate if 1 < rate <= 240 else 30.0
 
 
 def resample_indices(count, fps, target_fps, max_seconds):

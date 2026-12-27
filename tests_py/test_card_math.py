@@ -71,3 +71,9 @@ def test_resample_to_24_fps():
 def test_resample_an_empty_clip_raises():
     with pytest.raises(ValueError):
         cm.resample_indices(0, 24, 24, 5)
+
+
+def test_a_rate_of_one_is_read_as_unknown():
+    # ComfyUI reports Fraction(1) when a file carries no frame rate.
+    assert cm.source_rate(Fraction(1)) == 30.0
+    assert cm.resample_indices(150, Fraction(1), 24, 5) == cm.resample_indices(150, 30, 24, 5)
