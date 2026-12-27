@@ -44,7 +44,7 @@
 </table>
 
 <p align="center">
-  <a href="#install">Install</a> · <a href="#what-you-need">What you need</a> · <a href="#how-it-works">How it works</a> · <a href="#inside-simpligen">Inside SimpliGen</a> · <a href="#faq">FAQ</a>
+  <a href="#install">Install</a> · <a href="#what-you-need">What you need</a> · <a href="#how-it-works">How it works</a> · <a href="#inside-simpligen">Inside SimpliGen</a> · <a href="#use-it-as-nodes">Use it as nodes</a> · <a href="#faq">FAQ</a>
 </p>
 
 ## Install
@@ -59,6 +59,8 @@ git clone https://github.com/SimpliGen/SimpliJutsu
 Restart ComfyUI and open `http://127.0.0.1:8188/simplijutsu` (use your own address and port if they differ). The studio lists anything a card still needs and installs the models with one click.
 
 You can also install it with ComfyUI Manager's install from a git URL. ComfyUI Manager lists it by name only once it is published on the Comfy Registry.
+
+The same install also adds SimpliJutsu's nodes to ComfyUI's node list, for your own graphs: see [Use it as nodes](#use-it-as-nodes).
 
 ## What you need
 
@@ -99,7 +101,7 @@ To load a build from a folder instead: run `npm install` and `npm run build`, th
 
 ## Use it as nodes
 
-The same clone also adds nodes to ComfyUI's node list, under SimpliJutsu, for wiring the cards into your own graphs. They do only SimpliJutsu's part of a card: the card's wording around your words, the clip brought to one pass at 24 fps, the sizes and the frame count. You bring everything else from ComfyUI's own nodes, so you can use any model, LoRA, sampler and step count you like. One pass covers up to 5 seconds of the clip; the studio is the way to make longer clips.
+The same clone also adds nodes to ComfyUI's node list, under SimpliJutsu, for wiring the cards into your own graphs. They do only SimpliJutsu's part of a card: the card's wording around your words, the clip brought to one pass at 24 fps, the sizes and the frame count. You bring everything else from ComfyUI's own nodes, so you can use any model, LoRA, sampler and step count you like. One pass covers up to 5 seconds of the clip; the studio is the way to make longer clips. The nodes need no other node packs: the rest of the graph is ComfyUI's own nodes.
 
 - **SimpliJutsu: Swap a Person**, **Swap a Thing** and **Motion Transfer** take your MiniMax H3 text encoder and VAEs, the clip, the picture and your words, and give your sampler its conditioning and latent.
 - **SimpliJutsu: Finish Clip** takes the decoded frames and the same clip, cuts the frames to the clip's length and puts its sound back, for Save Video.
