@@ -1,4 +1,4 @@
-"""SimpliJutsu's cards as ComfyUI nodes: Swap a Person, Swap a Thing and Motion Transfer.
+"""SimpliJutsu's cards as ComfyUI nodes: Swap a Person, Swap a Thing and Motion Transfer, and Finish Clip.
 
 Each node does only SimpliJutsu's part of a card: the card's sentence around the user's words, the clip
 brought to one pass at the reference frame rate, the sizes and the frame count. The user brings everything
@@ -217,15 +217,43 @@ class SimpliJutsuMotionTransfer(_CardNode):
                                 image=prepared.frames, audio=prepared.audio)
 
 
+class SimpliJutsuFinishClip:
+    """The decoded frames as the finished clip: cut to the source's length, at 24 fps, with its own sound."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {'required': {
+            'images': ('IMAGE', {'tooltip': 'The decoded frames (VAE Decode after your sampler).'}),
+            'video': ('VIDEO', {'tooltip': 'The same clip you gave the card node.'}),
+            'keep_sound': ('BOOLEAN', {'default': True, 'tooltip': "Put the clip's own sound back on the result."}),
+        }}
+
+    RETURN_TYPES = ('VIDEO',)
+    RETURN_NAMES = ('video',)
+    OUTPUT_TOOLTIPS = ('The finished clip at 24 fps, for Save Video or any other video node.',)
+    FUNCTION = 'run'
+    CATEGORY = 'SimpliJutsu'
+    DESCRIPTION = ("Cuts a card's decoded frames back to the clip's own length (the model makes a few frames "
+                   "more), at 24 fps, and puts the clip's sound back.")
+
+    def run(self, images, video, keep_sound=True):
+        prepared = prepare_clip(video)
+        fps = card_text.single_pass_limits()[1]
+        audio = prepared.audio if keep_sound else None
+        return (core().video_from_components(images[:prepared.frame_count], audio, Fraction(fps)),)
+
+
 NODE_CLASS_MAPPINGS = {
     'SimpliJutsuSwapPerson': SimpliJutsuSwapPerson,
     'SimpliJutsuSwapThing': SimpliJutsuSwapThing,
     'SimpliJutsuMotionTransfer': SimpliJutsuMotionTransfer,
+    'SimpliJutsuFinishClip': SimpliJutsuFinishClip,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     'SimpliJutsuSwapPerson': 'SimpliJutsu: Swap a Person',
     'SimpliJutsuSwapThing': 'SimpliJutsu: Swap a Thing',
     'SimpliJutsuMotionTransfer': 'SimpliJutsu: Motion Transfer',
+    'SimpliJutsuFinishClip': 'SimpliJutsu: Finish Clip',
 }
 
 __all__ = ['NODE_CLASS_MAPPINGS', 'NODE_DISPLAY_NAME_MAPPINGS', 'available', 'core', 'prepare_clip']

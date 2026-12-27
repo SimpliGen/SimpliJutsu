@@ -199,3 +199,34 @@ def test_tooltips_say_what_the_user_wires():
 
 def test_not_available_without_comfyui():
     assert cn.available() is False
+
+
+def finish(images, video, keep_sound=True):
+    return run(cn.SimpliJutsuFinishClip, images=images, video=video, keep_sound=keep_sound)
+
+
+def test_finish_cuts_to_the_clip_and_keeps_its_sound(fake_core):
+    (result,) = finish(Frames(range(124), 480, 864), clip(frames=180, fps=30))
+    assert result.images.shape == (120, 480, 864, 3) and result.images.ids == list(range(120))
+    assert result.frame_rate == Fraction(24)
+    assert result.audio['waveform'].shape == (1, 2, 5 * 48000) and result.audio['sample_rate'] == 48000
+
+
+def test_finish_without_sound(fake_core):
+    (result,) = finish(Frames(range(124), 480, 864), clip(), keep_sound=False)
+    assert result.audio is None
+    (result,) = finish(Frames(range(124), 480, 864), clip(seconds_of_sound=0))
+    assert result.audio is None
+
+
+def test_finish_short_clip(fake_core):
+    (result,) = finish(Frames(range(124), 480, 864), clip(frames=10, fps=24, seconds_of_sound=1))
+    assert result.images.shape[0] == 10
+    assert result.audio['waveform'].shape[-1] == round(10 / 24 * 48000)
+
+
+def test_finish_clip_registers():
+    assert cn.NODE_CLASS_MAPPINGS['SimpliJutsuFinishClip'] is cn.SimpliJutsuFinishClip
+    assert cn.NODE_DISPLAY_NAME_MAPPINGS['SimpliJutsuFinishClip'] == 'SimpliJutsu: Finish Clip'
+    assert cn.SimpliJutsuFinishClip.RETURN_TYPES == ('VIDEO',) and cn.SimpliJutsuFinishClip.RETURN_NAMES == ('video',)
+    assert cn.SimpliJutsuFinishClip.INPUT_TYPES()['required']['keep_sound'][1]['default'] is True
