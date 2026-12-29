@@ -94,6 +94,11 @@ def prepare_clip(video):
                         width=int(frames.shape[2]), height=int(frames.shape[1]))
 
 
+def _held(prepared):
+    """The clip's frames held on the last one up to the generated length (card_math.ref_frames)."""
+    return prepared.frames[card_math.ref_frames(prepared.frame_count)]
+
+
 def _scaled(image, out_w, out_h):
     return core().scale_to_total_pixels(
         image, card_math.ref_megapixels(int(image.shape[2]), int(image.shape[1]), out_w, out_h))
@@ -166,7 +171,7 @@ class _CardNode:
 
     def clip_inputs(self, prepared, width, height):
         """The clip as a reference video, with its own sound (People and Things)."""
-        kw = {'ref_videos': {'ref_video_0': _scaled(prepared.frames, width, height)}}
+        kw = {'ref_videos': {'ref_video_0': _scaled(_held(prepared), width, height)}}
         if prepared.audio is not None:
             kw['ref_video_audios'] = {'ref_video_audio_0': prepared.audio}
         return kw
@@ -217,7 +222,7 @@ class SimpliJutsuMotionTransfer(_CardNode):
     def guide(self, positive, latent, prepared, vae, audio_vae):
         # The guide clip anchors the moves frame by frame, unscaled, as h3_motion_guide does in the card.
         return core().add_guide(positive=positive, latent=latent, frame_idx=0, vae=vae, audio_vae=audio_vae,
-                                image=prepared.frames, audio=prepared.audio)
+                                image=_held(prepared), audio=prepared.audio)
 
 
 class SimpliJutsuFinishClip:

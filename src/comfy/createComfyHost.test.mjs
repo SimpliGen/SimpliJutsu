@@ -193,14 +193,17 @@ test('ComfyUI\'s node list is read once for the recipes and the runs, and again 
   }
 });
 
-test('an install that ended asks the recipes again for its preset', async () => {
+test('an install that ended asks every recipe again, since recipes share files', async () => {
+  // Melvyl, 2026-12-28: after Swap a Person's install, Swap a Thing still offered the 2.0 GB it
+  // shares, until the page was left and opened again.
   const { comfy, host } = make();
   comfy.script('POST /simplijutsu/api/models/simplijutsu-people/install', { active: false, file: null, done: 1, count: 1, received: 0, total: 0, error: null });
   comfy.script('GET /simplijutsu/api/models/simplijutsu-people', { files: [], ready: true });
   const before = comfy.requests.length;
+  const asked = (id) => comfy.requests.slice(before).some((r) => r.path === `/simplijutsu/api/models/${id}` && r.method === 'GET');
   await host.stores.installs.start('simplijutsu-people');
-  await until(() => comfy.requests.slice(before).some((r) => r.path === '/simplijutsu/api/models/simplijutsu-people' && r.method === 'GET'));
-  assert.ok(comfy.requests.slice(before).some((r) => r.path === '/simplijutsu/api/models/simplijutsu-people' && r.method === 'GET'));
+  await until(() => asked('simplijutsu-people') && asked('simplijutsu-things'));
+  for (const id of ['simplijutsu-people', 'simplijutsu-things', 'simplijutsu-motion']) assert.ok(asked(id), id);
   host.dispose();
 });
 

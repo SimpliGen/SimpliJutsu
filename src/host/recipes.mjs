@@ -75,8 +75,14 @@ export function createRecipesStore({ sg, pack }) {
     if (!ownIds.has(event?.id)) return;
     const preset = presets.find((p) => presetIdOf(p.id) === event.id);
     const key = viewKey(event.view);
-    if (lastView.get(preset.id) === key) return;
+    const before = lastView.get(preset.id);
+    if (before === key) return;
     lastView.set(preset.id, key);
+    // An install that ended may have brought files the other presets share (Swap a
+    // Person's brings most of Swap a Thing's), and their own views do not change: ask them too.
+    if (before?.startsWith('true|') && key.startsWith('false|') && snapshot.status === 'ready') {
+      refresh(presets.filter((p) => p !== preset));
+    }
     const ready = await latestReadiness(preset);
     if (ready === STALE) return;
     if (readyById[preset.id] === ready && snapshot.status === 'ready') return;
@@ -84,10 +90,10 @@ export function createRecipesStore({ sg, pack }) {
     if (snapshot.status === 'ready') rebuild();
   }
 
-  /** Every preset's readiness again; subscribers hear of it only when one changed. */
-  async function refresh() {
+  /** Every preset's readiness again (or those of `list`); subscribers hear of it only when one changed. */
+  async function refresh(list = presets) {
     let changed = false;
-    for (const preset of presets) {
+    for (const preset of list) {
       const ready = await latestReadiness(preset);
       if (ready === STALE) continue;
       if (readyById[preset.id] !== ready) changed = true;

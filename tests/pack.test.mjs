@@ -179,7 +179,7 @@ test('motion: the clip is the guide from frame 0, fed its own frames and sound, 
   const [guideId, guide] = guides[0];
   assert.ok(!guideId.startsWith('sgopt_'), 'the guide is always there, not an optional group');
   assert.equal(guide.inputs.frame_idx, 0);
-  assert.deepEqual(guide.inputs.image, ['sgopt_ref_video_1__components', 0]);
+  assert.deepEqual(guide.inputs.image, ['sgopt_ref_video_1__padded', 0], 'the clip, held to the generated length');
   assert.deepEqual(guide.inputs.audio, ['sgopt_ref_video_1__components', 1]);
   assert.deepEqual(guide.inputs.positive, ['h3_conditioning', 0]);
   assert.deepEqual(guide.inputs.latent, ['h3_conditioning', 1]);
@@ -188,6 +188,33 @@ test('motion: the clip is the guide from frame 0, fed its own frames and sound, 
   assert.deepEqual(wf.h3_sampling.inputs.latent_image, ['h3_conditioning', 1]);
   assert.ok(!Object.keys(wf).some((id) => id.startsWith('sgopt_guide_tail__')), 'a later scene\'s tail is pinned by workflow-core after the clip guide');
 });
+
+// ComfyUI cuts a reference clip or a guide DOWN to the 17k + 5 grid below its length: a 5 s clip
+// (120 frames) reached H3 as 107 against a take of 124, and its moves ran late (Melvyl, 2026-12-28).
+// Each card holds the clip on its last frame up to the generated length instead
+// (simplijutsu_nodes/card_math.py ref_frames, whose test evaluates these expressions).
+for (const [card, source, reaches] of [
+  ['people', 'sgopt_ref_video_1__scale', (wf) => wf.h3_conditioning.inputs['ref_videos.ref_video_0']],
+  ['things', 'sgopt_ref_video_1__scale', (wf) => wf.h3_conditioning.inputs['ref_videos.ref_video_0']],
+  ['motion', 'sgopt_ref_video_1__components', (wf) => wf.h3_motion_guide.inputs.image],
+]) {
+  test(`${card}: the clip reaches H3 held on its last frame to the generated length`, () => {
+    const wf = parseWorkflowTemplate(readFileSync(fileURLToPath(new URL(`../workflows/video_simplijutsu_${card}.json`, import.meta.url)), 'utf8'));
+    assert.deepEqual(reaches(wf), ['sgopt_ref_video_1__padded', 0]);
+    const padded = wf.sgopt_ref_video_1__padded;
+    assert.equal(padded.class_type, 'ImageBatch');
+    assert.deepEqual([padded.inputs.image1, padded.inputs.image2], [['sgopt_ref_video_1__pad_head', 0], ['sgopt_ref_video_1__pad_hold', 0]]);
+    assert.deepEqual(wf.sgopt_ref_video_1__pad_head.inputs.image, [source, 0]);
+    assert.deepEqual(wf.sgopt_ref_video_1__pad_last.inputs.image, [source, 0]);
+    assert.deepEqual(wf.sgopt_ref_video_1__pad_hold.inputs.image, ['sgopt_ref_video_1__pad_last', 0]);
+    assert.deepEqual(wf.sgopt_ref_video_1__pad_copies.inputs['values.b'], ['h3_length', 1], 'held up to the length H3 makes');
+    for (const node of Object.values(wf)) {
+      for (const value of Object.values(node.inputs ?? {})) {
+        if (Array.isArray(value) && typeof value[0] === 'string') assert.ok(value[0] in wf, `dangling link to ${value[0]}`);
+      }
+    }
+  });
+}
 
 test('motion: the clip is never a native reference clip in the conditioning', () => {
   const wf = motionWorkflow();

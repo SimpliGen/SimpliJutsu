@@ -159,7 +159,7 @@ test('renderPass fills the motion workflow: the clip guides from frame 0, the pi
   const guides = Object.keys(graph).filter((id) => graph[id].class_type === 'MiniMaxH3AddGuide');
   assert.deepEqual(guides, ['h3_motion_guide']);
   assert.deepEqual(graph.h3_guider.inputs.conditioning, ['h3_motion_guide', 0]);
-  assert.deepEqual(graph.h3_motion_guide.inputs.image, ['sgopt_ref_video_1__components', 0]);
+  assert.deepEqual(graph.h3_motion_guide.inputs.image, ['sgopt_ref_video_1__padded', 0], 'the clip, held to the generated length');
   assert.equal(graph.h3_save.inputs.filename_prefix, 'simplijutsu/take-x/scene_0');
 });
 
@@ -173,5 +173,5 @@ test('renderPass pins a later scene\'s tail after the clip guide, so a long moti
   assert.deepEqual(graph.h3_guider.inputs.conditioning, [tail, 0]);
   const tailLoad = Object.values(graph).find((n) => n.class_type === 'LoadVideo' && n.inputs.file === 'simplijutsu/runs/take-x/tail_0.mp4');
   assert.ok(tailLoad, 'the tail clip is loaded');
-  assert.deepEqual(graph.h3_motion_guide.inputs.image, ['sgopt_ref_video_1__components', 0], 'the clip still guides the motion');
+  assert.deepEqual(graph.h3_motion_guide.inputs.image, ['sgopt_ref_video_1__padded', 0], 'the clip still guides the motion');
 });
