@@ -16,9 +16,15 @@ export function initialTrim(clipSeconds, range) {
   return { start: 0, end: Math.min(clipSeconds, range.max) };
 }
 
-/** Whole seconds the run will produce, within the mode's range. */
+/**
+ * Seconds the run covers: the selection in the mode's steps (range.perSecond: 24 is to the frame,
+ * 1 is whole seconds, the default), within its range. H3 modes count frames: whole seconds cut a
+ * 10.33 s selection to 10 s and the run lost its end. The 0.01 step of slack keeps float noise
+ * (4.99999 s) from costing a step.
+ */
 export function runSeconds(trim, range) {
-  return clamp(Math.floor(trim.end - trim.start + 1e-6), range.min, range.max);
+  const perSecond = range.perSecond ?? 1;
+  return clamp(Math.floor((trim.end - trim.start) * perSecond + 0.01) / perSecond, range.min, range.max);
 }
 
 /**

@@ -244,7 +244,7 @@ export default function InputPanel({
         {recipe ? (
           <SettingsFold
             mode={mode}
-            length={input ? t('settings.length', '{{seconds}} s', { seconds: input.clip.seconds }) : ''}
+            length={input ? t('settings.length', '{{seconds}} s', { seconds: Math.round(input.clip.seconds * 10) / 10 }) : ''}
             size={input ? input.size : recipe.defaultSize}
             quality={input ? input.quality : (recipe.qualities?.find((q) => q.default)?.id ?? null)}
             sizes={sizes}

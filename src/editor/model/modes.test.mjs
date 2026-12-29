@@ -19,7 +19,7 @@ test('slots, ranges, sound, who is shown and green screen follow the spec', () =
   assert.deepEqual(MODES.motion.slots.map((s) => s.id), ['character']);
   assert.equal(MODES.motion.slots[0].labelKey, 'modes.motion.slots.character.label');
   assert.deepEqual(MODES.people.slots.map((s) => s.required), [true, false]);
-  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].range), [{ min: 4, max: 30 }, { min: 4, max: 30 }, { min: 4, max: 10 }, { min: 4, max: 30 }]);
+  assert.deepEqual(MODE_ORDER.map((m) => MODES[m].range), [{ min: 4, max: 30, perSecond: 24 }, { min: 4, max: 30, perSecond: 24 }, { min: 4, max: 10, perSecond: 1 }, { min: 4, max: 30, perSecond: 24 }]);
   assert.deepEqual(MODE_ORDER.map((m) => MODES[m].sound), ['kept', 'kept', 'new', 'kept']);
   assert.deepEqual(MODE_ORDER.map((m) => MODES[m].slots[0].showsPerson), [true, false, true, true]);
   // Every picture of a person asks who is in it, the Second view too (spec, constraint 8).
