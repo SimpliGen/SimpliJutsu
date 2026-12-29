@@ -1,3 +1,5 @@
+import ast
+import operator
 import re
 from fractions import Fraction
 from pathlib import Path
@@ -9,8 +11,39 @@ from simplijutsu_nodes import card_math as cm
 REPO = Path(__file__).resolve().parent.parent
 
 
-# eval() below runs only the repo's own workflow expressions (ComfyMathExpression strings), so the
-# Python math is checked against exactly what the studio's workflows compute.
+# The workflows' ComfyMathExpression strings, computed here so the Python math is checked against
+# exactly what the studio's workflows compute. A small evaluator, not eval(): numbers, the inputs
+# a to e, + - * / // % and min/max, which is all these expressions use; anything else fails the test.
+_OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
+        ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod}
+_CALLS = {'min': min, 'max': max}
+
+
+def _calc(expr, **values):
+    def walk(node):
+        if isinstance(node, ast.Expression):
+            return walk(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            return node.value
+        if isinstance(node, ast.Name) and node.id in values:
+            return values[node.id]
+        if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
+            return _OPS[type(node.op)](walk(node.left), walk(node.right))
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -walk(node.operand)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in _CALLS and not node.keywords:
+            return _CALLS[node.func.id](*(walk(a) for a in node.args))
+        raise ValueError('unexpected in a workflow expression: %s' % ast.dump(node))
+    return walk(ast.parse(expr, mode='eval'))
+
+
+def test_calc_reads_what_the_workflows_write():
+    assert _calc('min(362, max(124, a + (17 - (a - 5) % 17) % 17))', a=120) == 124
+    assert _calc('max(0.01, min(a * b, c * d) / 1000000)', a=1920, b=1080, c=864, d=480) == 864 * 480 / 1000000
+    with pytest.raises(ValueError):
+        _calc('__import__("os")')
+
+
 def _expression(card, node):
     text = (REPO / 'workflows' / f'video_simplijutsu_{card}.json').read_text(encoding='utf-8')
     block = text[text.index(f'"{node}": {{'):]
@@ -21,21 +54,20 @@ def test_snap_length_matches_every_cards_workflow():
     for card in ('people', 'things', 'motion'):
         expr = _expression(card, 'h3_length')
         for a in range(0, 400):
-            assert cm.snap_length(a) == eval(expr, {'min': min, 'max': max}, {'a': a}), (card, a)
+            assert cm.snap_length(a) == _calc(expr, a=a), (card, a)
 
 
 def test_ref_frames_matches_every_cards_pad_nodes():
     # The pad nodes take the clip's first a - 1 frames, then its last frame again; ComfyUI then keeps
     # the first `length` frames of what reaches it. That has to be exactly ref_frames, cut the same way.
     for card in ('people', 'things', 'motion'):
-        env = {'min': min, 'max': max}
         head = _expression(card, 'sgopt_ref_video_1__pad_head_frames')
         last = _expression(card, 'sgopt_ref_video_1__pad_last_index')
         copies = _expression(card, 'sgopt_ref_video_1__pad_copies')
         for a in range(1, 400):
             b = cm.snap_length(a)
-            n = eval(head, env, {'a': a})
-            built = list(range(n)) + [eval(last, env, {'a': a})] * eval(copies, env, {'a': a, 'b': b})
+            n = _calc(head, a=a)
+            built = list(range(n)) + [_calc(last, a=a)] * _calc(copies, a=a, b=b)
             assert built[:b] == cm.ref_frames(a)[:b], (card, a)
 
 
@@ -53,8 +85,8 @@ def test_ref_megapixels_matches_the_workflow():
                        ('motion', 'sgopt_ref_image_1__mp')):
         expr = _expression(card, node)
         for w, h, ow, oh in [(1920, 1080, 864, 480), (320, 240, 864, 480), (1, 1, 640, 640)]:
-            assert cm.ref_megapixels(w, h, ow, oh) == eval(
-                expr, {'min': min, 'max': max}, {'a': w, 'b': h, 'c': ow, 'd': oh, 'e': 1}), (card, node)
+            assert cm.ref_megapixels(w, h, ow, oh) == _calc(
+                expr, a=w, b=h, c=ow, d=oh, e=1), (card, node)
 
 
 def test_output_size_picks_the_clips_aspect():
