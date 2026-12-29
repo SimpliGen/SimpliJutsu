@@ -24,6 +24,30 @@ def test_snap_length_matches_every_cards_workflow():
             assert cm.snap_length(a) == eval(expr, {'min': min, 'max': max}, {'a': a}), (card, a)
 
 
+def test_ref_frames_matches_every_cards_pad_nodes():
+    # The pad nodes take the clip's first a - 1 frames, then its last frame again; ComfyUI then keeps
+    # the first `length` frames of what reaches it. That has to be exactly ref_frames, cut the same way.
+    for card in ('people', 'things', 'motion'):
+        env = {'min': min, 'max': max}
+        head = _expression(card, 'sgopt_ref_video_1__pad_head_frames')
+        last = _expression(card, 'sgopt_ref_video_1__pad_last_index')
+        copies = _expression(card, 'sgopt_ref_video_1__pad_copies')
+        for a in range(1, 400):
+            b = cm.snap_length(a)
+            n = eval(head, env, {'a': a})
+            built = list(range(n)) + [eval(last, env, {'a': a})] * eval(copies, env, {'a': a, 'b': b})
+            assert built[:b] == cm.ref_frames(a)[:b], (card, a)
+
+
+def test_ref_frames_holds_the_clip_whole_on_the_grid():
+    assert cm.ref_frames(120) == list(range(120)) + [119] * 4  # a 5 s clip: 124, not cut to 107
+    assert cm.ref_frames(124) == list(range(124))
+    assert cm.ref_frames(141) == list(range(141))
+    assert cm.ref_frames(140) == list(range(140)) + [139]
+    assert cm.ref_frames(24)[-1] == 23 and len(cm.ref_frames(24)) == 124
+    assert cm.ref_frames(400) == list(range(400))  # past the longest take ComfyUI keeps the first 362
+
+
 def test_ref_megapixels_matches_the_workflow():
     for card, node in (('people', 'sgopt_ref_video_1__mp'), ('people', 'sgopt_ref_image_1__mp'),
                        ('motion', 'sgopt_ref_image_1__mp')):

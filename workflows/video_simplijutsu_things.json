@@ -135,7 +135,7 @@
         0
       ],
       "ref_videos.ref_video_0": [
-        "sgopt_ref_video_1__scale",
+        "sgopt_ref_video_1__padded",
         0
       ],
       "ref_video_audios.ref_video_audio_0": [
@@ -1245,6 +1245,115 @@
     "class_type": "LoadImage",
     "_meta": {
       "title": "Reference Image 9"
+    }
+  },
+  "sgopt_ref_video_1__pad_head_frames": {
+    "inputs": {
+      "expression": "max(1, a - 1)",
+      "values.a": [
+        "sgopt_ref_video_1__size",
+        3
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "The clip's frames before its last"
+    }
+  },
+  "sgopt_ref_video_1__pad_last_index": {
+    "inputs": {
+      "expression": "max(0, a - 1)",
+      "values.a": [
+        "sgopt_ref_video_1__size",
+        3
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "The clip's last frame"
+    }
+  },
+  "sgopt_ref_video_1__pad_copies": {
+    "inputs": {
+      "expression": "max(1, b - a + 1)",
+      "values.a": [
+        "sgopt_ref_video_1__size",
+        3
+      ],
+      "values.b": [
+        "h3_length",
+        1
+      ]
+    },
+    "class_type": "ComfyMathExpression",
+    "_meta": {
+      "title": "How often the last frame is held, up to the generated length"
+    }
+  },
+  "sgopt_ref_video_1__pad_head": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_video_1__scale",
+        0
+      ],
+      "batch_index": 0,
+      "length": [
+        "sgopt_ref_video_1__pad_head_frames",
+        1
+      ]
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "The clip up to its last frame"
+    }
+  },
+  "sgopt_ref_video_1__pad_last": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_video_1__scale",
+        0
+      ],
+      "batch_index": [
+        "sgopt_ref_video_1__pad_last_index",
+        1
+      ],
+      "length": 1
+    },
+    "class_type": "ImageFromBatch",
+    "_meta": {
+      "title": "The clip's last frame"
+    }
+  },
+  "sgopt_ref_video_1__pad_hold": {
+    "inputs": {
+      "image": [
+        "sgopt_ref_video_1__pad_last",
+        0
+      ],
+      "amount": [
+        "sgopt_ref_video_1__pad_copies",
+        1
+      ]
+    },
+    "class_type": "RepeatImageBatch",
+    "_meta": {
+      "title": "The last frame, held"
+    }
+  },
+  "sgopt_ref_video_1__padded": {
+    "inputs": {
+      "image1": [
+        "sgopt_ref_video_1__pad_head",
+        0
+      ],
+      "image2": [
+        "sgopt_ref_video_1__pad_hold",
+        0
+      ]
+    },
+    "class_type": "ImageBatch",
+    "_meta": {
+      "title": "The clip held on its last frame to the generated length (ComfyUI would cut it down to the grid)"
     }
   },
   "h3_length": {

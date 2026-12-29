@@ -85,7 +85,8 @@ def test_swap_person_hands_ref2v_the_card_prompt_sizes_and_clip(fake_core):
     assert call['prompt'] == prompt and call['ref_image_size'] == 'match'
     assert (call['clip'], call['vae'], call['audio_vae']) == ('CLIP', 'VAE', 'AVAE')
     assert list(call['ref_images']) == ['ref_image_0']
-    assert call['ref_videos']['ref_video_0'] == ('scaled', (120, 1080, 1920, 3), 864 * 480 / 1000000)
+    # 5 s at 24 fps is 120 frames, held on the last one to the 124 asked for (ComfyUI would cut 120 to 107).
+    assert call['ref_videos']['ref_video_0'] == ('scaled', (124, 1080, 1920, 3), 864 * 480 / 1000000)
     assert call['ref_images']['ref_image_0'] == ('scaled', (1, 1536, 1024, 3), 864 * 480 / 1000000)
     sound = call['ref_video_audios']['ref_video_audio_0']
     assert sound['waveform'].shape == (1, 2, 5 * 48000) and sound['sample_rate'] == 48000
@@ -123,7 +124,9 @@ def test_motion_guides_with_the_unscaled_clip_and_no_ref_video(fake_core):
     assert not call.get('ref_videos') and not call.get('ref_video_audios')
     guide = fake_core.one('guide')
     assert guide['positive'] == 'positive' and guide['latent'] == 'latent' and guide['frame_idx'] == 0
-    assert guide['image'].shape == (120, 1080, 1920, 3)
+    assert guide['image'].shape == (124, 1080, 1920, 3)
+    held = guide['image'].ids
+    assert held[-5:] == [held[119]] * 5, 'the guide holds the clip on its last frame'
     assert guide['audio']['waveform'].shape == (1, 2, 5 * 48000)
     assert (guide['vae'], guide['audio_vae']) == ('VAE', 'AVAE')
     assert (positive, latent) == ('guided', 'latent')

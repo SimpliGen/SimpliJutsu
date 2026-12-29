@@ -17,6 +17,18 @@ def snap_length(frames):
     return min(362, max(124, a + (17 - (a - 5) % 17) % 17))
 
 
+def ref_frames(count):
+    """Which of the clip's frames the reference (or the motion guide) holds: every frame, then the last one
+    again up to the length H3 is asked for. The `sgopt_ref_video_1__pad_*` nodes build the same.
+
+    ComfyUI cuts a reference DOWN to the 17k + 5 grid below its length, so a 5 second clip (120 frames)
+    reached the model as 107 against a take of 124: the moves ran late and the last ones were made up. Held
+    on its last frame, the clip reaches the model whole; the result is cut back to the clip's frames.
+    """
+    n = max(1, int(count))
+    return list(range(n)) + [n - 1] * max(0, snap_length(n) - n)
+
+
 def ref_megapixels(w, h, out_w, out_h):
     """The pixel budget a reference is scaled to: the `sgopt_ref_*__mp` expression."""
     return max(0.01, min(w * h, out_w * out_h) / 1000000)
