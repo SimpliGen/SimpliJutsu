@@ -23,8 +23,13 @@ test('a 45 s clip opens at the first 30 s for a swap and 10 s for a restyle', ()
   assert.deepEqual(initialTrim(45, MODES.restyle.range), { start: 0, end: 10 });
   assert.deepEqual(initialTrim(6, MODES.restyle.range), { start: 0, end: 6 });
 });
-test('the run uses whole seconds', () => {
-  assert.equal(runSeconds({ start: 1.2, end: 8.9 }, MODES.people.range), 7);
+test('the run is the selected length to the frame, within the mode\'s range', () => {
+  // A 248 frame selection (10.33 s) runs 10.33 s, not 10 s: the planner then makes 243 frames, not 226.
+  assert.equal(runSeconds({ start: 0, end: 248 / 24 }, MODES.people.range), 248 / 24);
+  assert.equal(runSeconds({ start: 1.2, end: 8.9 }, MODES.people.range), 184 / 24);
+  // Restyle's preset steps in whole seconds, so its run does too (the label then says what runs).
+  assert.equal(runSeconds({ start: 0.3, end: 7.2 }, MODES.restyle.range), 6);
+  assert.equal(runSeconds({ start: 0, end: 4.99999 }, MODES.people.range), 5);
   assert.equal(runSeconds({ start: 0, end: 3.5 }, MODES.people.range), 4);
   assert.equal(runSeconds({ start: 0, end: 40 }, MODES.restyle.range), 10);
 });

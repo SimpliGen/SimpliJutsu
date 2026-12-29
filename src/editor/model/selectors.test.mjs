@@ -107,7 +107,7 @@ test('run input: the people run carries the clip, filled pictures, trimmed sente
   assert.deepEqual(runInputFor(s, recipe()), {
     mode: 'people',
     recipeId: 'simplijutsu:swap-person',
-    clip: { path: 'C:/c.mp4', start: 1.5, seconds: 12, width: 1920, height: 1080, hasAudio: true },
+    clip: { path: 'C:/c.mp4', start: 1.5, seconds: 297 / 24, width: 1920, height: 1080, hasAudio: true },
     pictures: [{ path: 'C:/p.png' }, { path: 'C:/back.png', characterId: 'ch-7' }],
     sentence: 'the man in the green cap',
     switches: { greenScreen: true },
@@ -160,13 +160,13 @@ test('run input: no qualities means quality null; no default quality takes none'
   assert.equal(runInputFor(s, recipe({ qualities: null })).quality, null);
   assert.equal(runInputFor(s, recipe({ qualities: [{ id: 'a' }, { id: 'b' }] })).quality, null);
 });
-test('run input: Motion runs whole seconds inside its range', () => {
+test('run input: Motion runs the selection to the frame inside its range', () => {
   const s = [
     { type: 'MODE_CHANGED', mode: 'motion' },
     { type: 'TRIM_SET', trim: { start: 0.3, end: 7.2 } },
   ].reduce(studioReducer, loaded());
   assert.deepEqual(runInputFor(s, recipe({ mode: 'motion', id: 'simplijutsu:motion', range: { min: 4, max: 30 } })).clip,
-    { path: 'C:/c.mp4', start: 0.3, seconds: 6, width: 1920, height: 1080, hasAudio: true });
+    { path: 'C:/c.mp4', start: 0.3, seconds: 165 / 24, width: 1920, height: 1080, hasAudio: true });
 });
 
 // sessionToSave
