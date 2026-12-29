@@ -66,9 +66,10 @@ export function createComfyHost({
   const presetIds = new Set(studioPresetsOf(pack).map((p) => p.id));
   const installs = createInstalls({
     api,
-    // An install that ended: ask ComfyUI again what that recipe has. The background
+    // An install that ended: ask ComfyUI again what every recipe has, since recipes share
+    // files (Swap a Person's install brings most of Swap a Thing's). The background
     // removal model is not a recipe; the cut-outs read their own state.
-    onDone: (presetId) => { if (presetIds.has(presetId)) recipesStore.refresh(presetId); },
+    onDone: (presetId) => { if (presetIds.has(presetId)) recipesStore.refresh(); },
   });
 
   const watcher = createPromptWatcher({ api, clientId });

@@ -198,6 +198,27 @@ test('a view that changes neither busy nor the actions does not ask readiness ag
   off();
 });
 
+test('an install that ends on one preset asks the others again, since presets share files', async () => {
+  // Melvyl, 2026-12-28: after Swap a Person's install, Swap a Thing still offered the 2.0 GB it shares.
+  let ready = false;
+  const sg = fakeSg({ 'presets.readiness': () => ({ ready, missing: [] }) });
+  const store = createRecipesStore({ sg, pack });
+  const off = store.subscribe(() => {});
+  await store.load();
+  await settle();
+  const thingsAsked = () => sg.callsOf('presets.readiness').filter((a) => a.presetId === 'simplijutsu-pack:simplijutsu-things').length;
+  const before = thingsAsked();
+  sg.emit('presets.view', view(true, ['pause']));
+  await settle();
+  assert.equal(thingsAsked(), before, 'an install starting is no news for the others');
+  ready = true;
+  sg.emit('presets.view', view(false, []));
+  for (let i = 0; i < 6; i++) await settle();
+  assert.equal(thingsAsked(), before + 1);
+  assert.equal(store.getSnapshot().recipes.find((r) => r.mode === 'things').ready, true);
+  off();
+});
+
 test('a view during the first load does not lose to the load\'s older answer', async () => {
   const pending = [];
   const sg = fakeSg({
