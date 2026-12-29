@@ -35,7 +35,7 @@ test('the manifest is what SimpliGen expects', () => {
   const m = JSON.parse(readFileSync(here('simpligen-plugin.json'), 'utf8'));
   assert.equal(m.id, 'simplijutsu');
   assert.equal(m.name, 'SimpliJutsu');
-  assert.equal(m.version, '0.1.0');
+  assert.equal(m.version, JSON.parse(readFileSync(here('package.json'), 'utf8')).version);
   assert.equal(m.author, 'SimpliGen');
   assert.equal(m.toolkit, '^1.0.0');
   assert.equal(m.entry, 'index.html');
