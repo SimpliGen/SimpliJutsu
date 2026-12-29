@@ -1,0 +1,23 @@
+# Publishes SimpliJutsu to the Comfy Registry (registry.comfy.org, publisher simpligen) when a new
+# version lands on main, read from pyproject.toml. "Run workflow" on the Actions tab publishes by hand.
+# The key is the repo secret REGISTRY_ACCESS_TOKEN.
+name: Publish to the Comfy Registry
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [pyproject.toml]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.repository_owner == 'SimpliGen'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Comfy-Org/publish-node-action@v1
+        with:
+          personal_access_token: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
